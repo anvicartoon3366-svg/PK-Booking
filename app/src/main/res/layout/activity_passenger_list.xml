@@ -1,0 +1,67 @@
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F3F6FA"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🚆"
+            android:textSize="52sp"
+            android:gravity="center"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SAVED PASSENGERS"
+            android:textSize="25sp"
+            android:textStyle="bold"
+            android:textColor="#102B49"
+            android:gravity="center"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="20dp"/>
+
+        <TextView
+            android:id="@+id/passengerCount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Total Passengers: 0"
+            android:textColor="#667085"
+            android:textSize="16sp"
+            android:layout_marginBottom="15dp"/>
+
+        <LinearLayout
+            android:id="@+id/passengerContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"/>
+
+        <Button
+            android:id="@+id/btnAddPassenger"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:text="+ ADD PASSENGER"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:backgroundTint="#102B49"
+            android:layout_marginTop="20dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="PK BOOKING • Your Smart Railway Assistant"
+            android:textColor="#667085"
+            android:gravity="center"
+            android:layout_marginTop="25dp"
+            android:layout_marginBottom="15dp"/>
+
+    </LinearLayout>
+</ScrollView>
