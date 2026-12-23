@@ -1,3 +1,4 @@
+
 package com.pk.booking;
 
 import android.app.Activity;
@@ -18,25 +19,32 @@ public class MainActivity extends Activity {
         Button passenger = findViewById(R.id.btnPassenger);
         Button payment = findViewById(R.id.btnPayment);
 
-        bookTicket.setOnClickListener(v -> openIRCTC());
+        bookTicket.setOnClickListener(v -> openSearch());
 
-        availability.setOnClickListener(v ->
-                openIRCTC());
+        availability.setOnClickListener(v -> openSearch());
 
         passenger.setOnClickListener(v ->
-                Toast.makeText(this,
+                Toast.makeText(
+                        this,
                         "Passenger Details feature coming soon",
-                        Toast.LENGTH_SHORT).show());
+                        Toast.LENGTH_SHORT
+                ).show()
+        );
 
         payment.setOnClickListener(v ->
-                Toast.makeText(this,
+                Toast.makeText(
+                        this,
                         "PhonePe QR and Paytm QR options coming soon",
-                        Toast.LENGTH_SHORT).show());
+                        Toast.LENGTH_SHORT
+                ).show()
+        );
     }
 
-    private void openIRCTC() {
-        Intent intent = new Intent(this, WebViewActivity.class);
+    private void openSearch() {
+        Intent intent = new Intent(
+                MainActivity.this,
+                SearchActivity.class
+        );
         startActivity(intent);
     }
 }
-
