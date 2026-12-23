@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
@@ -24,27 +23,18 @@ public class MainActivity extends Activity {
         availability.setOnClickListener(v -> openSearch());
 
         passenger.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    MainActivity.this,
-                    PassengerActivity.class
-            );
+            Intent intent = new Intent(this, PassengerActivity.class);
             startActivity(intent);
         });
 
-        payment.setOnClickListener(v ->
-                Toast.makeText(
-                        this,
-                        "PhonePe QR and Paytm QR options coming soon",
-                        Toast.LENGTH_SHORT
-                ).show()
-        );
+        payment.setOnClickListener(v -> {
+            Intent intent = new Intent(this, PaymentActivity.class);
+            startActivity(intent);
+        });
     }
 
     private void openSearch() {
-        Intent intent = new Intent(
-                MainActivity.this,
-                SearchActivity.class
-        );
+        Intent intent = new Intent(this, SearchActivity.class);
         startActivity(intent);
     }
 }
