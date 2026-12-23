@@ -2,14 +2,13 @@
 package com.pk.booking;
 
 import android.app.Activity;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
-import android.widget.ArrayAdapter;
 import android.widget.Toast;
-import android.content.SharedPreferences;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -17,46 +16,83 @@ import org.json.JSONObject;
 public class PassengerActivity extends Activity {
 
     private EditText nameInput, ageInput;
-    private Spinner genderSpinner, berthSpinner;
+    private Spinner genderInput, berthInput;
     private CheckBox seniorCitizen;
     private SharedPreferences preferences;
+    private int editIndex = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_passenger);
 
-        nameInput = findViewById(R.id.passengerName);
-        ageInput = findViewById(R.id.passengerAge);
-        genderSpinner = findViewById(R.id.passengerGender);
-        berthSpinner = findViewById(R.id.berthPreference);
-        seniorCitizen = findViewById(R.id.seniorCitizen);
-        Button saveButton = findViewById(R.id.addPassenger);
-
         preferences = getSharedPreferences(
                 "PKBookingPassengers", MODE_PRIVATE);
 
-        setSpinner(genderSpinner, new String[]{
-                "Select Gender", "Male", "Female", "Transgender"
-        });
+        nameInput = findViewById(R.id.passengerName);
+        ageInput = findViewById(R.id.passengerAge);
+        genderInput = findViewById(R.id.passengerGender);
+        berthInput = findViewById(R.id.berthPreference);
+        seniorCitizen = findViewById(R.id.seniorCitizen);
 
-        setSpinner(berthSpinner, new String[]{
-                "No Preference", "Lower", "Middle",
-                "Upper", "Side Lower", "Side Upper"
-        });
+        Button saveButton = findViewById(R.id.addPassenger);
+
+        editIndex = getIntent().getIntExtra(
+                "passenger_index", -1);
+
+        if (editIndex >= 0) {
+            loadPassenger();
+            saveButton.setText("UPDATE PASSENGER");
+        }
 
         saveButton.setOnClickListener(v -> savePassenger());
     }
 
-    private void setSpinner(Spinner spinner, String[] values) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                values
-        );
-        adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
+    private void loadPassenger() {
+        try {
+            JSONArray passengers = new JSONArray(
+                    preferences.getString("passengers", "[]"));
+
+            if (editIndex >= passengers.length()) {
+                Toast.makeText(this,
+                        "Passenger nahi mila",
+                        Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
+
+            JSONObject passenger =
+                    passengers.getJSONObject(editIndex);
+
+            nameInput.setText(passenger.optString("name"));
+            ageInput.setText(String.valueOf(
+                    passenger.optInt("age")));
+
+            setSpinnerValue(genderInput,
+                    passenger.optString("gender"));
+
+            setSpinnerValue(berthInput,
+                    passenger.optString("berth"));
+
+            seniorCitizen.setChecked(
+                    passenger.optBoolean("seniorCitizen", false));
+
+        } catch (Exception e) {
+            Toast.makeText(this,
+                    "Passenger details load nahi hui",
+                    Toast.LENGTH_SHORT).show();
+            finish();
+        }
+    }
+
+    private void setSpinnerValue(Spinner spinner, String value) {
+        for (int i = 0; i < spinner.getCount(); i++) {
+            if (spinner.getItemAtPosition(i)
+                    .toString().equalsIgnoreCase(value)) {
+                spinner.setSelection(i);
+                return;
+            }
+        }
     }
 
     private void savePassenger() {
@@ -71,22 +107,19 @@ public class PassengerActivity extends Activity {
         }
 
         int age;
+
         try {
             age = Integer.parseInt(ageText);
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Valid age bhariye",
+            Toast.makeText(this,
+                    "Valid age bhariye",
                     Toast.LENGTH_SHORT).show();
             return;
         }
 
         if (age < 1 || age > 120) {
-            Toast.makeText(this, "Age 1 se 120 ke beech honi chahiye",
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        if (genderSpinner.getSelectedItemPosition() == 0) {
-            Toast.makeText(this, "Gender select karein",
+            Toast.makeText(this,
+                    "Age 1 se 120 ke beech honi chahiye",
                     Toast.LENGTH_SHORT).show();
             return;
         }
@@ -96,30 +129,40 @@ public class PassengerActivity extends Activity {
                     preferences.getString("passengers", "[]"));
 
             JSONObject passenger = new JSONObject();
+
             passenger.put("name", name);
             passenger.put("age", age);
             passenger.put("gender",
-                    genderSpinner.getSelectedItem().toString());
+                    genderInput.getSelectedItem().toString());
             passenger.put("berth",
-                    berthSpinner.getSelectedItem().toString());
+                    berthInput.getSelectedItem().toString());
             passenger.put("seniorCitizen",
                     seniorCitizen.isChecked());
 
-            passengers.put(passenger);
+            if (editIndex >= 0) {
+                if (editIndex >= passengers.length()) {
+                    Toast.makeText(this,
+                            "Passenger nahi mila",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                passengers.put(editIndex, passenger);
+            } else {
+                passengers.put(passenger);
+            }
 
             preferences.edit()
                     .putString("passengers", passengers.toString())
                     .apply();
 
             Toast.makeText(this,
-                    "Passenger successfully saved!",
-                    Toast.LENGTH_LONG).show();
+                    editIndex >= 0
+                            ? "Passenger updated"
+                            : "Passenger saved",
+                    Toast.LENGTH_SHORT).show();
 
-            nameInput.setText("");
-            ageInput.setText("");
-            genderSpinner.setSelection(0);
-            berthSpinner.setSelection(0);
-            seniorCitizen.setChecked(false);
+            finish();
 
         } catch (Exception e) {
             Toast.makeText(this,
