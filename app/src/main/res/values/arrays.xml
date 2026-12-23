@@ -1,0 +1,20 @@
+
+<resources>
+
+    <string-array name="gender_options">
+        <item>Select Gender</item>
+        <item>Male</item>
+        <item>Female</item>
+        <item>Transgender</item>
+    </string-array>
+
+    <string-array name="berth_options">
+        <item>No Preference</item>
+        <item>Lower</item>
+        <item>Middle</item>
+        <item>Upper</item>
+        <item>Side Lower</item>
+        <item>Side Upper</item>
+    </string-array>
+
+</resources>
