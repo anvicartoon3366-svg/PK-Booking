@@ -23,13 +23,13 @@ public class MainActivity extends Activity {
 
         availability.setOnClickListener(v -> openSearch());
 
-        passenger.setOnClickListener(v ->
-                Toast.makeText(
-                        this,
-                        "Passenger Details feature coming soon",
-                        Toast.LENGTH_SHORT
-                ).show()
-        );
+        passenger.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    PassengerActivity.class
+            );
+            startActivity(intent);
+        });
 
         payment.setOnClickListener(v ->
                 Toast.makeText(
