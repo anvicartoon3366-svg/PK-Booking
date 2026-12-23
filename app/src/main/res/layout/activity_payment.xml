@@ -1,1 +1,91 @@
 
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F3F6FA"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🚆"
+            android:textSize="52sp"
+            android:gravity="center"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="PAYMENT OPTIONS"
+            android:textColor="#102B49"
+            android:textSize="25sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="10dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Choose your preferred payment app"
+            android:textColor="#667085"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:layout_marginBottom="28dp"/>
+
+        <Button
+            android:id="@+id/btnPhonePe"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:text="PHONEPE QR PAYMENT"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#5F259F"
+            android:layout_marginBottom="18dp"/>
+
+        <Button
+            android:id="@+id/btnPaytm"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:text="PAYTM QR PAYMENT"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#00A5E5"
+            android:layout_marginBottom="25dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SECURE MANUAL PAYMENT"
+            android:textColor="#102B49"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:gravity="center"
+            android:layout_marginBottom="10dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Payment will be completed by you. Scan the official QR displayed by IRCTC and verify the amount before authorizing payment."
+            android:textColor="#667085"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:padding="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="PK BOOKING • Your Smart Railway Assistant"
+            android:textColor="#667085"
+            android:gravity="center"
+            android:layout_marginTop="25dp"/>
+
+    </LinearLayout>
+</ScrollView>
