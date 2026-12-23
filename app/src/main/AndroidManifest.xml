@@ -1,4 +1,3 @@
-
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -8,6 +7,10 @@
         android:label="PK Booking"
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".PassengerListActivity"
+            android:exported="false" />
 
         <activity
             android:name=".PaymentActivity"
