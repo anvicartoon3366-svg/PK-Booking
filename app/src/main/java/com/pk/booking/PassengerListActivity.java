@@ -1,4 +1,3 @@
-
 package com.pk.booking;
 
 import android.app.Activity;
@@ -33,8 +32,8 @@ public class PassengerListActivity extends Activity {
         Button addButton = findViewById(R.id.btnAddPassenger);
 
         addButton.setOnClickListener(v -> {
-            startActivity(new Intent(
-                    this, PassengerActivity.class));
+            Intent intent = new Intent(this, PassengerActivity.class);
+            startActivity(intent);
         });
 
         loadPassengers();
@@ -43,9 +42,7 @@ public class PassengerListActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (passengerContainer != null) {
-            loadPassengers();
-        }
+        loadPassengers();
     }
 
     private void loadPassengers() {
@@ -68,47 +65,59 @@ public class PassengerListActivity extends Activity {
             }
 
             for (int i = 0; i < passengers.length(); i++) {
+
                 JSONObject passenger = passengers.getJSONObject(i);
-
                 final int index = i;
-
-                String name = passenger.optString("name");
-                int age = passenger.optInt("age");
-                String gender = passenger.optString("gender");
-                String berth = passenger.optString("berth");
-                boolean senior = passenger.optBoolean(
-                        "seniorCitizen", false);
 
                 LinearLayout card = new LinearLayout(this);
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setPadding(16, 16, 16, 16);
                 card.setBackgroundColor(0xFFFFFFFF);
 
-                LinearLayout.LayoutParams cardParams =
+                LinearLayout.LayoutParams params =
                         new LinearLayout.LayoutParams(
                                 LinearLayout.LayoutParams.MATCH_PARENT,
                                 LinearLayout.LayoutParams.WRAP_CONTENT);
-                cardParams.bottomMargin = 16;
-                card.setLayoutParams(cardParams);
+
+                params.bottomMargin = 16;
+                card.setLayoutParams(params);
 
                 TextView details = new TextView(this);
+
                 details.setText(
-                        "Name: " + name +
-                        "\nAge: " + age +
-                        "\nGender: " + gender +
-                        "\nBerth: " + berth +
-                        "\nSenior Citizen: " + (senior ? "Yes" : "No")
-                );
+                        "Name: " + passenger.optString("name") +
+                        "\nAge: " + passenger.optInt("age") +
+                        "\nGender: " + passenger.optString("gender") +
+                        "\nBerth: " + passenger.optString("berth") +
+                        "\nSenior Citizen: " +
+                        (passenger.optBoolean("seniorCitizen")
+                                ? "Yes" : "No"));
+
                 details.setTextSize(16);
                 details.setTextColor(0xFF102B49);
                 card.addView(details);
 
+                Button editButton = new Button(this);
+                editButton.setText("EDIT PASSENGER");
+
+                editButton.setOnClickListener(v -> {
+                    Intent intent = new Intent(
+                            this, PassengerActivity.class);
+
+                    intent.putExtra("passenger_index", index);
+                    startActivity(intent);
+                });
+
+                card.addView(editButton);
+
                 Button deleteButton = new Button(this);
                 deleteButton.setText("DELETE PASSENGER");
+
                 deleteButton.setOnClickListener(v ->
                         deletePassenger(index));
 
                 card.addView(deleteButton);
+
                 passengerContainer.addView(card);
             }
 
