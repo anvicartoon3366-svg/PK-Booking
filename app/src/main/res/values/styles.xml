@@ -1,5 +1,4 @@
 
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
     <style name="AppTheme"
@@ -8,6 +7,7 @@
         <item name="colorPrimary">#102B49</item>
         <item name="colorPrimaryVariant">#071A2E</item>
         <item name="colorSecondary">#F5B942</item>
+
         <item name="android:statusBarColor">#071A2E</item>
         <item name="android:navigationBarColor">#071A2E</item>
         <item name="android:windowLightStatusBar">false</item>
