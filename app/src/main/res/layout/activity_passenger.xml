@@ -1,121 +1,133 @@
 
+<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F3F6FA"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:background="#F1F6FC">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="22dp">
+        android:padding="24dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="🚆"
-            android:textSize="52sp"
-            android:gravity="center"/>
+            android:textSize="64sp"
+            android:gravity="center"
+            android:layout_marginTop="20dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="PASSENGER DETAILS"
-            android:textColor="#102B49"
-            android:textSize="24sp"
+            android:textSize="27sp"
             android:textStyle="bold"
+            android:textColor="#102B49"
             android:gravity="center"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="25dp"/>
+            android:layout_marginTop="15dp"
+            android:layout_marginBottom="40dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="PASSENGER NAME"
-            android:textColor="#102B49"
-            android:textStyle="bold"/>
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:textColor="#102B49" />
 
         <EditText
             android:id="@+id/passengerName"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Enter full name"
-            android:inputType="textCapWords"
+            android:layout_height="60dp"
+            android:hint="Enter passenger name"
+            android:textSize="19sp"
             android:singleLine="true"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="18dp"/>
+            android:inputType="textCapWords"
+            android:layout_marginBottom="25dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="AGE"
-            android:textColor="#102B49"
-            android:textStyle="bold"/>
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:textColor="#102B49" />
 
         <EditText
             android:id="@+id/passengerAge"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
+            android:layout_height="60dp"
             android:hint="Enter age"
+            android:textSize="19sp"
             android:inputType="number"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="18dp"/>
+            android:maxLength="3"
+            android:layout_marginBottom="25dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="GENDER"
-            android:textColor="#102B49"
-            android:textStyle="bold"/>
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:textColor="#102B49" />
 
         <Spinner
             android:id="@+id/passengerGender"
             android:layout_width="match_parent"
             android:layout_height="55dp"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="18dp"/>
+            android:entries="@array/gender_options"
+            android:spinnerMode="dropdown"
+            android:layout_marginBottom="25dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="BERTH PREFERENCE"
-            android:textColor="#102B49"
-            android:textStyle="bold"/>
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:textColor="#102B49" />
 
         <Spinner
             android:id="@+id/berthPreference"
             android:layout_width="match_parent"
             android:layout_height="55dp"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="18dp"/>
+            android:entries="@array/berth_options"
+            android:spinnerMode="dropdown"
+            android:layout_marginBottom="25dp" />
 
         <CheckBox
             android:id="@+id/seniorCitizen"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Senior Citizen"
+            android:textSize="17sp"
             android:textColor="#102B49"
-            android:textSize="16sp"
-            android:layout_marginBottom="22dp"/>
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="25dp" />
 
         <Button
             android:id="@+id/addPassenger"
             android:layout_width="match_parent"
-            android:layout_height="58dp"
+            android:layout_height="65dp"
             android:text="SAVE PASSENGER"
-            android:textColor="#FFFFFF"
+            android:textSize="17sp"
             android:textStyle="bold"
-            android:backgroundTint="#102B49"/>
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#082F4F" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="PK BOOKING • Your Smart Railway Assistant"
-            android:textColor="#667085"
+            android:textSize="14sp"
+            android:textColor="#718096"
             android:gravity="center"
-            android:layout_marginTop="25dp"
-            android:layout_marginBottom="15dp"/>
+            android:layout_marginTop="35dp"
+            android:layout_marginBottom="20dp" />
 
     </LinearLayout>
 </ScrollView>
