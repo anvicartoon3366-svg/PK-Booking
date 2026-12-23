@@ -4,48 +4,51 @@ package com.pk.booking;
 import android.app.Activity;
 import android.os.Bundle;
 import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.webkit.WebSettings;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
 
 public class WebViewActivity extends Activity {
 
     private WebView webView;
     private ProgressBar progressBar;
+    private TextView journeyInfo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_webview);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xFFF3F6FA);
+        webView = findViewById(R.id.webView);
+        progressBar = findViewById(R.id.progressBar);
 
-        progressBar = new ProgressBar(
-                this, null,
-                android.R.attr.progressBarStyleHorizontal);
+        journeyInfo = findViewById(R.id.journeyInfo);
 
-        root.addView(progressBar,
-                new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, 5));
+        String from = getIntent().getStringExtra("from_station");
+        String to = getIntent().getStringExtra("to_station");
+        String date = getIntent().getStringExtra("journey_date");
+        String travelClass = getIntent().getStringExtra("travel_class");
+        String quota = getIntent().getStringExtra("travel_quota");
 
-        webView = new WebView(this);
+        ArrayList<Integer> selected =
+                getIntent().getIntegerArrayListExtra(
+                        "selected_passengers");
 
-        root.addView(webView,
-                new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-
-        setContentView(root);
+        showJourneyInfo(from, to, date, travelClass, quota, selected);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setSupportZoom(true);
-        settings.setBuiltInZoomControls(true);
-        settings.setDisplayZoomControls(false);
 
         webView.setWebViewClient(new WebViewClient());
 
@@ -54,11 +57,74 @@ public class WebViewActivity extends Activity {
             public void onProgressChanged(WebView view, int progress) {
                 progressBar.setProgress(progress);
                 progressBar.setVisibility(
-                        progress == 100 ? ViewGroup.GONE : ViewGroup.VISIBLE);
+                        progress == 100 ? ProgressBar.GONE : ProgressBar.VISIBLE);
             }
         });
 
-        webView.loadUrl("https://www.irctc.co.in/nget/train-search");
+        webView.loadUrl(
+                "https://www.irctc.co.in/nget/train-search");
+    }
+
+    private void showJourneyInfo(
+            String from,
+            String to,
+            String date,
+            String travelClass,
+            String quota,
+            ArrayList<Integer> selected) {
+
+        if (journeyInfo == null) return;
+
+        StringBuilder info = new StringBuilder();
+
+        info.append("Journey: ")
+                .append(value(from))
+                .append(" → ")
+                .append(value(to))
+                .append("\nDate: ")
+                .append(value(date))
+                .append("\nClass: ")
+                .append(value(travelClass))
+                .append("\nQuota: ")
+                .append(value(quota));
+
+        SharedPreferences preferences =
+                getSharedPreferences(
+                        "PKBookingPassengers", MODE_PRIVATE);
+
+        try {
+            JSONArray passengers = new JSONArray(
+                    preferences.getString("passengers", "[]"));
+
+            info.append("\nSelected Passengers:");
+
+            if (selected != null) {
+                for (Integer index : selected) {
+                    if (index >= 0 && index < passengers.length()) {
+                        JSONObject passenger =
+                                passengers.getJSONObject(index);
+
+                        info.append("\n• ")
+                                .append(passenger.optString("name"))
+                                .append(" (Age: ")
+                                .append(passenger.optInt("age"))
+                                .append(")");
+                    }
+                }
+            }
+
+        } catch (Exception e) {
+            Toast.makeText(this,
+                    "Passenger details read nahi hui",
+                    Toast.LENGTH_SHORT).show();
+        }
+
+        journeyInfo.setText(info.toString());
+    }
+
+    private String value(String text) {
+        return text == null || text.trim().isEmpty()
+                ? "Not provided" : text;
     }
 
     @Override
@@ -73,6 +139,7 @@ public class WebViewActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (webView != null) {
+            webView.stopLoading();
             webView.destroy();
             webView = null;
         }
