@@ -1,4 +1,3 @@
-
 package com.pk.booking;
 
 import android.app.Activity;
@@ -20,8 +19,12 @@ public class PassengerSelectionActivity extends Activity {
 
     private LinearLayout selectionContainer;
     private TextView selectionCount;
+
     private final ArrayList<Integer> selectedPassengers =
             new ArrayList<>();
+
+    private String from, to, journeyDate;
+    private String travelClass, travelQuota;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,19 +33,30 @@ public class PassengerSelectionActivity extends Activity {
 
         selectionContainer =
                 findViewById(R.id.selectionContainer);
+
         selectionCount =
                 findViewById(R.id.selectionCount);
 
         Button continueButton =
                 findViewById(R.id.btnContinueBooking);
 
+        from = getIntent().getStringExtra("from_station");
+        to = getIntent().getStringExtra("to_station");
+        journeyDate = getIntent().getStringExtra("journey_date");
+        travelClass = getIntent().getStringExtra("travel_class");
+        travelQuota = getIntent().getStringExtra("travel_quota");
+
         loadPassengers();
 
-        continueButton.setOnClickListener(v -> continueBooking());
+        continueButton.setOnClickListener(
+                v -> continueBooking());
     }
 
     private void loadPassengers() {
+
         selectionContainer.removeAllViews();
+        selectedPassengers.clear();
+        updateCount();
 
         SharedPreferences preferences =
                 getSharedPreferences(
@@ -63,6 +77,7 @@ public class PassengerSelectionActivity extends Activity {
             }
 
             for (int i = 0; i < passengers.length(); i++) {
+
                 JSONObject passenger =
                         passengers.getJSONObject(i);
 
@@ -77,7 +92,8 @@ public class PassengerSelectionActivity extends Activity {
                         " | " +
                         passenger.optString("gender") +
                         "\nBerth: " +
-                        passenger.optString("berth"));
+                        passenger.optString("berth")
+                );
 
                 checkBox.setTextSize(16);
                 checkBox.setTextColor(0xFF102B49);
@@ -87,8 +103,10 @@ public class PassengerSelectionActivity extends Activity {
                         (buttonView, checked) -> {
 
                     if (checked) {
+
                         if (selectedPassengers.size() >= 6) {
                             buttonView.setChecked(false);
+
                             Toast.makeText(this,
                                     "Maximum 6 passengers allowed",
                                     Toast.LENGTH_SHORT).show();
@@ -133,8 +151,16 @@ public class PassengerSelectionActivity extends Activity {
                 this, WebViewActivity.class);
 
         intent.putIntegerArrayListExtra(
-                "selected_passengers", selectedPassengers);
+                "selected_passengers",
+                selectedPassengers);
+
+        intent.putExtra("from_station", from);
+        intent.putExtra("to_station", to);
+        intent.putExtra("journey_date", journeyDate);
+        intent.putExtra("travel_class", travelClass);
+        intent.putExtra("travel_quota", travelQuota);
 
         startActivity(intent);
     }
 }
+
