@@ -1,4 +1,3 @@
-
 package com.pk.booking;
 
 import android.app.Activity;
@@ -18,23 +17,16 @@ public class MainActivity extends Activity {
         Button passenger = findViewById(R.id.btnPassenger);
         Button payment = findViewById(R.id.btnPayment);
 
-        bookTicket.setOnClickListener(v -> openSearch());
+        bookTicket.setOnClickListener(v ->
+                startActivity(new Intent(this, SearchActivity.class)));
 
-        availability.setOnClickListener(v -> openSearch());
+        availability.setOnClickListener(v ->
+                startActivity(new Intent(this, SearchActivity.class)));
 
-        passenger.setOnClickListener(v -> {
-            Intent intent = new Intent(this, PassengerActivity.class);
-            startActivity(intent);
-        });
+        passenger.setOnClickListener(v ->
+                startActivity(new Intent(this, PassengerListActivity.class)));
 
-        payment.setOnClickListener(v -> {
-            Intent intent = new Intent(this, PaymentActivity.class);
-            startActivity(intent);
-        });
-    }
-
-    private void openSearch() {
-        Intent intent = new Intent(this, SearchActivity.class);
-        startActivity(intent);
+        payment.setOnClickListener(v ->
+                startActivity(new Intent(this, PaymentActivity.class)));
     }
 }
