@@ -1,5 +1,5 @@
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F3F6FA"
@@ -9,121 +9,140 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="22dp">
 
+        <!-- Train Icon -->
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🚆 PK BOOKING"
-            android:textColor="#102B49"
-            android:textSize="27sp"
-            android:textStyle="bold"/>
+            android:text="🚆"
+            android:textSize="52sp"
+            android:gravity="center"
+            android:layout_marginBottom="12dp"/>
 
+        <!-- Heading -->
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Find Your Train"
+            android:text="PLAN YOUR JOURNEY"
             android:textColor="#102B49"
-            android:textSize="24sp"
+            android:textSize="25sp"
             android:textStyle="bold"
-            android:layout_marginTop="25dp"/>
+            android:gravity="center"
+            android:layout_marginBottom="8dp"/>
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Your Smart Railway Assistant"
+            android:textColor="#667085"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:layout_marginBottom="25dp"/>
+
+        <!-- From Station -->
+        <TextView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="FROM STATION"
             android:textColor="#102B49"
-            android:textStyle="bold"
-            android:layout_marginTop="25dp"/>
+            android:textStyle="bold"/>
 
-        <EditText
+        <AutoCompleteTextView
             android:id="@+id/fromStation"
             android:layout_width="match_parent"
             android:layout_height="55dp"
-            android:hint="Enter source station name or code"
+            android:hint="Enter station name or code"
             android:singleLine="true"
-            android:inputType="textCapCharacters"
-            android:backgroundTint="#1D527D"
-            android:padding="10dp"/>
+            android:inputType="textCapWords"
+            android:padding="12dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="18dp"/>
 
+        <!-- To Station -->
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="TO STATION"
             android:textColor="#102B49"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp"/>
+            android:textStyle="bold"/>
 
-        <EditText
+        <AutoCompleteTextView
             android:id="@+id/toStation"
             android:layout_width="match_parent"
             android:layout_height="55dp"
-            android:hint="Enter destination station name or code"
+            android:hint="Enter destination station"
             android:singleLine="true"
-            android:inputType="textCapCharacters"
-            android:backgroundTint="#1D527D"
-            android:padding="10dp"/>
+            android:inputType="textCapWords"
+            android:padding="12dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="18dp"/>
 
+        <!-- Journey Date -->
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="JOURNEY DATE"
             android:textColor="#102B49"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp"/>
+            android:textStyle="bold"/>
 
         <Button
             android:id="@+id/btnJourneyDate"
             android:layout_width="match_parent"
             android:layout_height="55dp"
-            android:text="SELECT JOURNEY DATE"
-            android:backgroundTint="#1D527D"/>
+            android:text="Select Journey Date"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="18dp"/>
 
+        <!-- Travel Class -->
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="TRAVEL CLASS"
             android:textColor="#102B49"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp"/>
+            android:textStyle="bold"/>
 
         <Spinner
             android:id="@+id/travelClass"
             android:layout_width="match_parent"
-            android:layout_height="55dp"/>
+            android:layout_height="55dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="18dp"/>
 
+        <!-- Quota -->
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="QUOTA"
+            android:text="BOOKING QUOTA"
             android:textColor="#102B49"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp"/>
+            android:textStyle="bold"/>
 
         <Spinner
             android:id="@+id/travelQuota"
             android:layout_width="match_parent"
-            android:layout_height="55dp"/>
+            android:layout_height="55dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="25dp"/>
 
+        <!-- Continue Button -->
         <Button
             android:id="@+id/btnSearchTrain"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="SEARCH TRAINS"
+            android:layout_height="58dp"
+            android:text="CONTINUE TO IRCTC"
             android:textStyle="bold"
-            android:textSize="17sp"
-            android:layout_marginTop="30dp"
+            android:textColor="#FFFFFF"
             android:backgroundTint="#102B49"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Final availability and booking will be confirmed on IRCTC."
-            android:textColor="#65758B"
-            android:textSize="12sp"
+            android:text="🚆 PK BOOKING"
+            android:textColor="#667085"
+            android:textSize="13sp"
             android:gravity="center"
-            android:layout_marginTop="20dp"/>
+            android:layout_marginTop="25dp"
+            android:layout_marginBottom="15dp"/>
 
     </LinearLayout>
 </ScrollView>
-
