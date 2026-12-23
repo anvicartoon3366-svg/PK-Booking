@@ -79,13 +79,15 @@ public class PassengerActivity extends Activity {
 
         } catch (Exception e) {
             Toast.makeText(this,
-                    "Passenger details load nahi hui",
-                    Toast.LENGTH_SHORT).show();
+                    "Details load nahi hui: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
             finish();
         }
     }
 
-    private void setSpinnerValue(Spinner spinner, String value) {
+    private void setSpinnerValue(
+            Spinner spinner, String value) {
+
         for (int i = 0; i < spinner.getCount(); i++) {
             if (spinner.getItemAtPosition(i)
                     .toString().equalsIgnoreCase(value)) {
@@ -96,12 +98,20 @@ public class PassengerActivity extends Activity {
     }
 
     private void savePassenger() {
+
         String name = nameInput.getText().toString().trim();
         String ageText = ageInput.getText().toString().trim();
 
         if (name.isEmpty() || ageText.isEmpty()) {
             Toast.makeText(this,
                     "Name aur age bhariye",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (genderInput.getSelectedItemPosition() == 0) {
+            Toast.makeText(this,
+                    "Gender select kijiye",
                     Toast.LENGTH_SHORT).show();
             return;
         }
@@ -152,9 +162,13 @@ public class PassengerActivity extends Activity {
                 passengers.put(passenger);
             }
 
-            preferences.edit()
+            boolean saved = preferences.edit()
                     .putString("passengers", passengers.toString())
-                    .apply();
+                    .commit();
+
+            if (!saved) {
+                throw new Exception("Storage write failed");
+            }
 
             Toast.makeText(this,
                     editIndex >= 0
@@ -166,8 +180,8 @@ public class PassengerActivity extends Activity {
 
         } catch (Exception e) {
             Toast.makeText(this,
-                    "Passenger save nahi hua",
-                    Toast.LENGTH_SHORT).show();
+                    "Save error: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
         }
     }
 }
