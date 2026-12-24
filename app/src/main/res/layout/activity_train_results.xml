@@ -1,0 +1,116 @@
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#EAF4FF"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🚆"
+            android:textSize="48sp"
+            android:gravity="center"
+            android:layout_marginBottom="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="TRAIN SEARCH RESULTS"
+            android:textSize="23sp"
+            android:textStyle="bold"
+            android:textColor="#102B49"
+            android:gravity="center"
+            android:layout_marginBottom="20dp"/>
+
+        <TextView
+            android:id="@+id/txtJourneyRoute"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="From → To"
+            android:textSize="19sp"
+            android:textStyle="bold"
+            android:textColor="#102B49"
+            android:padding="15dp"
+            android:background="#D5E8FF"/>
+
+        <TextView
+            android:id="@+id/txtJourneyDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Journey Date"
+            android:textSize="16sp"
+            android:textColor="#102B49"
+            android:padding="12dp"/>
+
+        <TextView
+            android:id="@+id/txtJourneyClass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Class and Quota"
+            android:textSize="15sp"
+            android:textColor="#102B49"
+            android:padding="12dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFF"
+            android:padding="18dp"
+            android:layout_marginTop="20dp"
+            android:elevation="3dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="TRAIN INFORMATION"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="#102B49"/>
+
+            <TextView
+                android:id="@+id/txtTrainDataStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Train data connection is not configured yet."
+                android:textSize="15sp"
+                android:textColor="#667085"
+                android:paddingTop="15dp"
+                android:paddingBottom="15dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Train number, name, departure, arrival, duration and running days will appear here after an authorized railway data source is connected."
+                android:textSize="14sp"
+                android:textColor="#667085"/>
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnOfficialNtes"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:text="OPEN OFFICIAL NTES"
+            android:layout_marginTop="22dp"
+            android:backgroundTint="#D5E8FF"
+            android:textColor="#102B49"/>
+
+        <Button
+            android:id="@+id/btnEditJourney"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:text="EDIT JOURNEY"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#102B49"
+            android:textColor="#FFFFFF"/>
+
+    </LinearLayout>
+</ScrollView>
