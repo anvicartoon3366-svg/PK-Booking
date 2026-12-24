@@ -1,5 +1,4 @@
 
-<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -12,7 +11,6 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- PK Booking Header -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -29,7 +27,6 @@
             android:textColor="#718096"
             android:textSize="18sp" />
 
-        <!-- Welcome -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -40,7 +37,6 @@
             android:layout_marginTop="52dp"
             android:layout_marginBottom="48dp" />
 
-        <!-- Book Train Ticket -->
         <Button
             android:id="@+id/btnBookTicket"
             android:layout_width="match_parent"
@@ -52,7 +48,6 @@
             android:backgroundTint="#073653"
             android:layout_marginBottom="25dp" />
 
-        <!-- IRCTC ID -->
         <Button
             android:id="@+id/btnAvailability"
             android:layout_width="match_parent"
@@ -63,7 +58,6 @@
             android:backgroundTint="#075B80"
             android:layout_marginBottom="25dp" />
 
-        <!-- Passenger Details -->
         <Button
             android:id="@+id/btnPassenger"
             android:layout_width="match_parent"
@@ -74,7 +68,6 @@
             android:backgroundTint="#075B80"
             android:layout_marginBottom="25dp" />
 
-        <!-- Booked Ticket Details -->
         <Button
             android:id="@+id/btnPayment"
             android:layout_width="match_parent"
@@ -84,7 +77,6 @@
             android:textColor="#FFFFFF"
             android:backgroundTint="#075B80" />
 
-        <!-- Security Message -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -94,7 +86,6 @@
             android:gravity="center"
             android:layout_marginTop="65dp" />
 
-        <!-- Bottom Profile and Help -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -125,5 +116,4 @@
         </LinearLayout>
 
     </LinearLayout>
-
 </ScrollView>
