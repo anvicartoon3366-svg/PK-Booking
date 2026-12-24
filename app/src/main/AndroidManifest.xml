@@ -1,44 +1,19 @@
 
+<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Internet permission for station and train API -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:allowBackup="false"
+        android:allowBackup="true"
         android:label="PK Booking"
+        android:supportsRtl="true"
         android:usesCleartextTraffic="false"
-        android:theme="@style/AppTheme">
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
             android:name=".TrainResultsActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".AddIrctcAccountActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".IrctcIdActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".PassengerSelectionActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".PassengerListActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".PaymentActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".PassengerActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".WebViewActivity"
             android:exported="false" />
 
         <activity
@@ -47,10 +22,6 @@
 
         <activity
             android:name=".MainActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".SplashActivity"
             android:exported="true">
 
             <intent-filter>
