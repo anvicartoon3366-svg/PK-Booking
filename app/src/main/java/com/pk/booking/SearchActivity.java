@@ -2,33 +2,29 @@
 package com.pk.booking;
 
 import android.app.Activity;
-import android.app.DatePickerDialog;
+import android.app.ProgressDialog;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Handler;
 import android.widget.ArrayAdapter;
-import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Locale;
 
 public class SearchActivity extends Activity {
 
-    private AutoCompleteTextView fromStation, toStation;
-    private Button dateButton;
-    private Spinner travelClass, travelQuota;
-    private String journeyDate = "";
+    private Spinner savedJourneySpinner;
+    private Spinner savedAccountSpinner;
+    private TextView journeyDetails;
+    private Button bookNowButton;
 
-    private final ArrayList<String> stationNames =
+    private final ArrayList<JSONObject> journeys =
             new ArrayList<>();
 
     private static final String PREF_NAME =
@@ -40,247 +36,253 @@ public class SearchActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_search);
 
-        fromStation = findViewById(R.id.fromStation);
-        toStation = findViewById(R.id.toStation);
-        dateButton = findViewById(R.id.btnJourneyDate);
-        travelClass = findViewById(R.id.travelClass);
-        travelQuota = findViewById(R.id.travelQuota);
+        setContentView(
+                R.layout.activity_passenger_selection
+        );
 
-        Button searchButton =
-                findViewById(R.id.btnSearchTrain);
+        savedJourneySpinner =
+                findViewById(R.id.savedJourneySpinner);
 
-        Button saveJourneyButton =
-                findViewById(R.id.btnSaveJourney);
+        savedAccountSpinner =
+                findViewById(R.id.savedAccountSpinner);
 
-        loadStations();
-        setupStationSuggestions();
+        journeyDetails =
+                findViewById(R.id.journeyDetails);
 
-        setSpinner(travelClass, new String[]{
-                "All Classes",
-                "Sleeper (SL)",
-                "AC 3 Tier (3A)",
-                "AC 2 Tier (2A)",
-                "AC First Class (1A)",
-                "Chair Car (CC)",
-                "Second Sitting (2S)"
-        });
+        bookNowButton =
+                findViewById(R.id.btnContinueBooking);
 
-        setSpinner(travelQuota, new String[]{
-                "General",
-                "Tatkal",
-                "Ladies",
-                "Senior Citizen"
-        });
+        loadSavedJourneys();
+        loadSavedAccounts();
 
-        dateButton.setOnClickListener(v ->
-                showDatePicker());
+        savedJourneySpinner.setOnItemSelectedListener(
+                new android.widget.AdapterView.OnItemSelectedListener() {
 
-        saveJourneyButton.setOnClickListener(v ->
-                saveJourney());
+                    @Override
+                    public void onItemSelected(
+                            android.widget.AdapterView<?> parent,
+                            android.view.View view,
+                            int position,
+                            long id) {
 
-        searchButton.setOnClickListener(v ->
-                searchTrains());
+                        showJourneyDetails(position);
+                    }
+
+                    @Override
+                    public void onNothingSelected(
+                            android.widget.AdapterView<?> parent) {
+
+                        journeyDetails.setText(
+                                "Saved Journey select karein"
+                        );
+                    }
+                }
+        );
+
+        bookNowButton.setText("BOOK NOW");
+
+        bookNowButton.setOnClickListener(v ->
+                openBookingBrowser()
+        );
     }
 
-    private void loadStations() {
+    private void loadSavedJourneys() {
+
         try {
-            InputStream input =
-                    getAssets().open("stations.json");
+            String data = getSharedPreferences(
+                    PREF_NAME,
+                    MODE_PRIVATE
+            ).getString(JOURNEY_KEY, "[]");
 
-            byte[] data = new byte[input.available()];
-            input.read(data);
-            input.close();
+            JSONArray array = new JSONArray(data);
 
-            String jsonText =
-                    new String(data, StandardCharsets.UTF_8);
+            ArrayList<String> names =
+                    new ArrayList<>();
 
-            JSONArray array = new JSONArray(jsonText);
+            journeys.clear();
 
             for (int i = 0; i < array.length(); i++) {
-                JSONObject station =
+
+                JSONObject item =
                         array.getJSONObject(i);
 
-                String name = station.getString("name");
-                String code = station.getString("code");
+                journeys.add(item);
 
-                stationNames.add(name + " (" + code + ")");
+                names.add(
+                        item.optString("from") +
+                        " → " +
+                        item.optString("to")
+                );
             }
 
-        } catch (Exception e) {
-            Toast.makeText(this,
-                    "Station list load nahi hui",
-                    Toast.LENGTH_LONG).show();
-        }
-    }
+            if (names.isEmpty()) {
+                names.add("No saved journey found");
+            }
 
-    private void setupStationSuggestions() {
-        ArrayAdapter<String> adapter =
-                new ArrayAdapter<>(
-                        this,
-                        android.R.layout.simple_dropdown_item_1line,
-                        stationNames
-                );
-
-        fromStation.setAdapter(adapter);
-        toStation.setAdapter(adapter);
-
-        fromStation.setThreshold(1);
-        toStation.setThreshold(1);
-    }
-
-    private void setSpinner(
-            Spinner spinner, String[] values) {
-
-        ArrayAdapter<String> adapter =
-                new ArrayAdapter<>(
-                        this,
-                        android.R.layout.simple_spinner_item,
-                        values
-                );
-
-        adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
-        );
-
-        spinner.setAdapter(adapter);
-    }
-
-    private void showDatePicker() {
-        Calendar calendar = Calendar.getInstance();
-
-        DatePickerDialog picker =
-                new DatePickerDialog(
-                        this,
-                        (view, year, month, day) -> {
-
-                            journeyDate = String.format(
-                                    Locale.getDefault(),
-                                    "%02d-%02d-%04d",
-                                    day,
-                                    month + 1,
-                                    year
-                            );
-
-                            dateButton.setText(journeyDate);
-                        },
-                        calendar.get(Calendar.YEAR),
-                        calendar.get(Calendar.MONTH),
-                        calendar.get(Calendar.DAY_OF_MONTH)
-                );
-
-        picker.getDatePicker().setMinDate(
-                System.currentTimeMillis());
-
-        picker.show();
-    }
-
-    private boolean validateJourney() {
-        String from =
-                fromStation.getText().toString().trim();
-
-        String to =
-                toStation.getText().toString().trim();
-
-        if (from.isEmpty() || to.isEmpty()) {
-            Toast.makeText(this,
-                    "From aur To station select karein",
-                    Toast.LENGTH_SHORT).show();
-            return false;
-        }
-
-        if (from.equalsIgnoreCase(to)) {
-            Toast.makeText(this,
-                    "From aur To station alag hone chahiye",
-                    Toast.LENGTH_SHORT).show();
-            return false;
-        }
-
-        if (journeyDate.isEmpty()) {
-            Toast.makeText(this,
-                    "Journey date select karein",
-                    Toast.LENGTH_SHORT).show();
-            return false;
-        }
-
-        return true;
-    }
-
-    private void saveJourney() {
-        if (!validateJourney()) {
-            return;
-        }
-
-        try {
-            SharedPreferences preferences =
-                    getSharedPreferences(
-                            PREF_NAME,
-                            MODE_PRIVATE
+            ArrayAdapter<String> adapter =
+                    new ArrayAdapter<>(
+                            this,
+                            android.R.layout.simple_spinner_item,
+                            names
                     );
 
-            String savedData =
-                    preferences.getString(JOURNEY_KEY, "[]");
+            adapter.setDropDownViewResource(
+                    android.R.layout.simple_spinner_dropdown_item
+            );
 
-            JSONArray journeys = new JSONArray(savedData);
-            JSONObject journey = new JSONObject();
-
-            journey.put("from",
-                    fromStation.getText().toString().trim());
-
-            journey.put("to",
-                    toStation.getText().toString().trim());
-
-            journey.put("date", journeyDate);
-
-            journey.put("class",
-                    travelClass.getSelectedItem().toString());
-
-            journey.put("quota",
-                    travelQuota.getSelectedItem().toString());
-
-            journeys.put(journey);
-
-            boolean saved = preferences.edit()
-                    .putString(JOURNEY_KEY, journeys.toString())
-                    .commit();
-
-            Toast.makeText(this,
-                    saved ? "Journey successfully saved"
-                            : "Journey save nahi hui",
-                    Toast.LENGTH_SHORT).show();
+            savedJourneySpinner.setAdapter(adapter);
 
         } catch (Exception e) {
-            Toast.makeText(this,
-                    "Journey save karne mein error",
-                    Toast.LENGTH_SHORT).show();
+
+            Toast.makeText(
+                    this,
+                    "Journey load nahi hui",
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 
-    private void searchTrains() {
-        if (!validateJourney()) {
+    private void loadSavedAccounts() {
+
+        try {
+            IrctcAccountStore store =
+                    new IrctcAccountStore(this);
+
+            ArrayList<String> accounts =
+                    new ArrayList<>();
+
+            for (JSONObject account :
+                    store.getAccounts()) {
+
+                String accountName =
+                        account.optString(
+                                "accountName",
+                                account.optString("userId")
+                        );
+
+                accounts.add(accountName);
+            }
+
+            if (accounts.isEmpty()) {
+                accounts.add("No saved IRCTC ID");
+            }
+
+            ArrayAdapter<String> adapter =
+                    new ArrayAdapter<>(
+                            this,
+                            android.R.layout.simple_spinner_item,
+                            accounts
+                    );
+
+            adapter.setDropDownViewResource(
+                    android.R.layout.simple_spinner_dropdown_item
+            );
+
+            savedAccountSpinner.setAdapter(adapter);
+
+        } catch (Exception e) {
+
+            Toast.makeText(
+                    this,
+                    "IRCTC ID load nahi hui",
+                    Toast.LENGTH_SHORT
+            ).show();
+        }
+    }
+
+    private void showJourneyDetails(int position) {
+
+        if (position < 0 ||
+                position >= journeys.size()) {
+
+            journeyDetails.setText(
+                    "Pehle Journey Details save karein"
+            );
+
             return;
         }
 
-        Intent intent = new Intent(
-                this,
-                TrainResultsActivity.class
+        JSONObject item = journeys.get(position);
+
+        String details =
+                "From: " + item.optString("from") +
+                "\nTo: " + item.optString("to") +
+                "\nDate: " + item.optString("date") +
+                "\nClass: " + item.optString("class") +
+                "\nQuota: " + item.optString("quota");
+
+        journeyDetails.setText(details);
+    }
+
+    private void openBookingBrowser() {
+
+        int journeyPosition =
+                savedJourneySpinner.getSelectedItemPosition();
+
+        int accountPosition =
+                savedAccountSpinner.getSelectedItemPosition();
+
+        if (journeyPosition < 0 ||
+                journeyPosition >= journeys.size()) {
+
+            Toast.makeText(
+                    this,
+                    "Pehle saved journey select karein",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        if (savedAccountSpinner.getSelectedItem() == null ||
+                savedAccountSpinner.getSelectedItem()
+                        .toString()
+                        .equals("No saved IRCTC ID")) {
+
+            Toast.makeText(
+                    this,
+                    "Pehle IRCTC ID save karein",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        JSONObject journey =
+                journeys.get(journeyPosition);
+
+        ProgressDialog progress =
+                new ProgressDialog(this);
+
+        progress.setMessage(
+                "PK BOOKING preparing..."
         );
 
-        intent.putExtra("from_station",
-                fromStation.getText().toString().trim());
+        progress.setCancelable(false);
+        progress.show();
 
-        intent.putExtra("to_station",
-                toStation.getText().toString().trim());
+        new Handler().postDelayed(() -> {
 
-        intent.putExtra("journey_date", journeyDate);
+            progress.dismiss();
 
-        intent.putExtra("travel_class",
-                travelClass.getSelectedItem().toString());
+            Intent intent = new Intent(
+                    SearchActivity.this,
+                    WebViewActivity.class
+            );
 
-        intent.putExtra("travel_quota",
-                travelQuota.getSelectedItem().toString());
+            intent.putExtra(
+                    "journey",
+                    journey.toString()
+            );
 
-        startActivity(intent);
+            intent.putExtra(
+                    "account_index",
+                    accountPosition
+            );
+
+            startActivity(intent);
+
+        }, 700);
     }
 }
