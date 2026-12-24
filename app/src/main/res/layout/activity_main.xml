@@ -1,84 +1,127 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F3F6FA"
+    android:background="#F0F6FC"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="vertical"
         android:padding="20dp">
 
+        <!-- App Heading -->
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="🚆 PK BOOKING"
-            android:textColor="#102B49"
-            android:textSize="27sp"
-            android:textStyle="bold" />
+            android:textColor="#092F4F"
+            android:textSize=" thirty"
+            android:textStyle="bold"
+            android:paddingTop="12dp" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Your Smart Railway Assistant"
-            android:textColor="#65758B"
-            android:textSize="14sp"
-            android:layout_marginTop="5dp" />
+            android:textColor="#718096"
+            android:textSize="18sp" />
 
+        <!-- Welcome -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Welcome to PK Booking"
-            android:textColor="#102B49"
-            android:textSize="23sp"
+            android:textColor="#092F4F"
+            android:textSize="25sp"
             android:textStyle="bold"
-            android:layout_marginTop="30dp" />
+            android:layout_marginTop="52dp"
+            android:layout_marginBottom="48dp" />
 
+        <!-- Book Train -->
         <Button
             android:id="@+id/btnBookTicket"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
+            android:layout_height="70dp"
             android:text="BOOK TRAIN TICKET"
-            android:textSize="16sp"
+            android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginTop="25dp"
-            android:backgroundTint="#102B49" />
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#073653"
+            android:layout_marginBottom="25dp" />
 
+        <!-- IRCTC ID -->
         <Button
             android:id="@+id/btnAvailability"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="CHECK SEAT AVAILABILITY"
-            android:layout_marginTop="14dp"
-            android:backgroundTint="#1D527D" />
+            android:layout_height="70dp"
+            android:text="IRCTC ID"
+            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#075B80"
+            android:layout_marginBottom="25dp" />
 
+        <!-- Passenger Details -->
         <Button
             android:id="@+id/btnPassenger"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
+            android:layout_height="70dp"
             android:text="PASSENGER DETAILS"
-            android:layout_marginTop="14dp"
-            android:backgroundTint="#1D527D" />
+            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#075B80"
+            android:layout_marginBottom="25dp" />
 
+        <!-- Booked Ticket Details -->
         <Button
             android:id="@+id/btnPayment"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="PAYMENT OPTIONS"
-            android:layout_marginTop="14dp"
-            android:backgroundTint="#1D527D" />
+            android:layout_height="70dp"
+            android:text="BOOKED TICKET DETAILS"
+            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#075B80" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Secure booking • Manual final confirmation"
-            android:textColor="#65758B"
-            android:textSize="12sp"
+            android:textColor="#718096"
+            android:textSize="16sp"
             android:gravity="center"
-            android:layout_marginTop="35dp" />
+            android:layout_marginTop="65dp" />
+
+        <!-- Bottom Profile and Help -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginTop="90dp">
+
+            <TextView
+                android:id="@+id/btnProfile"
+                android:layout_width="0dp"
+                android:layout_height="55dp"
+                android:layout_weight="1"
+                android:text="👤 Profile"
+                android:textColor="#073653"
+                android:textSize="16sp"
+                android:gravity="center" />
+
+            <TextView
+                android:id="@+id/btnHelp"
+                android:layout_width="0dp"
+                android:layout_height="55dp"
+                android:layout_weight="1"
+                android:text="❓ Help & Support"
+                android:textColor="#073653"
+                android:textSize="16sp"
+                android:gravity="center" />
+
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>
-
