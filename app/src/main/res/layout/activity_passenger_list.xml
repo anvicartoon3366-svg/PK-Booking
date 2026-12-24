@@ -1,42 +1,80 @@
-
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F3F6FA"
+    android:background="#EAF4FF"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="18dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="🚆"
-            android:textSize="52sp"
+            android:textSize="55sp"
+            android:gravity="center"
+            android:padding="8dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="PK BOOKING"
+            android:textSize="27sp"
+            android:textStyle="bold"
+            android:textColor="#123B70"
             android:gravity="center"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="SAVED PASSENGERS"
-            android:textSize="25sp"
+            android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="#102B49"
             android:gravity="center"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="20dp"/>
 
-        <TextView
-            android:id="@+id/passengerCount"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Total Passengers: 0"
-            android:textColor="#667085"
-            android:textSize="16sp"
-            android:layout_marginBottom="15dp"/>
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:background="#FFFFFF">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="PASSENGER SUMMARY"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="#123B70"/>
+
+            <TextView
+                android:id="@+id/passengerCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Total Passengers: 0"
+                android:textColor="#102B49"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:paddingTop="12dp"/>
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="YOUR SAVED PASSENGERS"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:textColor="#123B70"
+            android:layout_marginTop="22dp"
+            android:layout_marginBottom="10dp"/>
 
         <LinearLayout
             android:id="@+id/passengerContainer"
@@ -51,17 +89,21 @@
             android:text="+ ADD PASSENGER"
             android:textColor="#FFFFFF"
             android:textStyle="bold"
-            android:backgroundTint="#102B49"
+            android:textSize="16sp"
+            android:backgroundTint="#123B70"
             android:layout_marginTop="20dp"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="PK BOOKING • Your Smart Railway Assistant"
+            android:text="Your Smart Railway Assistant"
             android:textColor="#667085"
+            android:textSize="13sp"
             android:gravity="center"
             android:layout_marginTop="25dp"
             android:layout_marginBottom="15dp"/>
 
     </LinearLayout>
+
 </ScrollView>
+
