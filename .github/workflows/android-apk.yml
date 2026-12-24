@@ -33,10 +33,32 @@ jobs:
       - name: Check Gradle Version
         run: gradle --version
 
+      - name: Check AndroidManifest XML
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          file = "app/src/main/AndroidManifest.xml"
+
+          try:
+              ET.parse(file)
+              print("AndroidManifest.xml XML syntax is valid.")
+          except ET.ParseError as error:
+              print("MANIFEST XML ERROR:")
+              print(error)
+              raise
+          PY
+
+      - name: Show AndroidManifest
+        run: |
+          echo "----- AndroidManifest.xml -----"
+          cat -n app/src/main/AndroidManifest.xml
+
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: gradle assembleDebug --stacktrace --info
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: PK-Booking-Debug-APK
