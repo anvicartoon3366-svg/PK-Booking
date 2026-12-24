@@ -1,5 +1,3 @@
-
-<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -17,7 +15,7 @@
             android:layout_height="wrap_content"
             android:text="PK BOOKING"
             android:textColor="#FFFFFF"
-            android:textSize="26sp"
+            android:textSize="25sp"
             android:textStyle="bold"
             android:gravity="center"
             android:padding="12dp" />
@@ -26,252 +24,201 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Journey Details"
-            android:textColor="#FFFFFF"
-            android:textSize="24sp"
+            android:textColor="#BB86FC"
+            android:textSize="21sp"
             android:textStyle="bold"
-            android:padding="10dp" />
+            android:paddingTop="12dp"
+            android:paddingBottom="16dp" />
 
-        <LinearLayout
+        <EditText
+            android:id="@+id/planFromStation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp"
-            android:background="#000000">
+            android:hint="From Station"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#AAAAAA"
+            android:backgroundTint="#BB86FC"
+            android:padding="12dp" />
 
-            <TextView
+        <Button
+            android:id="@+id/btnSwapStations"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="↕ SWAP STATIONS"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#673AB7" />
+
+        <EditText
+            android:id="@+id/planToStation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="To Station"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#AAAAAA"
+            android:backgroundTint="#BB86FC"
+            android:padding="12dp" />
+
+        <Button
+            android:id="@+id/planJourneyDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="SELECT JOURNEY DATE"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#673AB7" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Travel Class"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:paddingTop="16dp" />
+
+        <Spinner
+            android:id="@+id/planTravelClass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#BB86FC"
+            android:padding="10dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Quota"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:paddingTop="12dp" />
+
+        <Spinner
+            android:id="@+id/planTravelQuota"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#BB86FC"
+            android:padding="10dp" />
+
+        <EditText
+            android:id="@+id/planTrainNumber"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Train Number (Optional)"
+            android:inputType="number"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#AAAAAA"
+            android:backgroundTint="#BB86FC"
+            android:padding="12dp" />
+
+        <EditText
+            android:id="@+id/planTrainName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Train Name (Optional)"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#AAAAAA"
+            android:backgroundTint="#BB86FC"
+            android:padding="12dp" />
+
+        <EditText
+            android:id="@+id/planBoardingStation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Boarding Station (Optional)"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#AAAAAA"
+            android:backgroundTint="#BB86FC"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Availability Preference"
+            android:textColor="#BB86FC"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:paddingTop="18dp"
+            android:paddingBottom="8dp" />
+
+        <RadioGroup
+            android:id="@+id/availabilityMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/availabilityAtEight"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="From"
+                android:text="Availability at 8 AM"
                 android:textColor="#FFFFFF"
-                android:textSize="16sp" />
+                android:buttonTint="#BB86FC" />
 
-            <EditText
-                android:id="@+id/planFromStation"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="#8B45FF"
-                android:hint="Enter From Station"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#AAAAAA"
-                android:singleLine="true"
-                android:inputType="textCapCharacters" />
-
-            <Button
-                android:id="@+id/btnSwapStations"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                android:text="↕ SWAP STATIONS"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#673AB7" />
-
-            <TextView
+            <RadioButton
+                android:id="@+id/availabilityManual"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="To"
+                android:text="Manual Availability Check"
                 android:textColor="#FFFFFF"
-                android:textSize="16sp" />
+                android:buttonTint="#BB86FC"
+                android:checked="true" />
 
-            <EditText
-                android:id="@+id/planToStation"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="#8B45FF"
-                android:hint="Enter Destination Station"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#AAAAAA"
-                android:singleLine="true"
-                android:inputType="textCapCharacters" />
-
-            <TextView
+            <RadioButton
+                android:id="@+id/availabilityOnPageLoad"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Date"
+                android:text="Availability Preference on Page Load"
                 android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:paddingTop="18dp" />
+                android:buttonTint="#BB86FC" />
 
-            <Button
-                android:id="@+id/planJourneyDate"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:text="SELECT JOURNEY DATE"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#24232D" />
+        </RadioGroup>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Class"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:paddingTop="18dp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Auto Refresh Time Preference"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:paddingTop="14dp" />
 
-            <Spinner
-                android:id="@+id/planTravelClass"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:backgroundTint="#A855F7" />
+        <Spinner
+            android:id="@+id/autoRefreshTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#BB86FC"
+            android:padding="10dp" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Quota"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:paddingTop="18dp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Booking Guidance: Final booking, CAPTCHA, OTP and payment confirmation remain manual."
+            android:textColor="#BBBBBB"
+            android:textSize="13sp"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp" />
 
-            <Spinner
-                android:id="@+id/planTravelQuota"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:backgroundTint="#A855F7" />
+        <Button
+            android:id="@+id/btnSearchTrains"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SAVE JOURNEY"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:backgroundTint="#7B1FA2"
+            android:padding="12dp" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Train No"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:paddingTop="18dp" />
-
-            <EditText
-                android:id="@+id/planTrainNumber"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:hint="Enter Train Number"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#AAAAAA"
-                android:inputType="number"
-                android:singleLine="true"
-                android:backgroundTint="#8B45FF" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Train Name"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:paddingTop="18dp" />
-
-            <EditText
-                android:id="@+id/planTrainName"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:hint="Enter Train Name"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#AAAAAA"
-                android:singleLine="true"
-                android:backgroundTint="#8B45FF" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Boarding Stn"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:paddingTop="18dp" />
-
-            <EditText
-                android:id="@+id/planBoardingStation"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:hint="Optional"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#AAAAAA"
-                android:singleLine="true"
-                android:backgroundTint="#8B45FF"
-                android:inputType="textCapCharacters" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="2dp"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="18dp"
-                android:background="#8B45FF" />
-
-            <RadioGroup
-                android:id="@+id/availabilityMode"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <RadioButton
-                    android:id="@+id/availabilityAtEight"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Automatically click AVAILABILITY button at 8:00 AM"
-                    android:textColor="#FFFFFF"
-                    android:buttonTint="#B45AFF"
-                    android:padding="5dp" />
-
-                <RadioButton
-                    android:id="@+id/availabilityManual"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="I will click AVAILABILITY button manually"
-                    android:textColor="#FFFFFF"
-                    android:buttonTint="#B45AFF"
-                    android:padding="5dp" />
-
-                <RadioButton
-                    android:id="@+id/availabilityOnPageLoad"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Click AVAILABILITY button as soon as the page loads"
-                    android:textColor="#FFFFFF"
-                    android:buttonTint="#B45AFF"
-                    android:padding="5dp" />
-
-            </RadioGroup>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Auto refresh time"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:paddingTop="22dp" />
-
-            <Spinner
-                android:id="@+id/autoRefreshTime"
-                android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:backgroundTint="#A855F7" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="* Start booking (Click &quot;Book Now&quot; button) between 07:58:30 - 07:59:00 AM"
-                android:textColor="#FFF000"
-                android:textStyle="bold"
-                android:textSize="14sp"
-                android:paddingTop="22dp"
-                android:paddingBottom="18dp" />
-
-            <Button
-                android:id="@+id/btnSearchTrains"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="12dp"
-                android:text="SAVE JOURNEY"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold"
-                android:backgroundTint="#673AB7" />
-
-            <TextView
-                android:id="@+id/trainSearchStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp" />
-
-        </LinearLayout>
+        <TextView
+            android:id="@+id/trainSearchStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:padding="12dp" />
 
     </LinearLayout>
-
 </ScrollView>
+
