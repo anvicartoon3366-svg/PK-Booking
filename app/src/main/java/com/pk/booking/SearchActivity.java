@@ -1,8 +1,10 @@
+
 package com.pk.booking;
 
 import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
@@ -17,6 +19,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Locale;
 
 public class SearchActivity extends Activity {
 
@@ -27,6 +30,12 @@ public class SearchActivity extends Activity {
 
     private final ArrayList<String> stationNames =
             new ArrayList<>();
+
+    private static final String PREF_NAME =
+            "PKBookingJourneys";
+
+    private static final String JOURNEY_KEY =
+            "saved_journeys";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +50,9 @@ public class SearchActivity extends Activity {
 
         Button searchButton =
                 findViewById(R.id.btnSearchTrain);
+
+        Button saveJourneyButton =
+                findViewById(R.id.btnSaveJourney);
 
         loadStations();
         setupStationSuggestions();
@@ -62,9 +74,14 @@ public class SearchActivity extends Activity {
                 "Senior Citizen"
         });
 
-        dateButton.setOnClickListener(v -> showDatePicker());
+        dateButton.setOnClickListener(v ->
+                showDatePicker());
 
-        searchButton.setOnClickListener(v -> searchTrains());
+        saveJourneyButton.setOnClickListener(v ->
+                saveJourney());
+
+        searchButton.setOnClickListener(v ->
+                searchTrains());
     }
 
     private void loadStations() {
@@ -82,17 +99,22 @@ public class SearchActivity extends Activity {
             JSONArray array = new JSONArray(jsonText);
 
             for (int i = 0; i < array.length(); i++) {
-                JSONObject station = array.getJSONObject(i);
+                JSONObject station =
+                        array.getJSONObject(i);
 
-                String name = station.getString("name");
-                String code = station.getString("code");
+                String name =
+                        station.getString("name");
 
-                stationNames.add(name + " (" + code + ")");
+                String code =
+                        station.getString("code");
+
+                stationNames.add(
+                        name + " (" + code + ")");
             }
 
         } catch (Exception e) {
             Toast.makeText(this,
-                    "Station list load nahi hui: " + e.getMessage(),
+                    "Station list load nahi hui",
                     Toast.LENGTH_LONG).show();
         }
     }
@@ -140,7 +162,7 @@ public class SearchActivity extends Activity {
                         (view, year, month, day) -> {
 
                             journeyDate = String.format(
-                                    java.util.Locale.getDefault(),
+                                    Locale.getDefault(),
                                     "%02d-%02d-%04d",
                                     day,
                                     month + 1,
@@ -160,7 +182,7 @@ public class SearchActivity extends Activity {
         picker.show();
     }
 
-    private void searchTrains() {
+    private boolean validateJourney() {
 
         String from =
                 fromStation.getText().toString().trim();
@@ -172,20 +194,102 @@ public class SearchActivity extends Activity {
             Toast.makeText(this,
                     "From aur To station select karein",
                     Toast.LENGTH_SHORT).show();
-            return;
+            return false;
         }
 
         if (from.equalsIgnoreCase(to)) {
             Toast.makeText(this,
                     "From aur To station alag hone chahiye",
                     Toast.LENGTH_SHORT).show();
-            return;
+            return false;
         }
 
         if (journeyDate.isEmpty()) {
             Toast.makeText(this,
                     "Journey date select karein",
                     Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        return true;
+    }
+
+    private void saveJourney() {
+
+        if (!validateJourney()) {
+            return;
+        }
+
+        try {
+            SharedPreferences preferences =
+                    getSharedPreferences(
+                            PREF_NAME,
+                            MODE_PRIVATE
+                    );
+
+            String savedData =
+                    preferences.getString(
+                            JOURNEY_KEY,
+                            "[]"
+                    );
+
+            JSONArray journeys =
+                    new JSONArray(savedData);
+
+            JSONObject journey =
+                    new JSONObject();
+
+            journey.put(
+                    "from",
+                    fromStation.getText().toString().trim()
+            );
+
+            journey.put(
+                    "to",
+                    toStation.getText().toString().trim()
+            );
+
+            journey.put("date", journeyDate);
+
+            journey.put(
+                    "class",
+                    travelClass.getSelectedItem().toString()
+            );
+
+            journey.put(
+                    "quota",
+                    travelQuota.getSelectedItem().toString()
+            );
+
+            journeys.put(journey);
+
+            boolean saved = preferences.edit()
+                    .putString(
+                            JOURNEY_KEY,
+                            journeys.toString()
+                    )
+                    .commit();
+
+            if (saved) {
+                Toast.makeText(this,
+                        "Journey successfully saved",
+                        Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this,
+                        "Journey save nahi hui",
+                        Toast.LENGTH_SHORT).show();
+            }
+
+        } catch (Exception e) {
+            Toast.makeText(this,
+                    "Journey save karne mein error",
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void searchTrains() {
+
+        if (!validateJourney()) {
             return;
         }
 
@@ -194,9 +298,20 @@ public class SearchActivity extends Activity {
                 PassengerSelectionActivity.class
         );
 
-        intent.putExtra("from_station", from);
-        intent.putExtra("to_station", to);
-        intent.putExtra("journey_date", journeyDate);
+        intent.putExtra(
+                "from_station",
+                fromStation.getText().toString().trim()
+        );
+
+        intent.putExtra(
+                "to_station",
+                toStation.getText().toString().trim()
+        );
+
+        intent.putExtra(
+                "journey_date",
+                journeyDate
+        );
 
         intent.putExtra(
                 "travel_class",
@@ -211,4 +326,3 @@ public class SearchActivity extends Activity {
         startActivity(intent);
     }
 }
-
