@@ -1,8 +1,7 @@
-
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F6FC"
+    android:background="#EAF4FF"
     android:fillViewport="true">
 
     <LinearLayout
@@ -22,12 +21,58 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="SELECT PASSENGERS"
-            android:textSize="26sp"
+            android:text="BOOK TRAIN TICKET"
+            android:textSize="25sp"
             android:textStyle="bold"
             android:textColor="#102B49"
             android:gravity="center"
-            android:layout_marginTop="15dp"/>
+            android:layout_marginTop="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SELECT YOUR SAVED JOURNEY"
+            android:textStyle="bold"
+            android:textColor="#102B49"
+            android:layout_marginTop="25dp"/>
+
+        <Spinner
+            android:id="@+id/savedJourneySpinner"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="8dp"/>
+
+        <TextView
+            android:id="@+id/journeyDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Journey details will appear here"
+            android:textColor="#526477"
+            android:textSize="14sp"
+            android:padding="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SELECT IRCTC ACCOUNT"
+            android:textStyle="bold"
+            android:textColor="#102B49"
+            android:layout_marginTop="18dp"/>
+
+        <Spinner
+            android:id="@+id/savedAccountSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="8dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SELECT PASSENGERS"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#102B49"
+            android:layout_marginTop="25dp"/>
 
         <TextView
             android:id="@+id/selectionCount"
@@ -36,8 +81,8 @@
             android:text="Selected: 0"
             android:textSize="17sp"
             android:textColor="#526477"
-            android:layout_marginTop="25dp"
-            android:layout_marginBottom="15dp"/>
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="12dp"/>
 
         <LinearLayout
             android:id="@+id/selectionContainer"
@@ -58,11 +103,13 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Final booking confirmation will remain manual on IRCTC."
+            android:text="Final booking confirmation, CAPTCHA, OTP and payment remain manual on IRCTC."
             android:textSize="14sp"
             android:textColor="#718096"
             android:gravity="center"
-            android:layout_marginTop="20dp"/>
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="20dp"/>
 
     </LinearLayout>
 </ScrollView>
+
