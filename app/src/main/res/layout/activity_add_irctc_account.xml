@@ -1,0 +1,98 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F0F6FC"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🚆 Add IRCTC Account"
+            android:textColor="#092F4F"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:paddingTop="12dp"
+            android:layout_marginBottom="25dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Account Name"
+            android:textColor="#092F4F"
+            android:textStyle="bold"
+            android:textSize="16sp" />
+
+        <EditText
+            android:id="@+id/etAccountName"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Enter account name"
+            android:inputType="textCapWords"
+            android:padding="12dp"
+            android:backgroundTint="#075B80" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="IRCTC User ID"
+            android:textColor="#092F4F"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:layout_marginTop="18dp" />
+
+        <EditText
+            android:id="@+id/etIrctcUserId"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Enter IRCTC User ID"
+            android:inputType="text"
+            android:padding="12dp"
+            android:backgroundTint="#075B80" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="IRCTC Password"
+            android:textColor="#092F4F"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:layout_marginTop="18dp" />
+
+        <EditText
+            android:id="@+id/etIrctcPassword"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Enter IRCTC Password"
+            android:inputType="textPassword"
+            android:padding="12dp"
+            android:backgroundTint="#075B80" />
+
+        <Button
+            android:id="@+id/btnSaveIrctcAccount"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="SAVE IRCTC ACCOUNT"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:backgroundTint="#075B80"
+            android:layout_marginTop="30dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Password must be protected with Android Keystore encryption."
+            android:textColor="#35745A"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:padding="15dp" />
+
+    </LinearLayout>
+</ScrollView>
+
