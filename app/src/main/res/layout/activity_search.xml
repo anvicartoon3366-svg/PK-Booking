@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F3F6FA"
+    android:background="#EAF4FF"
     android:fillViewport="true">
 
     <LinearLayout
@@ -11,7 +11,6 @@
         android:orientation="vertical"
         android:padding="22dp">
 
-        <!-- Train Icon -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -20,7 +19,6 @@
             android:gravity="center"
             android:layout_marginBottom="12dp"/>
 
-        <!-- Heading -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -40,7 +38,6 @@
             android:gravity="center"
             android:layout_marginBottom="25dp"/>
 
-        <!-- From Station -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -59,7 +56,6 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="18dp"/>
 
-        <!-- To Station -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -78,7 +74,6 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="18dp"/>
 
-        <!-- Journey Date -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -94,7 +89,6 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="18dp"/>
 
-        <!-- Travel Class -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -109,7 +103,6 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="18dp"/>
 
-        <!-- Quota -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -124,7 +117,16 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="25dp"/>
 
-        <!-- Continue Button -->
+        <Button
+            android:id="@+id/btnSaveJourney"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:text="SAVE JOURNEY"
+            android:textStyle="bold"
+            android:textColor="#102B49"
+            android:backgroundTint="#D5E8FF"
+            android:layout_marginBottom="12dp"/>
+
         <Button
             android:id="@+id/btnSearchTrain"
             android:layout_width="match_parent"
