@@ -1,343 +1,264 @@
 
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F6FC"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:background="#EAF4FF">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🚆"
-            android:textSize="55sp"
+            android:text="PK BOOKING"
+            android:textSize="27sp"
+            android:textStyle="bold"
+            android:textColor="#123B70"
             android:gravity="center"
-            android:layout_marginTop="15dp"/>
+            android:padding="12dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="PASSENGER DETAILS"
-            android:textSize="27sp"
+            android:textSize="21sp"
             android:textStyle="bold"
-            android:textColor="#102B49"
-            android:gravity="center"
-            android:layout_marginBottom="25dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="ADULT PASSENGER"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#075B80"
-            android:layout_marginBottom="15dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="PASSENGER NAME"
-            android:textStyle="bold"
-            android:textColor="#102B49"/>
+            android:textColor="#123B70"
+            android:padding="10dp" />
 
         <EditText
             android:id="@+id/passengerName"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Enter passenger name"
-            android:singleLine="true"
-            android:inputType="textCapWords"
-            android:layout_marginBottom="15dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="AGE"
-            android:textStyle="bold"
-            android:textColor="#102B49"/>
+            android:hint="Passenger Full Name"
+            android:inputType="textCapWords" />
 
         <EditText
             android:id="@+id/passengerAge"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Enter age"
-            android:inputType="number"
-            android:maxLength="3"
-            android:layout_marginBottom="15dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="GENDER"
-            android:textStyle="bold"
-            android:textColor="#102B49"/>
+            android:hint="Passenger Age"
+            android:inputType="number" />
 
         <Spinner
             android:id="@+id/passengerGender"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:entries="@array/gender_options"
-            android:layout_marginBottom="15dp"/>
+            android:layout_height="wrap_content"
+            android:entries="@array/gender_options" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="OPT BERTH"
+            android:text="Berth Preference"
             android:textStyle="bold"
-            android:textColor="#102B49"/>
-
-        <Spinner
-            android:id="@+id/optBerth"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:entries="@array/opt_berth_options"
-            android:layout_marginBottom="15dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="BERTH PREFERENCE"
-            android:textStyle="bold"
-            android:textColor="#102B49"/>
+            android:textColor="#123B70"
+            android:paddingTop="12dp" />
 
         <Spinner
             android:id="@+id/berthPreference"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:entries="@array/berth_options"
-            android:layout_marginBottom="15dp"/>
+            android:layout_height="wrap_content"
+            android:entries="@array/berth_options" />
 
-        <TextView
+        <Spinner
+            android:id="@+id/optBerth"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="SELECT MEAL"
-            android:textStyle="bold"
-            android:textColor="#102B49"/>
+            android:entries="@array/opt_berth_options" />
 
         <Spinner
             android:id="@+id/selectMeal"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:entries="@array/meal_options"
-            android:layout_marginBottom="15dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="BED ROLL"
-            android:textStyle="bold"
-            android:textColor="#102B49"/>
+            android:entries="@array/meal_options" />
 
         <Spinner
             android:id="@+id/bedRoll"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:entries="@array/bed_roll_options"
-            android:layout_marginBottom="15dp"/>
+            android:layout_height="wrap_content"
+            android:entries="@array/bed_roll_options" />
 
         <CheckBox
             android:id="@+id/seniorCitizen"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Senior Citizen"
-            android:textSize="16sp"
-            android:textColor="#102B49"
-            android:layout_marginBottom="20dp"/>
+            android:text="Senior Citizen" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#B7C9D9"
-            android:layout_marginBottom="20dp"/>
+            android:background="#9BB9D8"
+            android:layout_marginTop="15dp"
+            android:layout_marginBottom="15dp" />
+
+        <!-- CHILD DETAILS -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="CHILD DETAILS"
-            android:textSize="20sp"
+            android:textSize="19sp"
             android:textStyle="bold"
-            android:textColor="#075B80"/>
+            android:textColor="#123B70" />
 
-        <EditText
-            android:id="@+id/childName"
+        <LinearLayout
+            android:id="@+id/childList"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Child name (optional)"
-            android:inputType="textCapWords"/>
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
 
-        <EditText
-            android:id="@+id/childAge"
+        <Button
+            android:id="@+id/addChildButton"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Child age (optional)"
-            android:inputType="number"
-            android:maxLength="2"/>
-
-        <Spinner
-            android:id="@+id/childGender"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:entries="@array/gender_options"
-            android:layout_marginBottom="20dp"/>
+            android:layout_height="wrap_content"
+            android:text="+ ADD CHILD"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#174A85" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#B7C9D9"
-            android:layout_marginBottom="20dp"/>
+            android:background="#9BB9D8"
+            android:layout_marginTop="15dp"
+            android:layout_marginBottom="15dp" />
+
+        <!-- GST DETAILS -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="GST DETAILS (OPTIONAL)"
-            android:textSize="20sp"
+            android:textSize="19sp"
             android:textStyle="bold"
-            android:textColor="#075B80"/>
+            android:textColor="#123B70" />
 
         <EditText
             android:id="@+id/gstNumber"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
+            android:layout_height="wrap_content"
             android:hint="GSTIN"
-            android:inputType="textCapCharacters"/>
+            android:inputType="textCapCharacters" />
 
         <EditText
             android:id="@+id/gstName"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="GST Name"/>
+            android:layout_height="wrap_content"
+            android:hint="GST Name" />
 
         <EditText
             android:id="@+id/gstAddress"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Flat / Door / Block"/>
+            android:layout_height="wrap_content"
+            android:hint="Flat / Door / Block" />
 
         <EditText
             android:id="@+id/gstStreet"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Street / Lane"/>
+            android:layout_height="wrap_content"
+            android:hint="Street / Lane" />
 
         <EditText
             android:id="@+id/gstPin"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
+            android:layout_height="wrap_content"
             android:hint="PIN Code"
-            android:inputType="number"
-            android:maxLength="6"/>
+            android:inputType="number" />
 
         <EditText
             android:id="@+id/gstArea"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Area / Locality"/>
+            android:layout_height="wrap_content"
+            android:hint="Area / Locality" />
 
         <EditText
             android:id="@+id/gstCity"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="City"
-            android:layout_marginBottom="20dp"/>
+            android:layout_height="wrap_content"
+            android:hint="City" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#9BB9D8"
+            android:layout_marginTop="15dp"
+            android:layout_marginBottom="15dp" />
+
+        <!-- BOOKING PREFERENCES -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="OTHER BOOKING PREFERENCES"
-            android:textSize="20sp"
+            android:text="BOOKING PREFERENCES"
+            android:textSize="19sp"
             android:textStyle="bold"
-            android:textColor="#075B80"/>
+            android:textColor="#123B70" />
 
         <Spinner
             android:id="@+id/travelInsurance"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:entries="@array/yes_no_options"/>
+            android:layout_height="wrap_content"
+            android:entries="@array/yes_no_options" />
 
         <CheckBox
             android:id="@+id/noFood"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="No Food"/>
+            android:text="No Food" />
 
         <CheckBox
             android:id="@+id/autoUpgradation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Auto Upgradation"/>
+            android:text="Auto Upgradation" />
 
         <CheckBox
             android:id="@+id/confirmedOnly"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Book Only If Confirmed Berths"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="BOOKING PREFERENCE"
-            android:textStyle="bold"
-            android:textColor="#102B49"/>
+            android:text="Book Only If Confirmed Berth Available" />
 
         <Spinner
             android:id="@+id/bookingPreference"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:entries="@array/booking_preference_options"/>
-
-        <TextView
-            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="COACH PREFERENCE"
-            android:textStyle="bold"
-            android:textColor="#102B49"
-            android:layout_marginTop="15dp"/>
+            android:entries="@array/booking_preference_options" />
 
         <Spinner
             android:id="@+id/coachPreference"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:entries="@array/coach_preference_options"/>
+            android:layout_height="wrap_content"
+            android:entries="@array/coach_preference_options" />
 
         <EditText
             android:id="@+id/coachId"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Preferred Coach ID (optional)"/>
+            android:layout_height="wrap_content"
+            android:hint="Preferred Coach ID (Optional)" />
 
         <EditText
             android:id="@+id/mobileNumber"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Mobile Number (optional)"
-            android:inputType="phone"
-            android:maxLength="15"
-            android:layout_marginBottom="25dp"/>
+            android:layout_height="wrap_content"
+            android:hint="Mobile Number (Optional)"
+            android:inputType="phone" />
 
         <Button
             android:id="@+id/addPassenger"
             android:layout_width="match_parent"
-            android:layout_height="65dp"
+            android:layout_height="wrap_content"
             android:text="SAVE ALL DATA"
-            android:textSize="18sp"
+            android:textSize="17sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"
-            android:backgroundTint="#082F4F"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="PK BOOKING • Your Smart Railway Assistant"
-            android:textSize="14sp"
-            android:textColor="#718096"
-            android:gravity="center"
-            android:layout_marginTop="30dp"
-            android:layout_marginBottom="20dp"/>
+            android:backgroundTint="#123B70"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="25dp" />
 
     </LinearLayout>
+
 </ScrollView>
