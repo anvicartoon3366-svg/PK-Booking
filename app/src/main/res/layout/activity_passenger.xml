@@ -1,4 +1,5 @@
 
+<?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -21,6 +22,71 @@
             android:textColor="#123B70"
             android:gravity="center"
             android:padding="12dp" />
+
+        <!-- PLAN JOURNEY -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="PLAN JOURNEY"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:textColor="#123B70"
+            android:padding="10dp" />
+
+        <EditText
+            android:id="@+id/planFromStation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="From Station"
+            android:inputType="textCapCharacters" />
+
+        <EditText
+            android:id="@+id/planToStation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="To Station"
+            android:inputType="textCapCharacters" />
+
+        <Button
+            android:id="@+id/planJourneyDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SELECT JOURNEY DATE"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#174A85" />
+
+        <Button
+            android:id="@+id/btnSearchTrains"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SEARCH TRAINS"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:backgroundTint="#123B70" />
+
+        <TextView
+            android:id="@+id/trainSearchStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Select stations and journey date to search."
+            android:textColor="#123B70"
+            android:padding="8dp" />
+
+        <LinearLayout
+            android:id="@+id/trainResultsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#9BB9D8"
+            android:layout_marginTop="15dp"
+            android:layout_marginBottom="15dp" />
+
+        <!-- PASSENGER DETAILS -->
 
         <TextView
             android:layout_width="match_parent"
@@ -260,5 +326,4 @@
             android:layout_marginBottom="25dp" />
 
     </LinearLayout>
-
 </ScrollView>
