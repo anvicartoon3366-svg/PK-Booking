@@ -57,14 +57,15 @@
                 android:singleLine="true"
                 android:inputType="textCapCharacters" />
 
-            <TextView
+            <Button
+                android:id="@+id/btnSwapStations"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="↕"
-                android:textColor="#B45AFF"
-                android:textSize="28sp"
-                android:gravity="center"
-                android:padding="4dp" />
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:text="↕ SWAP STATIONS"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#673AB7" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -165,6 +166,7 @@
                 android:textColorHint="#AAAAAA"
                 android:singleLine="true"
                 android:backgroundTint="#8B45FF" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -249,6 +251,24 @@
                 android:textSize="14sp"
                 android:paddingTop="22dp"
                 android:paddingBottom="18dp" />
+
+            <Button
+                android:id="@+id/btnSearchTrains"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="12dp"
+                android:text="SAVE JOURNEY"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:backgroundTint="#673AB7" />
+
+            <TextView
+                android:id="@+id/trainSearchStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
 
         </LinearLayout>
 
