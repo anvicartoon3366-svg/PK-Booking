@@ -102,14 +102,10 @@ public class SearchActivity extends Activity {
                 JSONObject station =
                         array.getJSONObject(i);
 
-                String name =
-                        station.getString("name");
+                String name = station.getString("name");
+                String code = station.getString("code");
 
-                String code =
-                        station.getString("code");
-
-                stationNames.add(
-                        name + " (" + code + ")");
+                stationNames.add(name + " (" + code + ")");
             }
 
         } catch (Exception e) {
@@ -120,7 +116,6 @@ public class SearchActivity extends Activity {
     }
 
     private void setupStationSuggestions() {
-
         ArrayAdapter<String> adapter =
                 new ArrayAdapter<>(
                         this,
@@ -153,7 +148,6 @@ public class SearchActivity extends Activity {
     }
 
     private void showDatePicker() {
-
         Calendar calendar = Calendar.getInstance();
 
         DatePickerDialog picker =
@@ -183,7 +177,6 @@ public class SearchActivity extends Activity {
     }
 
     private boolean validateJourney() {
-
         String from =
                 fromStation.getText().toString().trim();
 
@@ -215,7 +208,6 @@ public class SearchActivity extends Activity {
     }
 
     private void saveJourney() {
-
         if (!validateJourney()) {
             return;
         }
@@ -228,57 +220,35 @@ public class SearchActivity extends Activity {
                     );
 
             String savedData =
-                    preferences.getString(
-                            JOURNEY_KEY,
-                            "[]"
-                    );
+                    preferences.getString(JOURNEY_KEY, "[]");
 
-            JSONArray journeys =
-                    new JSONArray(savedData);
+            JSONArray journeys = new JSONArray(savedData);
+            JSONObject journey = new JSONObject();
 
-            JSONObject journey =
-                    new JSONObject();
+            journey.put("from",
+                    fromStation.getText().toString().trim());
 
-            journey.put(
-                    "from",
-                    fromStation.getText().toString().trim()
-            );
-
-            journey.put(
-                    "to",
-                    toStation.getText().toString().trim()
-            );
+            journey.put("to",
+                    toStation.getText().toString().trim());
 
             journey.put("date", journeyDate);
 
-            journey.put(
-                    "class",
-                    travelClass.getSelectedItem().toString()
-            );
+            journey.put("class",
+                    travelClass.getSelectedItem().toString());
 
-            journey.put(
-                    "quota",
-                    travelQuota.getSelectedItem().toString()
-            );
+            journey.put("quota",
+                    travelQuota.getSelectedItem().toString());
 
             journeys.put(journey);
 
             boolean saved = preferences.edit()
-                    .putString(
-                            JOURNEY_KEY,
-                            journeys.toString()
-                    )
+                    .putString(JOURNEY_KEY, journeys.toString())
                     .commit();
 
-            if (saved) {
-                Toast.makeText(this,
-                        "Journey successfully saved",
-                        Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this,
-                        "Journey save nahi hui",
-                        Toast.LENGTH_SHORT).show();
-            }
+            Toast.makeText(this,
+                    saved ? "Journey successfully saved"
+                            : "Journey save nahi hui",
+                    Toast.LENGTH_SHORT).show();
 
         } catch (Exception e) {
             Toast.makeText(this,
@@ -288,40 +258,28 @@ public class SearchActivity extends Activity {
     }
 
     private void searchTrains() {
-
         if (!validateJourney()) {
             return;
         }
 
         Intent intent = new Intent(
                 this,
-                PassengerSelectionActivity.class
+                TrainResultsActivity.class
         );
 
-        intent.putExtra(
-                "from_station",
-                fromStation.getText().toString().trim()
-        );
+        intent.putExtra("from_station",
+                fromStation.getText().toString().trim());
 
-        intent.putExtra(
-                "to_station",
-                toStation.getText().toString().trim()
-        );
+        intent.putExtra("to_station",
+                toStation.getText().toString().trim());
 
-        intent.putExtra(
-                "journey_date",
-                journeyDate
-        );
+        intent.putExtra("journey_date", journeyDate);
 
-        intent.putExtra(
-                "travel_class",
-                travelClass.getSelectedItem().toString()
-        );
+        intent.putExtra("travel_class",
+                travelClass.getSelectedItem().toString());
 
-        intent.putExtra(
-                "travel_quota",
-                travelQuota.getSelectedItem().toString()
-        );
+        intent.putExtra("travel_quota",
+                travelQuota.getSelectedItem().toString());
 
         startActivity(intent);
     }
