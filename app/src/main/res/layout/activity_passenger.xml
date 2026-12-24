@@ -1,6 +1,4 @@
-
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
@@ -20,7 +18,7 @@
             android:textStyle="bold"
             android:textColor="#123B70"
             android:gravity="center"
-            android:padding="12dp" />
+            android:padding="12dp"/>
 
         <!-- PLAN JOURNEY -->
 
@@ -31,59 +29,111 @@
             android:textSize="21sp"
             android:textStyle="bold"
             android:textColor="#123B70"
-            android:padding="10dp" />
+            android:padding="10dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="FROM STATION"
+            android:textStyle="bold"
+            android:textColor="#123B70"/>
 
         <EditText
             android:id="@+id/planFromStation"
             android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Enter From Station"
+            android:singleLine="true"
+            android:inputType="textCapWords"/>
+
+        <TextView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="From Station"
-            android:inputType="textCapCharacters" />
+            android:text="TO STATION"
+            android:textStyle="bold"
+            android:textColor="#123B70"
+            android:layout_marginTop="12dp"/>
 
         <EditText
             android:id="@+id/planToStation"
             android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Enter Destination Station"
+            android:singleLine="true"
+            android:inputType="textCapWords"/>
+
+        <TextView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="To Station"
-            android:inputType="textCapCharacters" />
+            android:text="JOURNEY DATE"
+            android:textStyle="bold"
+            android:textColor="#123B70"
+            android:layout_marginTop="12dp"/>
 
         <Button
             android:id="@+id/planJourneyDate"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="55dp"
             android:text="SELECT JOURNEY DATE"
             android:textColor="#FFFFFF"
-            android:backgroundTint="#174A85" />
+            android:backgroundTint="#174A85"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="TRAVEL CLASS"
+            android:textStyle="bold"
+            android:textColor="#123B70"
+            android:layout_marginTop="12dp"/>
+
+        <Spinner
+            android:id="@+id/planTravelClass"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="BOOKING QUOTA"
+            android:textStyle="bold"
+            android:textColor="#123B70"
+            android:layout_marginTop="12dp"/>
+
+        <Spinner
+            android:id="@+id/planTravelQuota"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"/>
 
         <Button
             android:id="@+id/btnSearchTrains"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="55dp"
             android:text="SEARCH TRAINS"
-            android:textColor="#FFFFFF"
             android:textStyle="bold"
-            android:backgroundTint="#123B70" />
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#123B70"
+            android:layout_marginTop="15dp"/>
 
         <TextView
             android:id="@+id/trainSearchStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Select stations and journey date to search."
+            android:text="Select stations and date to search."
             android:textColor="#123B70"
-            android:padding="8dp" />
+            android:padding="10dp"/>
 
         <LinearLayout
             android:id="@+id/trainResultsContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="vertical"/>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="#9BB9D8"
             android:layout_marginTop="15dp"
-            android:layout_marginBottom="15dp" />
+            android:layout_marginBottom="15dp"/>
 
         <!-- PASSENGER DETAILS -->
 
@@ -94,27 +144,27 @@
             android:textSize="21sp"
             android:textStyle="bold"
             android:textColor="#123B70"
-            android:padding="10dp" />
+            android:padding="10dp"/>
 
         <EditText
             android:id="@+id/passengerName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Passenger Full Name"
-            android:inputType="textCapWords" />
+            android:inputType="textCapWords"/>
 
         <EditText
             android:id="@+id/passengerAge"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Passenger Age"
-            android:inputType="number" />
+            android:inputType="number"/>
 
         <Spinner
             android:id="@+id/passengerGender"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:entries="@array/gender_options" />
+            android:entries="@array/gender_options"/>
 
         <TextView
             android:layout_width="match_parent"
@@ -122,44 +172,44 @@
             android:text="Berth Preference"
             android:textStyle="bold"
             android:textColor="#123B70"
-            android:paddingTop="12dp" />
+            android:paddingTop="12dp"/>
 
         <Spinner
             android:id="@+id/berthPreference"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:entries="@array/berth_options" />
+            android:entries="@array/berth_options"/>
 
         <Spinner
             android:id="@+id/optBerth"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:entries="@array/opt_berth_options" />
+            android:entries="@array/opt_berth_options"/>
 
         <Spinner
             android:id="@+id/selectMeal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:entries="@array/meal_options" />
+            android:entries="@array/meal_options"/>
 
         <Spinner
             android:id="@+id/bedRoll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:entries="@array/bed_roll_options" />
+            android:entries="@array/bed_roll_options"/>
 
         <CheckBox
             android:id="@+id/seniorCitizen"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Senior Citizen" />
+            android:text="Senior Citizen"/>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="#9BB9D8"
             android:layout_marginTop="15dp"
-            android:layout_marginBottom="15dp" />
+            android:layout_marginBottom="15dp"/>
 
         <!-- CHILD DETAILS -->
 
@@ -169,13 +219,13 @@
             android:text="CHILD DETAILS"
             android:textSize="19sp"
             android:textStyle="bold"
-            android:textColor="#123B70" />
+            android:textColor="#123B70"/>
 
         <LinearLayout
             android:id="@+id/childList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="vertical"/>
 
         <Button
             android:id="@+id/addChildButton"
@@ -183,14 +233,14 @@
             android:layout_height="wrap_content"
             android:text="+ ADD CHILD"
             android:textColor="#FFFFFF"
-            android:backgroundTint="#174A85" />
+            android:backgroundTint="#174A85"/>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="#9BB9D8"
             android:layout_marginTop="15dp"
-            android:layout_marginBottom="15dp" />
+            android:layout_marginBottom="15dp"/>
 
         <!-- GST DETAILS -->
 
@@ -200,58 +250,58 @@
             android:text="GST DETAILS (OPTIONAL)"
             android:textSize="19sp"
             android:textStyle="bold"
-            android:textColor="#123B70" />
+            android:textColor="#123B70"/>
 
         <EditText
             android:id="@+id/gstNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="GSTIN"
-            android:inputType="textCapCharacters" />
+            android:inputType="textCapCharacters"/>
 
         <EditText
             android:id="@+id/gstName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="GST Name" />
+            android:hint="GST Name"/>
 
         <EditText
             android:id="@+id/gstAddress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Flat / Door / Block" />
+            android:hint="Flat / Door / Block"/>
 
         <EditText
             android:id="@+id/gstStreet"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Street / Lane" />
+            android:hint="Street / Lane"/>
 
         <EditText
             android:id="@+id/gstPin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="PIN Code"
-            android:inputType="number" />
+            android:inputType="number"/>
 
         <EditText
             android:id="@+id/gstArea"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Area / Locality" />
+            android:hint="Area / Locality"/>
 
         <EditText
             android:id="@+id/gstCity"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="City" />
+            android:hint="City"/>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="#9BB9D8"
             android:layout_marginTop="15dp"
-            android:layout_marginBottom="15dp" />
+            android:layout_marginBottom="15dp"/>
 
         <!-- BOOKING PREFERENCES -->
 
@@ -261,56 +311,56 @@
             android:text="BOOKING PREFERENCES"
             android:textSize="19sp"
             android:textStyle="bold"
-            android:textColor="#123B70" />
+            android:textColor="#123B70"/>
 
         <Spinner
             android:id="@+id/travelInsurance"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:entries="@array/yes_no_options" />
+            android:entries="@array/yes_no_options"/>
 
         <CheckBox
             android:id="@+id/noFood"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="No Food" />
+            android:text="No Food"/>
 
         <CheckBox
             android:id="@+id/autoUpgradation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Auto Upgradation" />
+            android:text="Auto Upgradation"/>
 
         <CheckBox
             android:id="@+id/confirmedOnly"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Book Only If Confirmed Berth Available" />
+            android:text="Book Only If Confirmed Berth Available"/>
 
         <Spinner
             android:id="@+id/bookingPreference"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:entries="@array/booking_preference_options" />
+            android:entries="@array/booking_preference_options"/>
 
         <Spinner
             android:id="@+id/coachPreference"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:entries="@array/coach_preference_options" />
+            android:entries="@array/coach_preference_options"/>
 
         <EditText
             android:id="@+id/coachId"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Preferred Coach ID (Optional)" />
+            android:hint="Preferred Coach ID (Optional)"/>
 
         <EditText
             android:id="@+id/mobileNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Mobile Number (Optional)"
-            android:inputType="phone" />
+            android:inputType="phone"/>
 
         <Button
             android:id="@+id/addPassenger"
@@ -322,7 +372,8 @@
             android:textColor="#FFFFFF"
             android:backgroundTint="#123B70"
             android:layout_marginTop="24dp"
-            android:layout_marginBottom="25dp" />
+            android:layout_marginBottom="25dp"/>
 
     </LinearLayout>
 </ScrollView>
+
