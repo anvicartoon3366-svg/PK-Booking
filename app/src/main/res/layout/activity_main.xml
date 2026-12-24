@@ -8,17 +8,17 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- App Heading -->
+        <!-- PK Booking Header -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="🚆 PK BOOKING"
             android:textColor="#092F4F"
-            android:textSize=" thirty"
+            android:textSize="30sp"
             android:textStyle="bold"
             android:paddingTop="12dp" />
 
@@ -40,7 +40,7 @@
             android:layout_marginTop="52dp"
             android:layout_marginBottom="48dp" />
 
-        <!-- Book Train -->
+        <!-- Book Train Ticket -->
         <Button
             android:id="@+id/btnBookTicket"
             android:layout_width="match_parent"
@@ -84,6 +84,7 @@
             android:textColor="#FFFFFF"
             android:backgroundTint="#075B80" />
 
+        <!-- Security Message -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -116,7 +117,7 @@
                 android:layout_width="0dp"
                 android:layout_height="55dp"
                 android:layout_weight="1"
-                android:text="❓ Help & Support"
+                android:text="❓ Help &amp; Support"
                 android:textColor="#073653"
                 android:textSize="16sp"
                 android:gravity="center" />
@@ -124,4 +125,5 @@
         </LinearLayout>
 
     </LinearLayout>
+
 </ScrollView>
