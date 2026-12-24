@@ -78,6 +78,42 @@
             android:textColor="#FFFFFF"
             android:backgroundTint="#174A85"/>
 
+        <!-- TRAIN NUMBER ADDED -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="TRAIN NUMBER"
+            android:textStyle="bold"
+            android:textColor="#123B70"
+            android:layout_marginTop="12dp"/>
+
+        <EditText
+            android:id="@+id/planTrainNumber"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Enter Train Number"
+            android:singleLine="true"
+            android:inputType="number"/>
+
+        <!-- TRAIN NAME ADDED -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="TRAIN NAME"
+            android:textStyle="bold"
+            android:textColor="#123B70"
+            android:layout_marginTop="12dp"/>
+
+        <EditText
+            android:id="@+id/planTrainName"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Enter Train Name"
+            android:singleLine="true"
+            android:inputType="textCapWords"/>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
