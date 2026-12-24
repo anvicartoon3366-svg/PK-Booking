@@ -2,6 +2,7 @@
 package com.pk.booking;
 
 import android.app.Activity;
+import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.content.SharedPreferences;
 import android.view.View;
@@ -13,9 +14,13 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.text.SimpleDateFormat;
+import java.util.Locale;
 
 public class PassengerActivity extends Activity {
 
+    // Passenger fields
     private EditText nameInput, ageInput;
     private EditText gstNumber, gstName, gstAddress;
     private EditText gstStreet, gstPin, gstArea, gstCity;
@@ -29,10 +34,20 @@ public class PassengerActivity extends Activity {
     private CheckBox seniorCitizen, noFood;
     private CheckBox autoUpgradation, confirmedOnly;
 
+    // Plan Journey fields
+    private EditText planFromStation, planToStation;
+    private Button planJourneyDate, btnSearchTrains;
+    private TextView trainSearchStatus;
+    private LinearLayout trainResultsContainer;
+
+    private String selectedJourneyDate = "";
+
+    // Child fields
     private LinearLayout childList;
     private Button addChildButton;
 
-    private final ArrayList<ChildRow> childRows = new ArrayList<>();
+    private final ArrayList<ChildRow> childRows =
+            new ArrayList<>();
 
     private SharedPreferences preferences;
     private int editIndex = -1;
@@ -52,6 +67,20 @@ public class PassengerActivity extends Activity {
         preferences = getSharedPreferences(
                 "PKBookingPassengers", MODE_PRIVATE);
 
+        // PLAN JOURNEY
+        planFromStation = findViewById(R.id.planFromStation);
+        planToStation = findViewById(R.id.planToStation);
+        planJourneyDate = findViewById(R.id.planJourneyDate);
+        btnSearchTrains = findViewById(R.id.btnSearchTrains);
+        trainSearchStatus = findViewById(R.id.trainSearchStatus);
+        trainResultsContainer =
+                findViewById(R.id.trainResultsContainer);
+
+        planJourneyDate.setOnClickListener(v -> openDatePicker());
+
+        btnSearchTrains.setOnClickListener(v -> searchTrains());
+
+        // PASSENGER DETAILS
         nameInput = findViewById(R.id.passengerName);
         ageInput = findViewById(R.id.passengerAge);
 
@@ -63,9 +92,13 @@ public class PassengerActivity extends Activity {
 
         seniorCitizen = findViewById(R.id.seniorCitizen);
 
+        // CHILD DETAILS
         childList = findViewById(R.id.childList);
         addChildButton = findViewById(R.id.addChildButton);
 
+        addChildButton.setOnClickListener(v -> addChildRow(null));
+
+        // GST DETAILS
         gstNumber = findViewById(R.id.gstNumber);
         gstName = findViewById(R.id.gstName);
         gstAddress = findViewById(R.id.gstAddress);
@@ -74,6 +107,7 @@ public class PassengerActivity extends Activity {
         gstArea = findViewById(R.id.gstArea);
         gstCity = findViewById(R.id.gstCity);
 
+        // BOOKING PREFERENCES
         travelInsurance = findViewById(R.id.travelInsurance);
         noFood = findViewById(R.id.noFood);
         autoUpgradation = findViewById(R.id.autoUpgradation);
@@ -87,8 +121,6 @@ public class PassengerActivity extends Activity {
 
         Button saveButton = findViewById(R.id.addPassenger);
 
-        addChildButton.setOnClickListener(v -> addChildRow(null));
-
         editIndex = getIntent().getIntExtra(
                 "passenger_index", -1);
 
@@ -100,6 +132,116 @@ public class PassengerActivity extends Activity {
         saveButton.setOnClickListener(v -> savePassenger());
     }
 
+    // DATE PICKER
+    private void openDatePicker() {
+
+        Calendar calendar = Calendar.getInstance();
+
+        if (!selectedJourneyDate.isEmpty()) {
+            try {
+                SimpleDateFormat format =
+                        new SimpleDateFormat(
+                                "dd-MM-yyyy", Locale.getDefault());
+
+                calendar.setTime(format.parse(selectedJourneyDate));
+            } catch (Exception ignored) {
+            }
+        }
+
+        DatePickerDialog dialog = new DatePickerDialog(
+                this,
+                (view, year, month, day) -> {
+
+                    selectedJourneyDate = String.format(
+                            Locale.getDefault(),
+                            "%02d-%02d-%04d",
+                            day, month + 1, year);
+
+                    planJourneyDate.setText(
+                            "JOURNEY DATE: " + selectedJourneyDate);
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+        );
+
+        dialog.getDatePicker().setMinDate(
+                System.currentTimeMillis() - 1000);
+
+        dialog.show();
+    }
+
+    // PLAN JOURNEY SEARCH
+    private void searchTrains() {
+
+        String from = planFromStation.getText()
+                .toString().trim();
+
+        String to = planToStation.getText()
+                .toString().trim();
+
+        if (from.isEmpty()) {
+            planFromStation.setError("Enter From Station");
+            planFromStation.requestFocus();
+            return;
+        }
+
+        if (to.isEmpty()) {
+            planToStation.setError("Enter To Station");
+            planToStation.requestFocus();
+            return;
+        }
+
+        if (from.equalsIgnoreCase(to)) {
+            planToStation.setError(
+                    "From and To stations must be different");
+            return;
+        }
+
+        if (selectedJourneyDate.isEmpty()) {
+            Toast.makeText(this,
+                    "Please select journey date",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Save journey details locally
+        SharedPreferences journeyPreferences =
+                getSharedPreferences(
+                        "PKBookingPlanJourney",
+                        MODE_PRIVATE);
+
+        boolean saved = journeyPreferences.edit()
+                .putString("from_station", from)
+                .putString("to_station", to)
+                .putString("journey_date", selectedJourneyDate)
+                .commit();
+
+        if (!saved) {
+            Toast.makeText(this,
+                    "Journey could not be saved",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        trainResultsContainer.removeAllViews();
+
+        trainSearchStatus.setText(
+                "Journey details saved successfully.\n\n" +
+                "From: " + from +
+                "\nTo: " + to +
+                "\nDate: " + selectedJourneyDate +
+                "\n\nTrain search service is not connected yet. " +
+                "Real train schedules and availability will appear " +
+                "after an authorized train data source is connected."
+        );
+
+        Toast.makeText(this,
+                "Journey details saved",
+                Toast.LENGTH_SHORT).show();
+    }
+
+    // CHILD DETAILS
     private void addChildRow(JSONObject data) {
 
         if (childRows.size() >= 5) {
@@ -172,7 +314,11 @@ public class PassengerActivity extends Activity {
         });
     }
 
-    private void setSpinnerValue(Spinner spinner, String value) {
+    private void setSpinnerValue(
+            Spinner spinner, String value) {
+
+        if (spinner == null || value == null) return;
+
         for (int i = 0; i < spinner.getCount(); i++) {
             if (spinner.getItemAtPosition(i)
                     .toString().equalsIgnoreCase(value)) {
@@ -186,6 +332,7 @@ public class PassengerActivity extends Activity {
         return input.getText().toString().trim();
     }
 
+    // LOAD PASSENGER
     private void loadPassenger() {
         try {
             JSONArray passengers = new JSONArray(
@@ -238,7 +385,23 @@ public class PassengerActivity extends Activity {
             coachId.setText(p.optString("coachId"));
             mobileNumber.setText(p.optString("mobileNumber"));
 
-            JSONArray savedChildren = p.optJSONArray("children");
+            // Load journey details if present
+            planFromStation.setText(
+                    p.optString("planFromStation"));
+
+            planToStation.setText(
+                    p.optString("planToStation"));
+
+            selectedJourneyDate =
+                    p.optString("selectedJourneyDate");
+
+            if (!selectedJourneyDate.isEmpty()) {
+                planJourneyDate.setText(
+                        "JOURNEY DATE: " + selectedJourneyDate);
+            }
+
+            JSONArray savedChildren =
+                    p.optJSONArray("children");
 
             if (savedChildren != null) {
                 for (int i = 0; i < savedChildren.length(); i++) {
@@ -254,6 +417,7 @@ public class PassengerActivity extends Activity {
         }
     }
 
+    // SAVE PASSENGER
     private void savePassenger() {
 
         String name = text(nameInput);
@@ -386,6 +550,11 @@ public class PassengerActivity extends Activity {
 
             p.put("coachId", text(coachId));
             p.put("mobileNumber", text(mobileNumber));
+
+            // Save journey details with passenger record
+            p.put("planFromStation", text(planFromStation));
+            p.put("planToStation", text(planToStation));
+            p.put("selectedJourneyDate", selectedJourneyDate);
 
             if (editIndex >= 0) {
                 if (editIndex >= passengers.length()) {
