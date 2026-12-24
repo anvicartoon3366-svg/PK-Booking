@@ -1,30 +1,88 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#FFFFFF">
+    android:background="#EAF4FF">
 
+    <!-- PK BOOKING HEADER -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        android:background="#082F4F">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🚆"
+            android:textSize="25sp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=" PK BOOKING"
+            android:textColor="#FFFFFF"
+            android:textSize="19sp"
+            android:textStyle="bold"/>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="IN-APP BROWSER"
+            android:textColor="#F5B942"
+            android:textSize="10sp"
+            android:textStyle="bold"/>
+
+    </LinearLayout>
+
+    <!-- JOURNEY DETAILS -->
     <TextView
         android:id="@+id/journeyInfo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="12dp"
         android:text="Journey Details"
-        android:textColor="#222222"
-        android:textSize="14sp"
-        android:background="#EAF2F8" />
+        android:textColor="#102B49"
+        android:textSize="13sp"
+        android:background="#FFFFFF"
+        android:elevation="2dp"/>
 
+    <!-- BROWSER LOADING -->
     <ProgressBar
         android:id="@+id/progressBar"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="4dp"
-        android:max="100" />
+        android:max="100"
+        android:progress="0"
+        android:progressTint="#F5B942"
+        android:visibility="gone"/>
 
+    <!-- IRCTC WEBVIEW -->
     <WebView
         android:id="@+id/webView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1"/>
+
+    <!-- BOTTOM STATUS -->
+    <TextView
+        android:id="@+id/browserStatus"
+        android:layout_width="match_parent"
+        android:layout_height="35dp"
+        android:gravity="center"
+        android:text="PK BOOKING • IRCTC In-App Browser"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:background="#082F4F"/>
 
 </LinearLayout>
