@@ -17,4 +17,45 @@
         <item>Side Upper</item>
     </string-array>
 
+    <string-array name="opt_berth_options">
+        <item>No</item>
+        <item>Yes</item>
+    </string-array>
+
+    <string-array name="meal_options">
+        <item>No Preference</item>
+        <item>Vegetarian</item>
+        <item>Non Vegetarian</item>
+        <item>Vegan</item>
+        <item>No Food</item>
+    </string-array>
+
+    <string-array name="bed_roll_options">
+        <item>No Preference</item>
+        <item>Yes</item>
+        <item>No</item>
+    </string-array>
+
+    <string-array name="country_options">
+        <item>India</item>
+        <item>Other</item>
+    </string-array>
+
+    <string-array name="yes_no_options">
+        <item>No</item>
+        <item>Yes</item>
+    </string-array>
+
+    <string-array name="booking_preference_options">
+        <item>None</item>
+        <item>All Berths Same Coach</item>
+        <item>At Least 1 Lower Berth</item>
+        <item>At Least 2 Lower Berths</item>
+    </string-array>
+
+    <string-array name="coach_preference_options">
+        <item>No Preference</item>
+        <item>Preferred Coach</item>
+    </string-array>
+
 </resources>
