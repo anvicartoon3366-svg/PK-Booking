@@ -22,7 +22,7 @@
             android:gravity="center"
             android:padding="12dp" />
 
-        <!-- JOURNEY DETAILS -->
+        <!-- PLAN JOURNEY -->
 
         <TextView
             android:layout_width="match_parent"
@@ -37,39 +37,63 @@
             android:id="@+id/planFromStation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="From Station"
+            android:hint="Enter From Station"
             android:inputType="textCapCharacters" />
 
         <EditText
             android:id="@+id/planToStation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="To Station"
+            android:hint="Enter Destination Station"
             android:inputType="textCapCharacters" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="JOURNEY DATE"
+            android:textColor="#064477"
+            android:textStyle="bold"
+            android:paddingTop="12dp" />
 
         <Button
             android:id="@+id/planJourneyDate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Select Journey Date" />
+            android:text="SELECT JOURNEY DATE" />
 
         <EditText
             android:id="@+id/planTrainNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Train Number"
+            android:hint="Enter Train Number"
             android:inputType="number" />
 
         <EditText
             android:id="@+id/planTrainName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Train Name" />
+            android:hint="Enter Train Name" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="TRAVEL CLASS"
+            android:textColor="#064477"
+            android:textStyle="bold"
+            android:paddingTop="12dp" />
 
         <Spinner
             android:id="@+id/planTravelClass"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="BOOKING QUOTA"
+            android:textColor="#064477"
+            android:textStyle="bold"
+            android:paddingTop="12dp" />
 
         <Spinner
             android:id="@+id/planTravelQuota"
@@ -86,8 +110,9 @@
             android:id="@+id/trainSearchStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Journey details"
-            android:textColor="#064477" />
+            android:text="Select stations and date to search."
+            android:textColor="#064477"
+            android:padding="8dp" />
 
         <LinearLayout
             android:id="@+id/trainResultsContainer"
@@ -115,7 +140,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Tatkal Type"
+            android:text="TATKAL TYPE"
             android:textColor="#064477"
             android:textStyle="bold" />
 
@@ -127,7 +152,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Tatkal Opening Time"
+            android:text="TATKAL OPENING TIME"
             android:textColor="#064477"
             android:textStyle="bold" />
 
@@ -139,7 +164,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Refresh Interval"
+            android:text="REFRESH INTERVAL"
             android:textColor="#064477"
             android:textStyle="bold" />
 
@@ -177,7 +202,7 @@
             android:id="@+id/passengerAge"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Age"
+            android:hint="Passenger Age"
             android:inputType="number" />
 
         <Spinner
@@ -232,14 +257,14 @@
             android:id="@+id/addChildButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="ADD CHILD" />
+            android:text="+ ADD CHILD" />
 
         <!-- GST DETAILS -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="GST DETAILS"
+            android:text="GST DETAILS (OPTIONAL)"
             android:textColor="#064477"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -249,7 +274,7 @@
             android:id="@+id/gstNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="GST Number" />
+            android:hint="GSTIN" />
 
         <EditText
             android:id="@+id/gstName"
