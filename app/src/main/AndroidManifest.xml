@@ -10,6 +10,14 @@
         android:theme="@style/AppTheme">
 
         <activity
+            android:name=".AddIrctcAccountActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".IrctcIdActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".PassengerSelectionActivity"
             android:exported="false" />
 
