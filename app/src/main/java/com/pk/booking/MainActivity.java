@@ -1,3 +1,4 @@
+
 package com.pk.booking;
 
 import android.app.Activity;
@@ -22,57 +23,40 @@ public class MainActivity extends Activity {
         TextView profile = findViewById(R.id.btnProfile);
         TextView help = findViewById(R.id.btnHelp);
 
-        // Book Train Ticket
-        bookTicket.setOnClickListener(v -> {
-            startActivity(new Intent(
-                    MainActivity.this,
-                    SearchActivity.class
-            ));
-        });
+        bookTicket.setOnClickListener(v ->
+                startActivity(new Intent(
+                        this, SearchActivity.class
+                )));
 
-        // IRCTC ID
-        irctcId.setOnClickListener(v -> {
-            Toast.makeText(
-                    this,
-                    "IRCTC ID section will be added next",
-                    Toast.LENGTH_SHORT
-            ).show();
-        });
+        irctcId.setOnClickListener(v ->
+                startActivity(new Intent(
+                        this, IrctcIdActivity.class
+                )));
 
-        // Passenger Details
-        passenger.setOnClickListener(v -> {
-            startActivity(new Intent(
-                    MainActivity.this,
-                    PassengerListActivity.class
-            ));
-        });
+        passenger.setOnClickListener(v ->
+                startActivity(new Intent(
+                        this, PassengerListActivity.class
+                )));
 
-        // Booked Ticket Details
-        bookedTicket.setOnClickListener(v -> {
-            Toast.makeText(
-                    this,
-                    "Booked Ticket Details section will be added next",
-                    Toast.LENGTH_SHORT
-            ).show();
-        });
+        bookedTicket.setOnClickListener(v ->
+                Toast.makeText(
+                        this,
+                        "Booked Ticket Details coming soon",
+                        Toast.LENGTH_SHORT
+                ).show());
 
-        // Profile
-        profile.setOnClickListener(v -> {
-            Toast.makeText(
-                    this,
-                    "Profile section will be added next",
-                    Toast.LENGTH_SHORT
-            ).show();
-        });
+        profile.setOnClickListener(v ->
+                Toast.makeText(
+                        this,
+                        "Profile coming soon",
+                        Toast.LENGTH_SHORT
+                ).show());
 
-        // Help & Support
-        help.setOnClickListener(v -> {
-            Toast.makeText(
-                    this,
-                    "Help & Support section will be added next",
-                    Toast.LENGTH_SHORT
-            ).show();
-        });
+        help.setOnClickListener(v ->
+                Toast.makeText(
+                        this,
+                        "Help & Support coming soon",
+                        Toast.LENGTH_SHORT
+                ).show());
     }
 }
-
