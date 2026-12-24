@@ -2,18 +2,17 @@
 package com.pk.booking;
 
 import android.app.Activity;
-import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.Spinner;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.content.SharedPreferences;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.*;
+import android.text.InputType;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+
+import java.util.ArrayList;
 
 public class PassengerActivity extends Activity {
 
@@ -21,11 +20,6 @@ public class PassengerActivity extends Activity {
     private EditText gstNumber, gstName, gstAddress;
     private EditText gstStreet, gstPin, gstArea, gstCity;
     private EditText coachId, mobileNumber;
-
-    private EditText childName, childAge;
-    private Spinner childGender;
-    private LinearLayout childList;
-    private JSONArray children = new JSONArray();
 
     private Spinner genderInput, berthInput;
     private Spinner optBerth, selectMeal, bedRoll;
@@ -35,8 +29,20 @@ public class PassengerActivity extends Activity {
     private CheckBox seniorCitizen, noFood;
     private CheckBox autoUpgradation, confirmedOnly;
 
+    private LinearLayout childList;
+    private Button addChildButton;
+
+    private final ArrayList<ChildRow> childRows = new ArrayList<>();
+
     private SharedPreferences preferences;
     private int editIndex = -1;
+
+    private static class ChildRow {
+        EditText name;
+        EditText age;
+        Spinner gender;
+        LinearLayout container;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,16 +57,14 @@ public class PassengerActivity extends Activity {
 
         genderInput = findViewById(R.id.passengerGender);
         berthInput = findViewById(R.id.berthPreference);
-
         optBerth = findViewById(R.id.optBerth);
         selectMeal = findViewById(R.id.selectMeal);
         bedRoll = findViewById(R.id.bedRoll);
 
         seniorCitizen = findViewById(R.id.seniorCitizen);
 
-        childName = findViewById(R.id.childName);
-        childAge = findViewById(R.id.childAge);
-        childGender = findViewById(R.id.childGender);
+        childList = findViewById(R.id.childList);
+        addChildButton = findViewById(R.id.addChildButton);
 
         gstNumber = findViewById(R.id.gstNumber);
         gstName = findViewById(R.id.gstName);
@@ -83,6 +87,8 @@ public class PassengerActivity extends Activity {
 
         Button saveButton = findViewById(R.id.addPassenger);
 
+        addChildButton.setOnClickListener(v -> addChildRow(null));
+
         editIndex = getIntent().getIntExtra(
                 "passenger_index", -1);
 
@@ -92,6 +98,78 @@ public class PassengerActivity extends Activity {
         }
 
         saveButton.setOnClickListener(v -> savePassenger());
+    }
+
+    private void addChildRow(JSONObject data) {
+
+        if (childRows.size() >= 5) {
+            Toast.makeText(this,
+                    "Maximum 5 children allowed",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        ChildRow row = new ChildRow();
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(12, 12, 12, 12);
+
+        LinearLayout.LayoutParams boxParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        boxParams.setMargins(0, 8, 0, 8);
+        box.setLayoutParams(boxParams);
+
+        row.name = new EditText(this);
+        row.name.setHint("Child Name");
+        row.name.setSingleLine(true);
+        row.name.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+
+        row.age = new EditText(this);
+        row.age.setHint("Child Age");
+        row.age.setSingleLine(true);
+        row.age.setInputType(InputType.TYPE_CLASS_NUMBER);
+
+        row.gender = new Spinner(this);
+
+        ArrayAdapter<CharSequence> adapter =
+                ArrayAdapter.createFromResource(
+                        this,
+                        R.array.gender_options,
+                        android.R.layout.simple_spinner_item);
+
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item);
+
+        row.gender.setAdapter(adapter);
+
+        if (data != null) {
+            row.name.setText(data.optString("name"));
+            row.age.setText(data.optString("age"));
+            setSpinnerValue(row.gender,
+                    data.optString("gender"));
+        }
+
+        Button removeButton = new Button(this);
+        removeButton.setText("REMOVE CHILD");
+
+        box.addView(row.name);
+        box.addView(row.age);
+        box.addView(row.gender);
+        box.addView(removeButton);
+
+        row.container = box;
+        childRows.add(row);
+        childList.addView(box);
+
+        removeButton.setOnClickListener(v -> {
+            childList.removeView(box);
+            childRows.remove(row);
+        });
     }
 
     private void setSpinnerValue(Spinner spinner, String value) {
@@ -104,12 +182,16 @@ public class PassengerActivity extends Activity {
         }
     }
 
+    private String text(EditText input) {
+        return input.getText().toString().trim();
+    }
+
     private void loadPassenger() {
         try {
             JSONArray passengers = new JSONArray(
                     preferences.getString("passengers", "[]"));
 
-            if (editIndex >= passengers.length()) {
+            if (editIndex < 0 || editIndex >= passengers.length()) {
                 Toast.makeText(this,
                         "Passenger not found",
                         Toast.LENGTH_SHORT).show();
@@ -150,41 +232,42 @@ public class PassengerActivity extends Activity {
 
             setSpinnerValue(bookingPreference,
                     p.optString("bookingPreference"));
-
             setSpinnerValue(coachPreference,
                     p.optString("coachPreference"));
 
             coachId.setText(p.optString("coachId"));
             mobileNumber.setText(p.optString("mobileNumber"));
 
-            children = p.optJSONArray("children");
-            if (children == null) {
-                children = new JSONArray();
+            JSONArray savedChildren = p.optJSONArray("children");
+
+            if (savedChildren != null) {
+                for (int i = 0; i < savedChildren.length(); i++) {
+                    addChildRow(savedChildren.getJSONObject(i));
+                }
             }
 
         } catch (Exception e) {
             Toast.makeText(this,
-                    "Could not load passenger",
-                    Toast.LENGTH_SHORT).show();
+                    "Load error: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
             finish();
         }
     }
 
     private void savePassenger() {
 
-        String name = nameInput.getText().toString().trim();
-        String ageText = ageInput.getText().toString().trim();
+        String name = text(nameInput);
+        String ageText = text(ageInput);
 
         if (name.isEmpty() || ageText.isEmpty()) {
-            Toast.makeText(this,
-                    "Name and age are required",
-                    Toast.LENGTH_SHORT).show();
+            nameInput.setError("Name required");
+            ageInput.setError("Age required");
             return;
         }
 
         if (genderInput.getSelectedItemPosition() == 0) {
             Toast.makeText(this,
-                    "Please select gender",
+                    "Select passenger gender",
                     Toast.LENGTH_SHORT).show();
             return;
         }
@@ -194,27 +277,66 @@ public class PassengerActivity extends Activity {
         try {
             age = Integer.parseInt(ageText);
         } catch (NumberFormatException e) {
-            Toast.makeText(this,
-                    "Enter valid age",
-                    Toast.LENGTH_SHORT).show();
+            ageInput.setError("Invalid age");
             return;
         }
 
         if (age < 1 || age > 120) {
-            Toast.makeText(this,
-                    "Age must be between 1 and 120",
-                    Toast.LENGTH_SHORT).show();
+            ageInput.setError("Age must be 1 to 120");
             return;
         }
 
-        String mobile = mobileNumber.getText().toString().trim();
+        JSONArray children = new JSONArray();
 
-        if (!mobile.isEmpty()
-                && !mobile.matches("[0-9+ -]{7,15}")) {
-            Toast.makeText(this,
-                    "Enter valid mobile number",
-                    Toast.LENGTH_SHORT).show();
-            return;
+        for (ChildRow row : childRows) {
+
+            String childName = text(row.name);
+            String childAgeText = text(row.age);
+
+            if (childName.isEmpty() || childAgeText.isEmpty()) {
+                Toast.makeText(this,
+                        "Fill child name and age or remove child",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (row.gender.getSelectedItemPosition() == 0) {
+                Toast.makeText(this,
+                        "Select child gender",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            try {
+                int childAgeValue =
+                        Integer.parseInt(childAgeText);
+
+                if (childAgeValue < 1 || childAgeValue > 17) {
+                    Toast.makeText(this,
+                            "Child age must be 1 to 17",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                JSONObject child = new JSONObject();
+                child.put("name", childName);
+                child.put("age", childAgeValue);
+                child.put("gender",
+                        row.gender.getSelectedItem().toString());
+
+                children.put(child);
+
+            } catch (NumberFormatException e) {
+                Toast.makeText(this,
+                        "Invalid child age",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            } catch (Exception e) {
+                Toast.makeText(this,
+                        "Child save error",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
         }
 
         try {
@@ -227,6 +349,7 @@ public class PassengerActivity extends Activity {
             p.put("age", age);
             p.put("gender",
                     genderInput.getSelectedItem().toString());
+
             p.put("berth",
                     berthInput.getSelectedItem().toString());
             p.put("optBerth",
@@ -238,29 +361,31 @@ public class PassengerActivity extends Activity {
 
             p.put("seniorCitizen", seniorCitizen.isChecked());
 
-            p.put("gstNumber", gstNumber.getText().toString().trim());
-            p.put("gstName", gstName.getText().toString().trim());
-            p.put("gstAddress", gstAddress.getText().toString().trim());
-            p.put("gstStreet", gstStreet.getText().toString().trim());
-            p.put("gstPin", gstPin.getText().toString().trim());
-            p.put("gstArea", gstArea.getText().toString().trim());
-            p.put("gstCity", gstCity.getText().toString().trim());
+            p.put("children", children);
+
+            p.put("gstNumber", text(gstNumber));
+            p.put("gstName", text(gstName));
+            p.put("gstAddress", text(gstAddress));
+            p.put("gstStreet", text(gstStreet));
+            p.put("gstPin", text(gstPin));
+            p.put("gstArea", text(gstArea));
+            p.put("gstCity", text(gstCity));
 
             p.put("travelInsurance",
                     travelInsurance.getSelectedItem().toString());
+
             p.put("noFood", noFood.isChecked());
             p.put("autoUpgradation", autoUpgradation.isChecked());
             p.put("confirmedOnly", confirmedOnly.isChecked());
 
             p.put("bookingPreference",
                     bookingPreference.getSelectedItem().toString());
+
             p.put("coachPreference",
                     coachPreference.getSelectedItem().toString());
 
-            p.put("coachId", coachId.getText().toString().trim());
-            p.put("mobileNumber", mobile);
-
-            p.put("children", children);
+            p.put("coachId", text(coachId));
+            p.put("mobileNumber", text(mobileNumber));
 
             if (editIndex >= 0) {
                 if (editIndex >= passengers.length()) {
@@ -279,13 +404,13 @@ public class PassengerActivity extends Activity {
                     .commit();
 
             if (!saved) {
-                throw new Exception("Storage error");
+                throw new Exception("Storage write failed");
             }
 
             Toast.makeText(this,
                     editIndex >= 0
-                            ? "Passenger updated"
-                            : "Passenger saved",
+                            ? "Passenger updated successfully"
+                            : "Passenger saved successfully",
                     Toast.LENGTH_SHORT).show();
 
             finish();
