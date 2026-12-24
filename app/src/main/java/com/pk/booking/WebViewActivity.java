@@ -17,6 +17,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class WebViewActivity extends Activity {
 
@@ -31,7 +32,6 @@ public class WebViewActivity extends Activity {
 
         webView = findViewById(R.id.webView);
         progressBar = findViewById(R.id.progressBar);
-
         journeyInfo = findViewById(R.id.journeyInfo);
 
         String from = getIntent().getStringExtra("from_station");
@@ -44,11 +44,21 @@ public class WebViewActivity extends Activity {
                 getIntent().getIntegerArrayListExtra(
                         "selected_passengers");
 
-        showJourneyInfo(from, to, date, travelClass, quota, selected);
+        int accountIndex =
+                getIntent().getIntExtra("selected_account_index", -1);
+
+        String accountInfo = getSelectedAccountInfo(accountIndex);
+
+        showJourneyInfo(
+                from, to, date, travelClass,
+                quota, selected, accountInfo
+        );
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
 
         webView.setWebViewClient(new WebViewClient());
 
@@ -57,12 +67,49 @@ public class WebViewActivity extends Activity {
             public void onProgressChanged(WebView view, int progress) {
                 progressBar.setProgress(progress);
                 progressBar.setVisibility(
-                        progress == 100 ? ProgressBar.GONE : ProgressBar.VISIBLE);
+                        progress == 100
+                                ? ProgressBar.GONE
+                                : ProgressBar.VISIBLE
+                );
             }
         });
 
         webView.loadUrl(
-                "https://www.irctc.co.in/nget/train-search");
+                "https://www.irctc.co.in/nget/train-search"
+        );
+    }
+
+    private String getSelectedAccountInfo(int index) {
+
+        if (index < 0) {
+            return "No IRCTC account selected";
+        }
+
+        try {
+            IrctcAccountStore store =
+                    new IrctcAccountStore(this);
+
+            List<JSONObject> accounts =
+                    store.getAccounts();
+
+            if (index >= accounts.size()) {
+                return "Selected IRCTC account not found";
+            }
+
+            JSONObject account = accounts.get(index);
+
+            String name =
+                    account.optString("accountName", "IRCTC Account");
+
+            String userId =
+                    account.optString("userId", "");
+
+            return "IRCTC Account: " + name
+                    + "\nUser ID: " + userId;
+
+        } catch (Exception e) {
+            return "IRCTC account details unavailable";
+        }
     }
 
     private void showJourneyInfo(
@@ -71,13 +118,15 @@ public class WebViewActivity extends Activity {
             String date,
             String travelClass,
             String quota,
-            ArrayList<Integer> selected) {
+            ArrayList<Integer> selected,
+            String accountInfo) {
 
         if (journeyInfo == null) return;
 
         StringBuilder info = new StringBuilder();
 
-        info.append("Journey: ")
+        info.append("PK BOOKING")
+                .append("\n\nJourney: ")
                 .append(value(from))
                 .append(" → ")
                 .append(value(to))
@@ -86,21 +135,30 @@ public class WebViewActivity extends Activity {
                 .append("\nClass: ")
                 .append(value(travelClass))
                 .append("\nQuota: ")
-                .append(value(quota));
+                .append(value(quota))
+                .append("\n\n")
+                .append(accountInfo)
+                .append("\n\nSelected Passengers:");
 
         SharedPreferences preferences =
                 getSharedPreferences(
-                        "PKBookingPassengers", MODE_PRIVATE);
+                        "PKBookingPassengers",
+                        MODE_PRIVATE
+                );
 
         try {
             JSONArray passengers = new JSONArray(
-                    preferences.getString("passengers", "[]"));
+                    preferences.getString("passengers", "[]")
+            );
 
-            info.append("\nSelected Passengers:");
+            if (selected != null && !selected.isEmpty()) {
 
-            if (selected != null) {
                 for (Integer index : selected) {
-                    if (index >= 0 && index < passengers.length()) {
+
+                    if (index != null
+                            && index >= 0
+                            && index < passengers.length()) {
+
                         JSONObject passenger =
                                 passengers.getJSONObject(index);
 
@@ -111,12 +169,13 @@ public class WebViewActivity extends Activity {
                                 .append(")");
                     }
                 }
+
+            } else {
+                info.append("\nNo passenger selected");
             }
 
         } catch (Exception e) {
-            Toast.makeText(this,
-                    "Passenger details read nahi hui",
-                    Toast.LENGTH_SHORT).show();
+            info.append("\nPassenger details unavailable");
         }
 
         journeyInfo.setText(info.toString());
@@ -124,7 +183,8 @@ public class WebViewActivity extends Activity {
 
     private String value(String text) {
         return text == null || text.trim().isEmpty()
-                ? "Not provided" : text;
+                ? "Not provided"
+                : text;
     }
 
     @Override
@@ -143,6 +203,7 @@ public class WebViewActivity extends Activity {
             webView.destroy();
             webView = null;
         }
+
         super.onDestroy();
     }
 }
