@@ -1,6 +1,7 @@
 package com.pk.booking;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -32,7 +33,8 @@ public class PassengerListActivity extends Activity {
         Button addButton = findViewById(R.id.btnAddPassenger);
 
         addButton.setOnClickListener(v -> {
-            Intent intent = new Intent(this, PassengerActivity.class);
+            Intent intent = new Intent(
+                    this, PassengerActivity.class);
             startActivity(intent);
         });
 
@@ -46,6 +48,7 @@ public class PassengerListActivity extends Activity {
     }
 
     private void loadPassengers() {
+
         passengerContainer.removeAllViews();
 
         try {
@@ -66,7 +69,9 @@ public class PassengerListActivity extends Activity {
 
             for (int i = 0; i < passengers.length(); i++) {
 
-                JSONObject passenger = passengers.getJSONObject(i);
+                JSONObject passenger =
+                        passengers.getJSONObject(i);
+
                 final int index = i;
 
                 LinearLayout card = new LinearLayout(this);
@@ -84,23 +89,133 @@ public class PassengerListActivity extends Activity {
 
                 TextView details = new TextView(this);
 
-                details.setText(
-                        "Name: " + passenger.optString("name") +
-                        "\nAge: " + passenger.optInt("age") +
-                        "\nGender: " + passenger.optString("gender") +
-                        "\nBerth: " + passenger.optString("berth") +
-                        "\nSenior Citizen: " +
-                        (passenger.optBoolean("seniorCitizen")
-                                ? "Yes" : "No"));
+                StringBuilder info = new StringBuilder();
 
-                details.setTextSize(16);
+                info.append("Name: ")
+                        .append(passenger.optString("name"));
+
+                info.append("\nAge: ")
+                        .append(passenger.optInt("age"));
+
+                info.append("\nGender: ")
+                        .append(passenger.optString("gender"));
+
+                info.append("\nBerth: ")
+                        .append(passenger.optString("berth"));
+
+                info.append("\nOpt Berth: ")
+                        .append(passenger.optString("optBerth"));
+
+                info.append("\nMeal: ")
+                        .append(passenger.optString("meal"));
+
+                info.append("\nBed Roll: ")
+                        .append(passenger.optString("bedRoll"));
+
+                info.append("\nSenior Citizen: ")
+                        .append(passenger.optBoolean(
+                                "seniorCitizen") ? "Yes" : "No");
+
+                info.append("\nTravel Insurance: ")
+                        .append(passenger.optString("travelInsurance"));
+
+                info.append("\nNo Food: ")
+                        .append(passenger.optBoolean("noFood")
+                                ? "Yes" : "No");
+
+                info.append("\nAuto Upgradation: ")
+                        .append(passenger.optBoolean("autoUpgradation")
+                                ? "Yes" : "No");
+
+                info.append("\nConfirmed Berth Only: ")
+                        .append(passenger.optBoolean("confirmedOnly")
+                                ? "Yes" : "No");
+
+                info.append("\nBooking Preference: ")
+                        .append(passenger.optString(
+                                "bookingPreference"));
+
+                info.append("\nCoach Preference: ")
+                        .append(passenger.optString(
+                                "coachPreference"));
+
+                info.append("\nCoach ID: ")
+                        .append(passenger.optString("coachId"));
+
+                info.append("\nMobile: ")
+                        .append(passenger.optString("mobileNumber"));
+
+                details.setText(info.toString());
+                details.setTextSize(15);
                 details.setTextColor(0xFF102B49);
+
                 card.addView(details);
+
+                // CHILD DETAILS
+
+                JSONArray children =
+                        passenger.optJSONArray("children");
+
+                if (children != null && children.length() > 0) {
+
+                    TextView childHeading = new TextView(this);
+                    childHeading.setText("\nCHILD DETAILS");
+                    childHeading.setTextSize(17);
+                    childHeading.setTextColor(0xFF123B70);
+                    childHeading.setTypeface(null, 1);
+
+                    card.addView(childHeading);
+
+                    for (int j = 0; j < children.length(); j++) {
+
+                        JSONObject child =
+                                children.optJSONObject(j);
+
+                        if (child == null) continue;
+
+                        TextView childDetails = new TextView(this);
+
+                        childDetails.setText(
+                                (j + 1) + ". " +
+                                child.optString("name") +
+                                "\nAge: " + child.optInt("age") +
+                                "\nGender: " +
+                                child.optString("gender")
+                        );
+
+                        childDetails.setTextSize(14);
+                        childDetails.setTextColor(0xFF26384D);
+
+                        card.addView(childDetails);
+                    }
+                }
+
+                // GST DETAILS
+
+                TextView gstDetails = new TextView(this);
+
+                gstDetails.setText(
+                        "\nGST DETAILS" +
+                        "\nGSTIN: " + passenger.optString("gstNumber") +
+                        "\nName: " + passenger.optString("gstName") +
+                        "\nAddress: " + passenger.optString("gstAddress") +
+                        "\nStreet: " + passenger.optString("gstStreet") +
+                        "\nPIN: " + passenger.optString("gstPin") +
+                        "\nArea: " + passenger.optString("gstArea") +
+                        "\nCity: " + passenger.optString("gstCity")
+                );
+
+                gstDetails.setTextSize(14);
+                gstDetails.setTextColor(0xFF26384D);
+                card.addView(gstDetails);
+
+                // EDIT BUTTON
 
                 Button editButton = new Button(this);
                 editButton.setText("EDIT PASSENGER");
 
                 editButton.setOnClickListener(v -> {
+
                     Intent intent = new Intent(
                             this, PassengerActivity.class);
 
@@ -110,11 +225,14 @@ public class PassengerListActivity extends Activity {
 
                 card.addView(editButton);
 
+                // DELETE BUTTON
+
                 Button deleteButton = new Button(this);
                 deleteButton.setText("DELETE PASSENGER");
 
                 deleteButton.setOnClickListener(v ->
-                        deletePassenger(index));
+                        confirmDelete(index,
+                                passenger.optString("name")));
 
                 card.addView(deleteButton);
 
@@ -122,39 +240,69 @@ public class PassengerListActivity extends Activity {
             }
 
         } catch (Exception e) {
+
             Toast.makeText(this,
                     "Passenger list load nahi hui",
                     Toast.LENGTH_SHORT).show();
         }
     }
 
+    private void confirmDelete(int index, String name) {
+
+        new AlertDialog.Builder(this)
+                .setTitle("Delete Passenger?")
+                .setMessage(
+                        "Kya aap " + name +
+                        " ko delete karna chahte hain?")
+                .setPositiveButton("YES", (dialog, which) -> {
+                    deletePassenger(index);
+                })
+                .setNegativeButton("NO", null)
+                .show();
+    }
+
     private void deletePassenger(int index) {
+
         try {
             JSONArray oldList = new JSONArray(
                     preferences.getString("passengers", "[]"));
 
+            if (index < 0 || index >= oldList.length()) {
+                Toast.makeText(this,
+                        "Passenger nahi mila",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
             JSONArray newList = new JSONArray();
 
             for (int i = 0; i < oldList.length(); i++) {
+
                 if (i != index) {
                     newList.put(oldList.getJSONObject(i));
                 }
             }
 
-            preferences.edit()
+            boolean saved = preferences.edit()
                     .putString("passengers", newList.toString())
-                    .apply();
+                    .commit();
+
+            if (!saved) {
+                throw new Exception("Storage write failed");
+            }
 
             Toast.makeText(this,
-                    "Passenger deleted",
+                    "Passenger deleted successfully",
                     Toast.LENGTH_SHORT).show();
 
             loadPassengers();
 
         } catch (Exception e) {
+
             Toast.makeText(this,
                     "Delete nahi ho paya",
                     Toast.LENGTH_SHORT).show();
         }
     }
 }
+
