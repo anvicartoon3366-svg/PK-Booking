@@ -1,4 +1,3 @@
-
 package com.pk.booking;
 
 import android.content.Context;
@@ -30,7 +29,9 @@ public class IrctcAccountStore {
     private final SharedPreferences prefs;
 
     public IrctcAccountStore(Context context) {
-        prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        prefs = context.getSharedPreferences(
+                PREFS, Context.MODE_PRIVATE
+        );
     }
 
     private SecretKey getSecretKey() throws Exception {
@@ -117,12 +118,23 @@ public class IrctcAccountStore {
         }
     }
 
-    public synchronized void saveAccount(
+    private void writeAccounts(JSONArray accounts) {
+        boolean saved = prefs.edit()
+                .putString(DATA_KEY, accounts.toString())
+                .commit();
+
+        if (!saved) {
+            throw new IllegalStateException(
+                    "Account data could not be saved."
+            );
+        }
+    }
+
+    private void validateFields(
             String accountName,
             String userId,
             String password
-    ) throws Exception {
-
+    ) {
         if (accountName == null || accountName.trim().isEmpty()
                 || userId == null || userId.trim().isEmpty()
                 || password == null || password.isEmpty()) {
@@ -130,20 +142,58 @@ public class IrctcAccountStore {
                     "All account fields are required."
             );
         }
+    }
+
+    public synchronized void saveAccount(
+            String accountName,
+            String userId,
+            String password
+    ) throws Exception {
+
+        validateFields(accountName, userId, password);
 
         JSONArray accounts = readAccounts();
 
         JSONObject account = new JSONObject();
         account.put("accountName", accountName.trim());
         account.put("userId", userId.trim());
-        account.put("encryptedPassword",
-                encryptPassword(password));
+        account.put(
+                "encryptedPassword",
+                encryptPassword(password)
+        );
 
         accounts.put(account);
+        writeAccounts(accounts);
+    }
 
-        prefs.edit()
-                .putString(DATA_KEY, accounts.toString())
-                .apply();
+    public synchronized void updateAccount(
+            int index,
+            String accountName,
+            String userId,
+            String password
+    ) throws Exception {
+
+        validateFields(accountName, userId, password);
+
+        JSONArray accounts = readAccounts();
+
+        if (index < 0 || index >= accounts.length()) {
+            throw new IndexOutOfBoundsException(
+                    "Account not found."
+            );
+        }
+
+        JSONObject account = accounts.getJSONObject(index);
+
+        account.put("accountName", accountName.trim());
+        account.put("userId", userId.trim());
+        account.put(
+                "encryptedPassword",
+                encryptPassword(password)
+        );
+
+        accounts.put(index, account);
+        writeAccounts(accounts);
     }
 
     public synchronized List<JSONObject> getAccounts() {
@@ -152,6 +202,7 @@ public class IrctcAccountStore {
 
         for (int i = 0; i < accounts.length(); i++) {
             JSONObject account = accounts.optJSONObject(i);
+
             if (account != null) {
                 result.add(account);
             }
@@ -172,6 +223,7 @@ public class IrctcAccountStore {
         }
 
         JSONObject account = accounts.getJSONObject(index);
+
         return decryptPassword(
                 account.getJSONObject("encryptedPassword")
         );
@@ -179,6 +231,13 @@ public class IrctcAccountStore {
 
     public synchronized void deleteAccount(int index) {
         JSONArray oldAccounts = readAccounts();
+
+        if (index < 0 || index >= oldAccounts.length()) {
+            throw new IndexOutOfBoundsException(
+                    "Account not found."
+            );
+        }
+
         JSONArray newAccounts = new JSONArray();
 
         for (int i = 0; i < oldAccounts.length(); i++) {
@@ -187,8 +246,7 @@ public class IrctcAccountStore {
             }
         }
 
-        prefs.edit()
-                .putString(DATA_KEY, newAccounts.toString())
-                .apply();
+        writeAccounts(newAccounts);
     }
 }
+
