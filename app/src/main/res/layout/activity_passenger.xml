@@ -27,15 +27,13 @@
             android:textColor="#BB86FC"
             android:textSize="21sp"
             android:textStyle="bold"
-            android:paddingTop="12dp"
-            android:paddingBottom="16dp" />
+            android:padding="12dp" />
 
         <EditText
             android:id="@+id/planFromStation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="From Station"
-            android:singleLine="true"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
             android:backgroundTint="#BB86FC"
@@ -55,7 +53,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="To Station"
-            android:singleLine="true"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
             android:backgroundTint="#BB86FC"
@@ -65,7 +62,6 @@
             android:id="@+id/planJourneyDate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
             android:text="SELECT JOURNEY DATE"
             android:textColor="#FFFFFF"
             android:backgroundTint="#673AB7" />
@@ -74,9 +70,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Travel Class"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:paddingTop="16dp" />
+            android:textColor="#FFFFFF" />
 
         <Spinner
             android:id="@+id/planTravelClass"
@@ -89,9 +83,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Quota"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:paddingTop="12dp" />
+            android:textColor="#FFFFFF" />
 
         <Spinner
             android:id="@+id/planTravelQuota"
@@ -108,30 +100,25 @@
             android:inputType="number"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
-            android:backgroundTint="#BB86FC"
-            android:padding="12dp" />
+            android:backgroundTint="#BB86FC" />
 
         <EditText
             android:id="@+id/planTrainName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Train Name (Optional)"
-            android:singleLine="true"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
-            android:backgroundTint="#BB86FC"
-            android:padding="12dp" />
+            android:backgroundTint="#BB86FC" />
 
         <EditText
             android:id="@+id/planBoardingStation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Boarding Station (Optional)"
-            android:singleLine="true"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
-            android:backgroundTint="#BB86FC"
-            android:padding="12dp" />
+            android:backgroundTint="#BB86FC" />
 
         <TextView
             android:layout_width="match_parent"
@@ -140,8 +127,7 @@
             android:textColor="#BB86FC"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:paddingTop="18dp"
-            android:paddingBottom="8dp" />
+            android:paddingTop="18dp" />
 
         <RadioGroup
             android:id="@+id/availabilityMode"
@@ -173,7 +159,6 @@
                 android:text="Availability Preference on Page Load"
                 android:textColor="#FFFFFF"
                 android:buttonTint="#BB86FC" />
-
         </RadioGroup>
 
         <TextView
@@ -191,14 +176,72 @@
             android:backgroundTint="#BB86FC"
             android:padding="10dp" />
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_marginTop="22dp"
+            android:background="#673AB7" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Booking Guidance: Final booking, CAPTCHA, OTP and payment confirmation remain manual."
+            android:text="Passenger Details"
+            android:textColor="#FFFFFF"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:paddingTop="20dp"
+            android:paddingBottom="12dp" />
+
+        <LinearLayout
+            android:id="@+id/passengerList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/addPassengerButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ ADD PASSENGER"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:backgroundTint="#7B1FA2"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Child Details"
+            android:textColor="#FFFFFF"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:paddingTop="24dp"
+            android:paddingBottom="12dp" />
+
+        <LinearLayout
+            android:id="@+id/childList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/addChildButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ ADD CHILD"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:backgroundTint="#7B1FA2"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Final booking, CAPTCHA, OTP and payment confirmation remain manual."
             android:textColor="#BBBBBB"
             android:textSize="13sp"
-            android:paddingTop="16dp"
-            android:paddingBottom="16dp" />
+            android:paddingTop="18dp"
+            android:paddingBottom="12dp" />
 
         <Button
             android:id="@+id/btnSearchTrains"
@@ -208,13 +251,12 @@
             android:textColor="#FFFFFF"
             android:textStyle="bold"
             android:backgroundTint="#7B1FA2"
-            android:padding="12dp" />
+            android:padding="14dp" />
 
         <TextView
             android:id="@+id/trainSearchStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text=""
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:padding="12dp" />
