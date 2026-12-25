@@ -17,6 +17,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class SearchActivity extends Activity {
 
@@ -269,7 +270,7 @@ public class SearchActivity extends Activity {
             IrctcAccountStore store =
                     new IrctcAccountStore(this);
 
-            ArrayList<JSONObject> accounts =
+            List<JSONObject> accounts =
                     store.getAccounts();
 
             for (int i = 0; i < accounts.size(); i++) {
