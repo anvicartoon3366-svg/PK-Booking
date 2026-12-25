@@ -37,10 +37,9 @@ public class MainActivity extends Activity {
         passenger.setOnClickListener(v ->
                 openWithProcessing(PassengerListActivity.class));
 
+        // Book Ticket Details
         bookedTicket.setOnClickListener(v ->
-                Toast.makeText(this,
-                        "Booked Ticket Details coming soon",
-                        Toast.LENGTH_SHORT).show());
+                openWithProcessing(BookedTicketActivity.class));
 
         profile.setOnClickListener(v ->
                 Toast.makeText(this,
