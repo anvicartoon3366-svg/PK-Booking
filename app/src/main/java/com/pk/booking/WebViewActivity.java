@@ -1,4 +1,3 @@
-
 package com.pk.booking;
 
 import android.app.Activity;
@@ -35,8 +34,16 @@ public class WebViewActivity extends Activity {
 
     private int accountIndex = -1;
 
+    private boolean loginStarted = false;
+    private boolean loginFinished = false;
+    private boolean journeyFilled = false;
+
+    private int loginAttempts = 0;
+
     private final Handler handler =
             new Handler(Looper.getMainLooper());
+
+    private Runnable loginRunnable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +60,10 @@ public class WebViewActivity extends Activity {
         webView.loadUrl(IRCTC_URL);
     }
 
+    // ==========================================
+    // LOAD SAVED JOURNEY AND ACCOUNT
+    // ==========================================
+
     private void loadSavedData() {
 
         SharedPreferences prefs =
@@ -64,6 +75,7 @@ public class WebViewActivity extends Activity {
 
             if (journeyJson == null ||
                     journeyJson.trim().isEmpty()) {
+
                 journeyJson =
                         prefs.getString("last_journey", "{}");
             }
@@ -111,17 +123,25 @@ public class WebViewActivity extends Activity {
 
             userId = account.optString("userId", "");
 
-            // Password is decrypted only for this WebView session.
+            // Decrypt password only for this session.
             password = store.getPassword(accountIndex);
+
+            if (userId.isEmpty() || password == null
+                    || password.isEmpty()) {
+                showMessage("IRCTC ID ya Password nahi mila.");
+                password = "";
+            }
 
         } catch (Exception e) {
             userId = "";
             password = "";
-            showMessage(
-                    "Saved IRCTC account unlock nahi ho paya."
-            );
+            showMessage("Saved IRCTC account unlock nahi hua.");
         }
     }
+
+    // ==========================================
+    // WEBVIEW SETUP
+    // ==========================================
 
     private void setupWebView() {
 
@@ -158,15 +178,362 @@ public class WebViewActivity extends Activity {
 
                 super.onPageFinished(view, url);
 
-                if (url == null ||
-                        !url.startsWith("https://www.irctc.co.in/")) {
+                if (!isIrctcUrl(url)) {
                     return;
                 }
 
-                scheduleAutofill();
+                scheduleLoginAutomation();
+                scheduleJourneyAutofill();
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                    WebView view, String url) {
+
+                // Keep IRCTC navigation inside this WebView.
+                if (isIrctcUrl(url)) {
+                    return false;
+                }
+
+                // Do not allow credential automation on other domains.
+                return true;
             }
         });
     }
+
+    private boolean isIrctcUrl(String url) {
+        return url != null &&
+                (url.startsWith("https://www.irctc.co.in/")
+                || url.startsWith("https://irctc.co.in/"));
+    }
+
+    // ==========================================
+    // LOGIN AUTOMATION
+    // ==========================================
+
+    private void scheduleLoginAutomation() {
+
+        if (loginFinished || loginStarted) {
+            return;
+        }
+
+        loginStarted = true;
+        loginAttempts = 0;
+
+        loginRunnable = new Runnable() {
+
+            @Override
+            public void run() {
+
+                if (webView == null || isFinishing()
+                        || loginFinished) {
+                    return;
+                }
+
+                loginAttempts++;
+
+                String safeUser =
+                        JSONObject.quote(userId);
+
+                String safePassword =
+                        JSONObject.quote(password);
+
+                String script =
+                    "(function(){"
+
+                    + "function visible(e){"
+                    + "return !!(e.offsetWidth||e.offsetHeight||"
+                    + "e.getClientRects().length);"
+                    + "}"
+
+                    + "function clickElement(e){"
+                    + "if(!e)return false;"
+                    + "var target=e.closest('button,a,[role=button]')||e;"
+                    + "target.click();return true;"
+                    + "}"
+
+                    + "function findText(words){"
+                    + "var els=document.querySelectorAll("
+                    + "'button,a,[role=button],span,div');"
+                    + "for(var i=0;i<els.length;i++){"
+                    + "var e=els[i];"
+                    + "if(!visible(e))continue;"
+                    + "var t=(e.innerText||e.textContent||'')"
+                    + ".trim().toLowerCase();"
+                    + "if(t.length>35)continue;"
+                    + "for(var j=0;j<words.length;j++){"
+                    + "if(t===words[j])return e;"
+                    + "}"
+                    + "}"
+                    + "return null;"
+                    + "}"
+
+                    + "var state=window.__pkLoginState||"
+                    + "(window.__pkLoginState={"
+                    + "english:false,login:false,submitted:false});"
+
+                    // STEP 1: English language.
+                    + "if(!state.english){"
+                    + "var en=findText(['english']);"
+                    + "if(en){clickElement(en);state.english=true;"
+                    + "return 'ENGLISH_SELECTED';}"
+                    + "return 'WAITING_LANGUAGE';"
+                    + "}"
+
+                    // STEP 2: Login popup.
+                    + "var passwords=document.querySelectorAll("
+                    + "'input[type=password]');"
+
+                    + "var passwordField=null;"
+                    + "for(var i=0;i<passwords.length;i++){"
+                    + "if(visible(passwords[i])){"
+                    + "passwordField=passwords[i];break;}"
+                    + "}"
+
+                    // If login form is already open, do not click again.
+                    + "if(!passwordField&&!state.login){"
+
+                    // Try Login text first.
+                    + "var login=findText(['login','sign in']);"
+
+                    // Try accessible profile/login controls.
+                    + "if(!login){"
+                    + "var controls=document.querySelectorAll("
+                    + "[aria-label],[title],[class*='user'],"
+                    + "[class*='profile'],button,a');"
+                    + "for(var i=0;i<controls.length;i++){"
+                    + "var e=controls[i];"
+                    + "if(!visible(e))continue;"
+                    + "var t=((e.getAttribute('aria-label')||'')+' '+"
+                    + "(e.getAttribute('title')||'')+' '+"
+                    + "(e.className||'')).toLowerCase();"
+                    + "if(t.indexOf('login')>=0||"
+                    + "t.indexOf('profile')>=0||"
+                    + "t.indexOf('user')>=0){login=e;break;}"
+                    + "}"
+                    + "}"
+
+                    + "if(login){clickElement(login);"
+                    + "state.login=true;return 'LOGIN_OPENED';}"
+                    + "return 'WAITING_LOGIN';"
+                    + "}"
+
+                    + "state.login=true;"
+
+                    // STEP 3: Find username and password.
+                    + "passwordField=null;"
+                    + "for(var i=0;i<passwords.length;i++){"
+                    + "if(visible(passwords[i])){"
+                    + "passwordField=passwords[i];break;}"
+                    + "}"
+                    + "if(!passwordField)return 'WAITING_PASSWORD';"
+
+                    + "var inputs=document.querySelectorAll('input');"
+                    + "var userField=null;"
+
+                    + "for(var i=0;i<inputs.length;i++){"
+                    + "var e=inputs[i];"
+                    + "if(!visible(e)||e.disabled||e.readOnly"
+                    + "||e===passwordField)continue;"
+                    + "var t=((e.placeholder||'')+' '+"
+                    + "(e.getAttribute('aria-label')||'')+' '+"
+                    + "(e.name||'')+' '+(e.id||'')).toLowerCase();"
+                    + "if(e.type==='text'||e.type==='email'){"
+                    + "if(t.indexOf('user')>=0||"
+                    + "t.indexOf('login')>=0||"
+                    + "t.indexOf('email')>=0){"
+                    + "userField=e;break;}"
+                    + "}"
+                    + "}"
+
+                    + "if(!userField)return 'WAITING_USERNAME';"
+
+                    + "var u=" + safeUser + ";"
+                    + "var p=" + safePassword + ";"
+
+                    + "function setValue(e,v){"
+                    + "var proto=e.tagName==='TEXTAREA'?"
+                    + "HTMLTextAreaElement.prototype:"
+                    + "HTMLInputElement.prototype;"
+                    + "var desc=Object.getOwnPropertyDescriptor("
+                    + "proto,'value');"
+                    + "if(desc&&desc.set)desc.set.call(e,v);"
+                    + "else e.value=v;"
+                    + "e.dispatchEvent(new Event('input',{bubbles:true}));"
+                    + "e.dispatchEvent(new Event('change',{bubbles:true}));"
+                    + "}"
+
+                    + "setValue(userField,u);"
+                    + "setValue(passwordField,p);"
+
+                    + "if(userField.value!==u||"
+                    + "passwordField.value!==p){"
+                    + "return 'FILL_FAILED';}"
+
+                    // STEP 4: Stop if a visible CAPTCHA is present.
+                    + "var captcha=document.querySelectorAll("
+                    + "input[id*='captcha' i],"
+                    + "input[name*='captcha' i],"
+                    + "img[alt*='captcha' i]);"
+
+                    + "for(var i=0;i<captcha.length;i++){"
+                    + "if(visible(captcha[i]))return 'CAPTCHA_REQUIRED';"
+                    + "}"
+
+                    // STEP 5: Click Sign In after both fields are filled.
+                    + "var buttons=document.querySelectorAll("
+                    + "'button,[role=button],input[type=submit]');"
+
+                    + "for(var i=0;i<buttons.length;i++){"
+                    + "var b=buttons[i];"
+                    + "if(!visible(b)||b.disabled)continue;"
+                    + "var bt=(b.innerText||b.value||'')"
+                    + ".trim().toLowerCase();"
+                    + "if(bt==='sign in'||bt==='sign-in'){"
+                    + "state.submitted=true;b.click();"
+                    + "return 'SIGN_IN_CLICKED';"
+                    + "}"
+                    + "}"
+
+                    + "return 'WAITING_SIGN_IN';"
+                    + "})();";
+
+                webView.evaluateJavascript(script, result -> {
+
+                    if (result == null) return;
+
+                    if (result.contains("SIGN_IN_CLICKED")) {
+                        loginFinished = true;
+                        password = "";
+                        showMessage("SIGN IN click ho gaya.");
+                        return;
+                    }
+
+                    if (result.contains("CAPTCHA_REQUIRED")) {
+                        loginFinished = true;
+                        password = "";
+                        showMessage(
+                                "CAPTCHA khud bharein aur aage badhein."
+                        );
+                    }
+                });
+
+                if (loginAttempts < 30 && !loginFinished) {
+                    handler.postDelayed(this, 1000);
+                } else if (loginAttempts >= 30
+                        && !loginFinished) {
+                    password = "";
+                    loginFinished = true;
+                    showMessage(
+                            "Login form nahi mila. Screenshot bhejein."
+                    );
+                }
+            }
+        };
+
+        handler.post(loginRunnable);
+    }
+
+    // ==========================================
+    // JOURNEY AUTOFILL
+    // ==========================================
+
+    private void scheduleJourneyAutofill() {
+
+        handler.postDelayed(
+                this::runJourneyAutofill, 2500
+        );
+
+        handler.postDelayed(
+                this::runJourneyAutofill, 5000
+        );
+    }
+
+    private void runJourneyAutofill() {
+
+        if (webView == null || journey == null
+                || journeyFilled) {
+            return;
+        }
+
+        try {
+            JSONObject data = new JSONObject();
+
+            data.put("from", journey.optString("from", ""));
+            data.put("to", journey.optString("to", ""));
+            data.put("date", journey.optString("date", ""));
+            data.put("travelClass",
+                    journey.optString("travelClass", ""));
+            data.put("quota", journey.optString("quota", ""));
+
+            String json = data.toString();
+
+            String script =
+                "(function(){"
+                + "var d=" + json + ";"
+
+                + "function visible(e){"
+                + "return !!(e.offsetWidth||e.offsetHeight||"
+                + "e.getClientRects().length);}"
+
+                + "function fill(keys,value){"
+                + "if(!value)return false;"
+                + "var list=document.querySelectorAll("
+                + "'input,textarea,select');"
+                + "for(var i=0;i<list.length;i++){"
+                + "var e=list[i];"
+                + "if(!visible(e)||e.disabled||e.readOnly)continue;"
+                + "var t=((e.placeholder||'')+' '+"
+                + "(e.getAttribute('aria-label')||'')+' '+"
+                + "(e.name||'')+' '+(e.id||'')).toLowerCase();"
+                + "if(e.labels){"
+                + "for(var j=0;j<e.labels.length;j++){"
+                + "t+=' '+e.labels[j].innerText.toLowerCase();}}"
+                + "var match=false;"
+                + "for(var k=0;k<keys.length;k++){"
+                + "if(t.indexOf(keys[k])>=0){match=true;break;}}"
+                + "if(!match)continue;"
+                + "if(e.tagName==='SELECT'){"
+                + "for(var j=0;j<e.options.length;j++){"
+                + "if(e.options[j].text.toLowerCase().indexOf("
+                + "String(value).toLowerCase())>=0){"
+                + "e.selectedIndex=j;"
+                + "e.dispatchEvent(new Event('change',{bubbles:true}));"
+                + "return true;}}"
+                + "}else{"
+                + "var desc=Object.getOwnPropertyDescriptor("
+                + "HTMLInputElement.prototype,'value');"
+                + "if(desc&&desc.set)desc.set.call(e,value);"
+                + "else e.value=value;"
+                + "e.dispatchEvent(new Event('input',{bubbles:true}));"
+                + "e.dispatchEvent(new Event('change',{bubbles:true}));"
+                + "return true;"
+                + "}}return false;}"
+
+                + "var a=fill(['from station','fromstation'],d.from);"
+                + "var b=fill(['to station','tostation'],d.to);"
+                + "var c=fill(['journey date','date of journey'],d.date);"
+                + "var x=fill(['travel class'],d.travelClass);"
+                + "var q=fill(['quota'],d.quota);"
+
+                + "return (a||b||c||x||q)?'JOURNEY_CHECKED':'NO_FIELDS';"
+                + "})();";
+
+            webView.evaluateJavascript(script, result -> {
+                if (result != null &&
+                        result.contains("JOURNEY_CHECKED")) {
+                    journeyFilled = true;
+                }
+            });
+
+        } catch (Exception e) {
+            showMessage("Journey autofill error.");
+        }
+    }
+
+    // ==========================================
+    // MESSAGE
+    // ==========================================
 
     private void showMessage(String message) {
         Toast.makeText(
@@ -176,286 +543,6 @@ public class WebViewActivity extends Activity {
         ).show();
     }
 
-    private void scheduleAutofill() {
-
-        // IRCTC is a dynamic website. Retry after page rendering.
-        handler.postDelayed(
-                () -> runAutofill(),
-                1200
-        );
-
-        handler.postDelayed(
-                () -> runAutofill(),
-                2800
-        );
-
-        handler.postDelayed(
-                () -> runAutofill(),
-                5000
-        );
-    }
-    private void runAutofill() {
-
-        if (webView == null || journey == null) {
-            return;
-        }
-
-        try {
-            JSONObject data = new JSONObject();
-
-            data.put("userId", userId);
-            data.put("password", password);
-
-            data.put("from", journey.optString("from", ""));
-            data.put("to", journey.optString("to", ""));
-            data.put("date", journey.optString("date", ""));
-            data.put("travelClass",
-                    journey.optString("travelClass", ""));
-            data.put("quota", journey.optString("quota", ""));
-
-            data.put("passengers", passengers);
-
-            String json = data.toString();
-
-            String script =
-                    "(function(){"
-                    + "var d=" + json + ";"
-
-                    + "function visible(e){"
-                    + "return !!(e.offsetWidth || e.offsetHeight || "
-                    + "e.getClientRects().length);"
-                    + "}"
-
-                    + "function textOf(e){"
-                    + "var s=(e.placeholder||'')+' '+"
-                    + "(e.getAttribute('aria-label')||'')+' '+"
-                    + "(e.name||'')+' '+(e.id||'')+' ';"
-                    + "if(e.labels){"
-                    + "for(var i=0;i<e.labels.length;i++){"
-                    + "s+=' '+e.labels[i].innerText;"
-                    + "}}"
-                    + "return s.toLowerCase();"
-                    + "}"
-
-                    + "function fill(keys,value,type){"
-                    + "if(!value)return false;"
-                    + "var list=document.querySelectorAll("
-                    + "'input,textarea,select');"
-                    + "for(var i=0;i<list.length;i++){"
-                    + "var e=list[i];"
-                    + "if(!visible(e)||e.disabled||e.readOnly)continue;"
-                    + "var t=textOf(e);"
-                    + "var match=false;"
-                    + "for(var k=0;k<keys.length;k++){"
-                    + "if(t.indexOf(keys[k])>=0){match=true;break;}"
-                    + "}"
-                    + "if(!match)continue;"
-                    + "if(type==='password'&&e.type!=='password')continue;"
-                    + "if(type==='text'&&e.tagName==='SELECT')continue;"
-                    + "if(e.tagName==='SELECT'){"
-                    + "var opts=e.options;"
-                    + "for(var j=0;j<opts.length;j++){"
-                    + "if(opts[j].text.toLowerCase().indexOf("
-                    + "String(value).toLowerCase())>=0){"
-                    + "e.selectedIndex=j;"
-                    + "e.dispatchEvent(new Event('change',{bubbles:true}));"
-                    + "return true;"
-                    + "}}"
-                    + "continue;"
-                    + "}"
-                    + "var setter=Object.getOwnPropertyDescriptor("
-                    + "window.HTMLInputElement.prototype,'value');"
-                    + "if(e.tagName==='TEXTAREA'){"
-                    + "setter=Object.getOwnPropertyDescriptor("
-                    + "window.HTMLTextAreaElement.prototype,'value');"
-                    + "}"
-                    + "if(setter&&setter.set){setter.set.call(e,value);}"
-                    + "else{e.value=value;}"
-                    + "e.dispatchEvent(new Event('input',{bubbles:true}));"
-                    + "e.dispatchEvent(new Event('change',{bubbles:true}));"
-                    + "return true;"
-                    + "}"
-                    + "return false;"
-                    + "}"
-
-                    // Login fields: fill only, never press Login.
-                    + "if(d.userId){"
-                    + "fill(['userid','user id','username','login id'],"
-                    + "d.userId,'text');"
-                    + "}"
-                    + "if(d.password){"
-                    + "fill(['password','login password'],"
-                    + "d.password,'password');"
-                    + "}"
-
-                    // Journey fields: fill matching visible controls.
-                    + "fill(['from station','fromstation','journey from'],"
-                    + "d.from,'text');"
-
-                    + "fill(['to station','tostation','journey to'],"
-                    + "d.to,'text');"
-
-                    + "fill(['journey date','date of journey'],"
-                    + "d.date,'text');"
-
-                    + "fill(['travel class','class'],"
-                    + "d.travelClass,'select');"
-
-                    + "fill(['quota'],d.quota,'select');"
-
-                    + "return 'PK autofill checked';"
-                    + "})();";
-
-            webView.evaluateJavascript(script, null);
-
-            // Clear the in-memory password after the login form
-            // has had an opportunity to receive it.
-            handler.postDelayed(() -> {
-                password = "";
-            }, 7000);
-
-        } catch (Exception e) {
-            showMessage("Autofill script error.");
-        }
-    }
-    // ==========================================
-    // PASSENGER DETAILS AUTOFILL
-    // ==========================================
-
-    private void fillPassengerDetails() {
-
-        if (webView == null ||
-                passengers == null ||
-                passengers.length() == 0) {
-            return;
-        }
-
-        try {
-            JSONObject passenger =
-                    passengers.optJSONObject(0);
-
-            if (passenger == null) {
-                return;
-            }
-
-            String passengerJson =
-                    passenger.toString();
-
-            String script =
-                    "(function(){"
-
-                    + "var p=" + passengerJson + ";"
-
-                    + "function visible(e){"
-                    + "return !!(e.offsetWidth || e.offsetHeight || "
-                    + "e.getClientRects().length);"
-                    + "}"
-
-                    + "function fill(keys,value){"
-
-                    + "if(!value)return false;"
-
-                    + "var list=document.querySelectorAll("
-                    + "'input,textarea,select');"
-
-                    + "for(var i=0;i<list.length;i++){"
-
-                    + "var e=list[i];"
-
-                    + "if(!visible(e)||e.disabled||e.readOnly)"
-                    + "continue;"
-
-                    + "var t=(e.placeholder||'')+' '+"
-                    + "(e.getAttribute('aria-label')||'')+' '+"
-                    + "(e.name||'')+' '+(e.id||'');"
-
-                    + "if(e.labels){"
-                    + "for(var j=0;j<e.labels.length;j++){"
-                    + "t+=' '+e.labels[j].innerText;"
-                    + "}}"
-
-                    + "t=t.toLowerCase();"
-
-                    + "var matched=false;"
-
-                    + "for(var k=0;k<keys.length;k++){"
-                    + "if(t.indexOf(keys[k])>=0){"
-                    + "matched=true;"
-                    + "break;"
-                    + "}}"
-
-                    + "if(!matched)continue;"
-
-                    + "if(e.tagName==='SELECT'){"
-
-                    + "for(var x=0;x<e.options.length;x++){"
-
-                    + "if(e.options[x].text.toLowerCase().indexOf("
-                    + "String(value).toLowerCase())>=0){"
-
-                    + "e.selectedIndex=x;"
-
-                    + "e.dispatchEvent(new Event("
-                    + "'change',{bubbles:true}));"
-
-                    + "return true;"
-                    + "}}"
-
-                    + "continue;"
-                    + "}"
-
-                    + "var setter=Object.getOwnPropertyDescriptor("
-                    + "window.HTMLInputElement.prototype,'value');"
-
-                    + "if(setter&&setter.set){"
-                    + "setter.set.call(e,value);"
-                    + "}else{"
-                    + "e.value=value;"
-                    + "}"
-
-                    + "e.dispatchEvent(new Event("
-                    + "'input',{bubbles:true}));"
-
-                    + "e.dispatchEvent(new Event("
-                    + "'change',{bubbles:true}));"
-
-                    + "return true;"
-                    + "}"
-
-                    + "return false;"
-                    + "}"
-
-                    // Passenger name
-                    + "fill(['passenger name',"
-                    + "'name of passenger'],p.name);"
-
-                    // Passenger age
-                    + "fill(['passenger age','age'],p.age);"
-
-                    // Gender
-                    + "fill(['gender'],p.gender);"
-
-                    // Berth preference
-                    + "fill(['berth preference','berth'],p.berth);"
-
-                    // Meal preference
-                    + "fill(['meal preference','food preference'],p.meal);"
-
-                    + "return 'Passenger autofill checked';"
-
-                    + "})();";
-
-            webView.evaluateJavascript(script, null);
-
-        } catch (Exception e) {
-
-            showMessage(
-                    "Passenger autofill error."
-            );
-        }
-    }
-
-
     // ==========================================
     // BACK BUTTON
     // ==========================================
@@ -463,20 +550,15 @@ public class WebViewActivity extends Activity {
     @Override
     public void onBackPressed() {
 
-        if (webView != null &&
-                webView.canGoBack()) {
-
+        if (webView != null && webView.canGoBack()) {
             webView.goBack();
-
         } else {
-
             super.onBackPressed();
         }
     }
 
-
     // ==========================================
-    // ACTIVITY CLOSE / CLEANUP
+    // CLEANUP
     // ==========================================
 
     @Override
@@ -485,16 +567,15 @@ public class WebViewActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
 
         if (webView != null) {
-
             webView.stopLoading();
             webView.destroy();
             webView = null;
         }
 
-        // Clear decrypted credentials from memory.
         password = "";
         userId = "";
 
         super.onDestroy();
     }
 }
+
