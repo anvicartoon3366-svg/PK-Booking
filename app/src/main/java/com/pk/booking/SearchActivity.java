@@ -377,8 +377,9 @@ public class SearchActivity extends Activity {
                     savedJourney.toString()
             );
 
+            // Correct key: WebViewActivity reads selected_account_index.
             intent.putExtra(
-                    "account_index",
+                    "selected_account_index",
                     accountIndex
             );
 
