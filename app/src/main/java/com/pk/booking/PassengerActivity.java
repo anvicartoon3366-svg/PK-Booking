@@ -1,4 +1,3 @@
-
 package com.pk.booking;
 
 import android.app.Activity;
@@ -8,7 +7,6 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.*;
@@ -24,8 +22,11 @@ public class PassengerActivity extends Activity {
 
     private EditText fromStation, toStation, trainNumber;
     private EditText trainName, boardingStation;
+
     private Button journeyDate, saveJourney;
+
     private Spinner travelClass, travelQuota, refreshTime;
+
     private RadioGroup availabilityMode;
     private TextView status;
 
@@ -36,55 +37,78 @@ public class PassengerActivity extends Activity {
     private JSONArray passengers = new JSONArray();
     private JSONArray children = new JSONArray();
 
-    private static final String JOURNEY_PREFS = "PKBookingJourneys";
-    private static final String PLAN_PREFS = "PKBookingPlanJourney";
+    private static final String JOURNEY_PREFS =
+            "PKBookingJourneys";
+
+    private static final String PLAN_PREFS =
+            "PKBookingPlanJourney";
 
     private final String[] classes = {
-        "All Classes", "Sleeper (SL)", "AC 3 Tier (3A)",
-        "AC 2 Tier (2A)", "AC First Class (1A)",
-        "Chair Car (CC)", "Second Sitting (2S)"
+            "All Classes",
+            "Sleeper (SL)",
+            "AC 3 Tier (3A)",
+            "AC 2 Tier (2A)",
+            "AC First Class (1A)",
+            "Chair Car (CC)",
+            "Second Sitting (2S)"
     };
 
     private final String[] quotas = {
-        "General", "Tatkal", "Premium Tatkal",
-        "Ladies", "Senior Citizen"
+            "General",
+            "Tatkal",
+            "Premium Tatkal",
+            "Ladies",
+            "Senior Citizen"
     };
 
     private final String[] refreshTimes = {
-        "59:56", "59:57 (Recommended)",
-        "59:58", "59:59", "00:00"
+            "59:56",
+            "59:57 (Recommended)",
+            "59:58",
+            "59:59",
+            "00:00"
     };
 
     private final String[] genders = {
-        "Male", "Female", "Transgender"
+            "Male",
+            "Female",
+            "Transgender"
     };
 
     private final String[] berths = {
-        "No Preference", "LOWER", "MIDDLE", "UPPER",
-        "SIDE LOWER", "SIDE UPPER", "WINDOW SIDE",
-        "CABIN", "COUPE"
+            "No Preference",
+            "LOWER",
+            "MIDDLE",
+            "UPPER",
+            "SIDE LOWER",
+            "SIDE UPPER",
+            "WINDOW SIDE",
+            "CABIN",
+            "COUPE"
     };
 
     private final String[] meals = {
-        "No Preference", "VEG", "NON VEG", "JAIN", "NO FOOD"
-    };
-
-    private final String[] concessions = {
-        "No Concession", "Senior Citizen",
-        "Divyangjan", "Other"
+            "No Preference",
+            "VEG",
+            "NON VEG",
+            "JAIN",
+            "NO FOOD"
     };
 
     private final String[] countries = {
-        "India", "Other"
+            "India",
+            "Other"
     };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_passenger);
 
         fromStation = findViewById(R.id.planFromStation);
         toStation = findViewById(R.id.planToStation);
+
         trainNumber = findViewById(R.id.planTrainNumber);
         trainName = findViewById(R.id.planTrainName);
         boardingStation = findViewById(R.id.planBoardingStation);
@@ -103,18 +127,30 @@ public class PassengerActivity extends Activity {
         childList = findViewById(R.id.childList);
 
         Button swap = findViewById(R.id.btnSwapStations);
-        Button addPassenger = findViewById(R.id.addPassengerButton);
-        Button addChild = findViewById(R.id.addChildButton);
+        Button addPassenger =
+                findViewById(R.id.addPassengerButton);
+        Button addChild =
+                findViewById(R.id.addChildButton);
 
-        if (fromStation == null || toStation == null ||
-            journeyDate == null || saveJourney == null ||
-            travelClass == null || travelQuota == null ||
-            refreshTime == null || availabilityMode == null ||
-            passengerList == null || childList == null ||
-            addPassenger == null || addChild == null) {
+        if (fromStation == null ||
+                toStation == null ||
+                journeyDate == null ||
+                saveJourney == null ||
+                travelClass == null ||
+                travelQuota == null ||
+                refreshTime == null ||
+                availabilityMode == null ||
+                passengerList == null ||
+                childList == null ||
+                addPassenger == null ||
+                addChild == null) {
 
-            Toast.makeText(this, "Layout incomplete",
-                Toast.LENGTH_LONG).show();
+            Toast.makeText(
+                    this,
+                    "Layout incomplete. Check XML IDs.",
+                    Toast.LENGTH_LONG
+            ).show();
+
             finish();
             return;
         }
@@ -126,86 +162,138 @@ public class PassengerActivity extends Activity {
         if (swap != null) {
             swap.setOnClickListener(v -> {
                 String oldFrom = value(fromStation);
+
                 fromStation.setText(value(toStation));
                 toStation.setText(oldFrom);
             });
         }
 
-        journeyDate.setOnClickListener(v -> showDatePicker());
-        addPassenger.setOnClickListener(v -> showPassengerDialog(-1));
-        addChild.setOnClickListener(v -> showChildDialog(-1));
-        saveJourney.setOnClickListener(v -> saveJourney());
+        journeyDate.setOnClickListener(
+                v -> showDatePicker()
+        );
+
+        addPassenger.setOnClickListener(
+                v -> showPassengerDialog(-1)
+        );
+
+        addChild.setOnClickListener(
+                v -> showChildDialog(-1)
+        );
+
+        saveJourney.setOnClickListener(
+                v -> saveJourney()
+        );
 
         loadLastJourney();
-        loadSavedPeople();
     }
 
-    private void setSpinner(Spinner spinner, String[] values) {
+    private void setSpinner(
+            Spinner spinner,
+            String[] values
+    ) {
         ArrayAdapter<String> adapter =
-            new ArrayAdapter<String>(
-                this,
-                android.R.layout.simple_spinner_item,
-                values) {
+                new ArrayAdapter<String>(
+                        this,
+                        android.R.layout.simple_spinner_item,
+                        values
+                ) {
 
-                @Override
-                public View getView(int position, View convertView,
-                                    ViewGroup parent) {
-                    TextView tv = (TextView) super.getView(
-                        position, convertView, parent);
-                    tv.setTextColor(Color.WHITE);
-                    tv.setTextSize(16);
-                    tv.setPadding(12, 12, 12, 12);
-                    return tv;
-                }
+                    @Override
+                    public View getView(
+                            int position,
+                            View convertView,
+                            ViewGroup parent
+                    ) {
+                        TextView tv = (TextView)
+                                super.getView(
+                                        position,
+                                        convertView,
+                                        parent
+                                );
 
-                @Override
-                public View getDropDownView(int position,
-                                            View convertView,
-                                            ViewGroup parent) {
-                    TextView tv = (TextView) super.getDropDownView(
-                        position, convertView, parent);
-                    tv.setTextColor(Color.WHITE);
-                    tv.setTextSize(16);
-                    tv.setPadding(20, 16, 20, 16);
-                    tv.setBackgroundColor(Color.rgb(35, 25, 45));
-                    return tv;
-                }
-            };
+                        tv.setTextColor(Color.WHITE);
+                        tv.setTextSize(16);
+                        tv.setPadding(12, 12, 12, 12);
+
+                        return tv;
+                    }
+
+                    @Override
+                    public View getDropDownView(
+                            int position,
+                            View convertView,
+                            ViewGroup parent
+                    ) {
+                        TextView tv = (TextView)
+                                super.getDropDownView(
+                                        position,
+                                        convertView,
+                                        parent
+                                );
+
+                        tv.setTextColor(Color.WHITE);
+                        tv.setTextSize(16);
+                        tv.setPadding(20, 16, 20, 16);
+                        tv.setBackgroundColor(
+                                Color.rgb(35, 25, 45)
+                        );
+
+                        return tv;
+                    }
+                };
 
         adapter.setDropDownViewResource(
-            android.R.layout.simple_spinner_dropdown_item);
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
         spinner.setAdapter(adapter);
     }
 
     private void showDatePicker() {
+
         Calendar calendar = Calendar.getInstance();
 
         if (!selectedDate.isEmpty()) {
             try {
-                calendar.setTime(new SimpleDateFormat(
-                    "dd-MM-yyyy", Locale.getDefault())
-                    .parse(selectedDate));
-            } catch (Exception ignored) { }
+                calendar.setTime(
+                        new SimpleDateFormat(
+                                "dd-MM-yyyy",
+                                Locale.getDefault()
+                        ).parse(selectedDate)
+                );
+            } catch (Exception ignored) {
+            }
         }
 
-        DatePickerDialog dialog = new DatePickerDialog(
-            this,
-            (view, year, month, day) -> {
-                selectedDate = String.format(
-                    Locale.getDefault(),
-                    "%02d-%02d-%04d",
-                    day, month + 1, year);
-                journeyDate.setText("JOURNEY DATE: " + selectedDate);
-            },
-            calendar.get(Calendar.YEAR),
-            calendar.get(Calendar.MONTH),
-            calendar.get(Calendar.DAY_OF_MONTH));
+        DatePickerDialog dialog =
+                new DatePickerDialog(
+                        this,
+                        (view, year, month, day) -> {
+
+                            selectedDate = String.format(
+                                    Locale.getDefault(),
+                                    "%02d-%02d-%04d",
+                                    day,
+                                    month + 1,
+                                    year
+                            );
+
+                            journeyDate.setText(
+                                    "JOURNEY DATE: " + selectedDate
+                            );
+                        },
+                        calendar.get(Calendar.YEAR),
+                        calendar.get(Calendar.MONTH),
+                        calendar.get(Calendar.DAY_OF_MONTH)
+                );
 
         dialog.getDatePicker().setMinDate(
-            System.currentTimeMillis() - 1000);
+                System.currentTimeMillis() - 1000
+        );
+
         dialog.show();
     }
-    private TextView heading(String text) {
+        private TextView heading(String text) {
         TextView tv = new TextView(this);
         tv.setText(text);
         tv.setTextColor(Color.WHITE);
@@ -228,11 +316,13 @@ public class PassengerActivity extends Activity {
 
     private Spinner dialogSpinner(String[] options) {
         Spinner spinner = new Spinner(this);
+
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_spinner_dropdown_item,
                 options
         );
+
         spinner.setAdapter(adapter);
         return spinner;
     }
@@ -252,14 +342,18 @@ public class PassengerActivity extends Activity {
         return layout;
     }
 
-    private void addField(LinearLayout layout, String label, View field) {
+    private void addField(
+            LinearLayout layout,
+            String label,
+            View field
+    ) {
         TextView title = new TextView(this);
         title.setText(label);
         title.setTextColor(Color.WHITE);
         title.setTextSize(13);
         title.setPadding(0, 8, 0, 3);
-        layout.addView(title);
 
+        layout.addView(title);
         layout.addView(field);
     }
 
@@ -268,9 +362,30 @@ public class PassengerActivity extends Activity {
         return item == null ? "" : item.toString();
     }
 
+    private void selectSpinner(Spinner spinner, String value) {
+        if (spinner == null || value == null) return;
+
+        for (int i = 0; i < spinner.getCount(); i++) {
+            Object item = spinner.getItemAtPosition(i);
+
+            if (item != null &&
+                    item.toString().equalsIgnoreCase(value)) {
+                spinner.setSelection(i);
+                return;
+            }
+        }
+    }
+
+    private String value(EditText editText) {
+        return editText == null ? "" :
+                editText.getText().toString().trim();
+    }
+
     private void showPassengerDialog(int index) {
         boolean editing = index >= 0;
-        JSONObject old = editing ? passengers.optJSONObject(index) : null;
+
+        JSONObject old = editing ?
+                passengers.optJSONObject(index) : null;
 
         LinearLayout layout = dialogLayout();
 
@@ -278,10 +393,10 @@ public class PassengerActivity extends Activity {
         EditText age = input("Age");
         age.setInputType(2);
 
-        Spinner gender = dialogSpinner(genderOptions);
-        Spinner berth = dialogSpinner(berthOptions);
-        Spinner meal = dialogSpinner(mealOptions);
-        Spinner country = dialogSpinner(countryOptions);
+        Spinner gender = dialogSpinner(genders);
+        Spinner berth = dialogSpinner(berths);
+        Spinner meal = dialogSpinner(meals);
+        Spinner country = dialogSpinner(countries);
 
         CheckBox concession = checkBox("Avail Concession");
         CheckBox optBerth = checkBox("Opt Berth");
@@ -290,13 +405,23 @@ public class PassengerActivity extends Activity {
         if (old != null) {
             name.setText(old.optString("name"));
             age.setText(old.optString("age"));
+
             selectSpinner(gender, old.optString("gender"));
             selectSpinner(berth, old.optString("berth"));
             selectSpinner(meal, old.optString("meal"));
             selectSpinner(country, old.optString("country"));
-            concession.setChecked(old.optBoolean("concession"));
-            optBerth.setChecked(old.optBoolean("optBerth"));
-            bedRoll.setChecked(old.optBoolean("bedRoll"));
+
+            concession.setChecked(
+                    old.optBoolean("concession")
+            );
+
+            optBerth.setChecked(
+                    old.optBoolean("optBerth")
+            );
+
+            bedRoll.setChecked(
+                    old.optBoolean("bedRoll")
+            );
         }
 
         addField(layout, "Passenger Name", name);
@@ -305,6 +430,7 @@ public class PassengerActivity extends Activity {
         addField(layout, "Berth Preference", berth);
         addField(layout, "Meal Preference", meal);
         addField(layout, "Country", country);
+
         layout.addView(concession);
         layout.addView(optBerth);
         layout.addView(bedRoll);
@@ -319,8 +445,12 @@ public class PassengerActivity extends Activity {
         dialog.setOnShowListener(v -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                     .setOnClickListener(view -> {
-                        String passengerName = name.getText().toString().trim();
-                        String passengerAge = age.getText().toString().trim();
+
+                        String passengerName =
+                                name.getText().toString().trim();
+
+                        String passengerAge =
+                                age.getText().toString().trim();
 
                         if (passengerName.isEmpty()) {
                             name.setError("Name required");
@@ -333,17 +463,21 @@ public class PassengerActivity extends Activity {
                         }
 
                         try {
-                            int ageValue = Integer.parseInt(passengerAge);
+                            int ageValue =
+                                    Integer.parseInt(passengerAge);
+
                             if (ageValue < 1 || ageValue > 125) {
                                 age.setError("Enter valid age");
                                 return;
                             }
+
                         } catch (NumberFormatException e) {
                             age.setError("Enter valid age");
                             return;
                         }
 
                         JSONObject passenger = new JSONObject();
+
                         try {
                             passenger.put("name", passengerName);
                             passenger.put("age", passengerAge);
@@ -351,12 +485,19 @@ public class PassengerActivity extends Activity {
                             passenger.put("berth", selected(berth));
                             passenger.put("meal", selected(meal));
                             passenger.put("country", selected(country));
-                            passenger.put("concession", concession.isChecked());
-                            passenger.put("optBerth", optBerth.isChecked());
-                            passenger.put("bedRoll", bedRoll.isChecked());
+                            passenger.put("concession",
+                                    concession.isChecked());
+                            passenger.put("optBerth",
+                                    optBerth.isChecked());
+                            passenger.put("bedRoll",
+                                    bedRoll.isChecked());
+
                         } catch (Exception e) {
-                            Toast.makeText(this, "Passenger save error",
-                                    Toast.LENGTH_SHORT).show();
+                            Toast.makeText(
+                                    this,
+                                    "Passenger save error",
+                                    Toast.LENGTH_SHORT
+                            ).show();
                             return;
                         }
 
@@ -377,7 +518,9 @@ public class PassengerActivity extends Activity {
 
     private void showChildDialog(int index) {
         boolean editing = index >= 0;
-        JSONObject old = editing ? children.optJSONObject(index) : null;
+
+        JSONObject old = editing ?
+                children.optJSONObject(index) : null;
 
         LinearLayout layout = dialogLayout();
 
@@ -385,7 +528,7 @@ public class PassengerActivity extends Activity {
         EditText age = input("Child Age");
         age.setInputType(2);
 
-        Spinner gender = dialogSpinner(genderOptions);
+        Spinner gender = dialogSpinner(genders);
 
         if (old != null) {
             name.setText(old.optString("name"));
@@ -407,8 +550,12 @@ public class PassengerActivity extends Activity {
         dialog.setOnShowListener(v -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                     .setOnClickListener(view -> {
-                        String childName = name.getText().toString().trim();
-                        String childAge = age.getText().toString().trim();
+
+                        String childName =
+                                name.getText().toString().trim();
+
+                        String childAge =
+                                age.getText().toString().trim();
 
                         if (childName.isEmpty()) {
                             name.setError("Name required");
@@ -422,23 +569,30 @@ public class PassengerActivity extends Activity {
 
                         try {
                             int ageValue = Integer.parseInt(childAge);
+
                             if (ageValue < 1 || ageValue > 11) {
-                                age.setError("Child age must be 1 to 11");
+                                age.setError("Enter valid child age");
                                 return;
                             }
+
                         } catch (NumberFormatException e) {
                             age.setError("Enter valid age");
                             return;
                         }
 
                         JSONObject child = new JSONObject();
+
                         try {
                             child.put("name", childName);
                             child.put("age", childAge);
                             child.put("gender", selected(gender));
+
                         } catch (Exception e) {
-                            Toast.makeText(this, "Child save error",
-                                    Toast.LENGTH_SHORT).show();
+                            Toast.makeText(
+                                    this,
+                                    "Child save error",
+                                    Toast.LENGTH_SHORT
+                            ).show();
                             return;
                         }
 
@@ -462,7 +616,10 @@ public class PassengerActivity extends Activity {
 
         for (int i = 0; i < passengers.length(); i++) {
             final int index = i;
-            JSONObject passenger = passengers.optJSONObject(i);
+
+            JSONObject passenger =
+                    passengers.optJSONObject(i);
+
             if (passenger == null) continue;
 
             LinearLayout card = new LinearLayout(this);
@@ -473,6 +630,7 @@ public class PassengerActivity extends Activity {
             TextView details = new TextView(this);
             details.setTextColor(Color.WHITE);
             details.setTextSize(14);
+
             details.setText(
                     passenger.optString("name") +
                     "\nAge: " + passenger.optString("age") +
@@ -480,18 +638,22 @@ public class PassengerActivity extends Activity {
                     "\nBerth: " + passenger.optString("berth") +
                     " | Meal: " + passenger.optString("meal")
             );
+
             card.addView(details);
 
             LinearLayout buttons = new LinearLayout(this);
-            buttons.setOrientation(LinearLayout.HORIZONTAL);
 
             Button edit = new Button(this);
             edit.setText("Edit");
-            edit.setOnClickListener(v -> showPassengerDialog(index));
+            edit.setOnClickListener(
+                    v -> showPassengerDialog(index)
+            );
 
             Button delete = new Button(this);
             delete.setText("Delete");
-            delete.setOnClickListener(v -> deletePassenger(index));
+            delete.setOnClickListener(
+                    v -> deletePassenger(index)
+            );
 
             buttons.addView(edit);
             buttons.addView(delete);
@@ -502,6 +664,7 @@ public class PassengerActivity extends Activity {
                             ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT
                     );
+
             params.setMargins(0, 8, 0, 8);
             passengerList.addView(card, params);
         }
@@ -512,7 +675,9 @@ public class PassengerActivity extends Activity {
 
         for (int i = 0; i < children.length(); i++) {
             final int index = i;
+
             JSONObject child = children.optJSONObject(i);
+
             if (child == null) continue;
 
             LinearLayout card = new LinearLayout(this);
@@ -523,23 +688,28 @@ public class PassengerActivity extends Activity {
             TextView details = new TextView(this);
             details.setTextColor(Color.WHITE);
             details.setTextSize(14);
+
             details.setText(
                     child.optString("name") +
                     "\nAge: " + child.optString("age") +
                     " | " + child.optString("gender")
             );
+
             card.addView(details);
 
             LinearLayout buttons = new LinearLayout(this);
-            buttons.setOrientation(LinearLayout.HORIZONTAL);
 
             Button edit = new Button(this);
             edit.setText("Edit");
-            edit.setOnClickListener(v -> showChildDialog(index));
+            edit.setOnClickListener(
+                    v -> showChildDialog(index)
+            );
 
             Button delete = new Button(this);
             delete.setText("Delete");
-            delete.setOnClickListener(v -> deleteChild(index));
+            delete.setOnClickListener(
+                    v -> deleteChild(index)
+            );
 
             buttons.addView(edit);
             buttons.addView(delete);
@@ -550,6 +720,7 @@ public class PassengerActivity extends Activity {
                             ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT
                     );
+
             params.setMargins(0, 8, 0, 8);
             childList.addView(card, params);
         }
@@ -603,22 +774,35 @@ public class PassengerActivity extends Activity {
                 .apply();
     }
         private void saveJourney() {
-        String from = planFromStation.getText().toString().trim();
-        String to = planToStation.getText().toString().trim();
+
+        String from = value(fromStation);
+        String to = value(toStation);
 
         if (from.isEmpty()) {
-            planFromStation.setError("From station required");
+            fromStation.setError("From station required");
             return;
         }
 
         if (to.isEmpty()) {
-            planToStation.setError("To station required");
+            toStation.setError("To station required");
+            return;
+        }
+
+        if (selectedDate.isEmpty()) {
+            Toast.makeText(
+                    this,
+                    "Please select journey date",
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
         if (passengers.length() == 0) {
-            Toast.makeText(this, "Add at least one passenger",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    this,
+                    "Add at least one passenger",
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
@@ -627,26 +811,34 @@ public class PassengerActivity extends Activity {
 
             journey.put("from", from);
             journey.put("to", to);
-            journey.put("trainNumber",
-                    planTrainNumber.getText().toString().trim());
-            journey.put("trainName",
-                    planTrainName.getText().toString().trim());
-            journey.put("boardingStation",
-                    planBoardingStation.getText().toString().trim());
-            journey.put("journeyDate",
-                    planJourneyDate.getText().toString().trim());
-            journey.put("travelClass", selected(planTravelClass));
-            journey.put("quota", selected(planTravelQuota));
-            journey.put("refreshTime", selected(autoRefreshTime));
-            journey.put("availabilityMode", getAvailabilityPreference());
+
+            journey.put("trainNumber", value(trainNumber));
+            journey.put("trainName", value(trainName));
+            journey.put("boardingStation", value(boardingStation));
+
+            journey.put("journeyDate", selectedDate);
+
+            journey.put("travelClass", selected(travelClass));
+            journey.put("quota", selected(travelQuota));
+            journey.put("refreshTime", selected(refreshTime));
+
+            journey.put(
+                    "availabilityMode",
+                    getAvailabilityPreference()
+            );
 
             journey.put("passengers", passengers);
             journey.put("children", children);
 
             SharedPreferences prefs =
-                    getSharedPreferences(JOURNEY_PREFS, MODE_PRIVATE);
+                    getSharedPreferences(
+                            JOURNEY_PREFS,
+                            MODE_PRIVATE
+                    );
 
-            String saved = prefs.getString("journeys", "[]");
+            String saved =
+                    prefs.getString("journeys", "[]");
+
             JSONArray journeys = new JSONArray(saved);
             journeys.put(journey);
 
@@ -655,7 +847,10 @@ public class PassengerActivity extends Activity {
                     .apply();
 
             SharedPreferences planPrefs =
-                    getSharedPreferences(PLAN_PREFS, MODE_PRIVATE);
+                    getSharedPreferences(
+                            PLAN_PREFS,
+                            MODE_PRIVATE
+                    );
 
             planPrefs.edit()
                     .putString("last_journey", journey.toString())
@@ -663,39 +858,58 @@ public class PassengerActivity extends Activity {
                     .putString("child_data", children.toString())
                     .apply();
 
-            Toast.makeText(this, "Journey saved successfully",
-                    Toast.LENGTH_LONG).show();
+            if (status != null) {
+                status.setText("Journey saved successfully");
+            }
+
+            Toast.makeText(
+                    this,
+                    "Journey saved successfully",
+                    Toast.LENGTH_LONG
+            ).show();
 
         } catch (Exception e) {
-            Toast.makeText(this, "Save error: " + e.getMessage(),
-                    Toast.LENGTH_LONG).show();
+            Toast.makeText(
+                    this,
+                    "Save error: " + e.getMessage(),
+                    Toast.LENGTH_LONG
+            ).show();
         }
     }
 
     private String getAvailabilityPreference() {
-        int checkedId = availabilityMode.getCheckedRadioButtonId();
+
+        int checkedId =
+                availabilityMode.getCheckedRadioButtonId();
 
         if (checkedId == -1) {
             return "";
         }
 
-        RadioButton selectedButton = findViewById(checkedId);
-        return selectedButton == null ? "" :
-                selectedButton.getText().toString();
+        RadioButton selectedButton =
+                findViewById(checkedId);
+
+        return selectedButton == null ?
+                "" : selectedButton.getText().toString();
     }
 
     private void loadLastJourney() {
-        SharedPreferences prefs =
-                getSharedPreferences(PLAN_PREFS, MODE_PRIVATE);
 
-        String passengerJson =
-                prefs.getString("passenger_data", "[]");
-        String childJson =
-                prefs.getString("child_data", "[]");
+        SharedPreferences prefs =
+                getSharedPreferences(
+                        PLAN_PREFS,
+                        MODE_PRIVATE
+                );
 
         try {
-            passengers = new JSONArray(passengerJson);
-            children = new JSONArray(childJson);
+            passengers = new JSONArray(
+                    prefs.getString("passenger_data", "[]")
+            );
+
+            children = new JSONArray(
+                    prefs.getString("child_data", "[]")
+            );
+
         } catch (Exception e) {
             passengers = new JSONArray();
             children = new JSONArray();
@@ -704,35 +918,69 @@ public class PassengerActivity extends Activity {
         renderPassengers();
         renderChildren();
 
-        String last = prefs.getString("last_journey", "");
+        String last =
+                prefs.getString("last_journey", "");
 
-        if (last.isEmpty()) return;
+        if (last.isEmpty()) {
+            return;
+        }
 
         try {
             JSONObject journey = new JSONObject(last);
 
-            planFromStation.setText(journey.optString("from"));
-            planToStation.setText(journey.optString("to"));
-            planTrainNumber.setText(journey.optString("trainNumber"));
-            planTrainName.setText(journey.optString("trainName"));
-            planBoardingStation.setText(
-                    journey.optString("boardingStation"));
-            planJourneyDate.setText(journey.optString("journeyDate"));
+            fromStation.setText(journey.optString("from"));
+            toStation.setText(journey.optString("to"));
 
-            selectSpinner(planTravelClass,
-                    journey.optString("travelClass"));
-            selectSpinner(planTravelQuota,
-                    journey.optString("quota"));
-            selectSpinner(autoRefreshTime,
-                    journey.optString("refreshTime"));
+            trainNumber.setText(
+                    journey.optString("trainNumber")
+            );
 
-            String mode = journey.optString("availabilityMode");
+            trainName.setText(
+                    journey.optString("trainName")
+            );
 
-            for (int i = 0; i < availabilityMode.getChildCount(); i++) {
-                View child = availabilityMode.getChildAt(i);
+            boardingStation.setText(
+                    journey.optString("boardingStation")
+            );
+
+            selectedDate =
+                    journey.optString("journeyDate");
+
+            if (!selectedDate.isEmpty()) {
+                journeyDate.setText(
+                        "JOURNEY DATE: " + selectedDate
+                );
+            }
+
+            selectSpinner(
+                    travelClass,
+                    journey.optString("travelClass")
+            );
+
+            selectSpinner(
+                    travelQuota,
+                    journey.optString("quota")
+            );
+
+            selectSpinner(
+                    refreshTime,
+                    journey.optString("refreshTime")
+            );
+
+            String mode =
+                    journey.optString("availabilityMode");
+
+            for (int i = 0;
+                 i < availabilityMode.getChildCount();
+                 i++) {
+
+                View child =
+                        availabilityMode.getChildAt(i);
 
                 if (child instanceof RadioButton) {
-                    RadioButton radio = (RadioButton) child;
+
+                    RadioButton radio =
+                            (RadioButton) child;
 
                     if (radio.getText().toString().equals(mode)) {
                         radio.setChecked(true);
@@ -742,28 +990,12 @@ public class PassengerActivity extends Activity {
             }
 
         } catch (Exception e) {
-            Toast.makeText(this, "Previous journey load error",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    this,
+                    "Previous journey load error",
+                    Toast.LENGTH_SHORT
+            ).show();
         }
-    }
-
-    private void selectSpinner(Spinner spinner, String value) {
-        if (spinner == null || value == null) return;
-
-        for (int i = 0; i < spinner.getCount(); i++) {
-            Object item = spinner.getItemAtPosition(i);
-
-            if (item != null &&
-                    item.toString().equalsIgnoreCase(value)) {
-                spinner.setSelection(i);
-                return;
-            }
-        }
-    }
-
-    private String value(EditText editText) {
-        return editText == null ? "" :
-                editText.getText().toString().trim();
     }
 
 }
