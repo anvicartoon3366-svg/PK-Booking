@@ -1,0 +1,51 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#101522"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="BOOKED TICKET DETAILS"
+            android:textColor="#FFFFFF"
+            android:textSize="23sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="20dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Your IRCTC Booking Records"
+            android:textColor="#B9C6DC"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:paddingBottom="18dp" />
+
+        <Button
+            android:id="@+id/btnImportTicketPdf"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="IMPORT IRCTC TICKET PDF"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#315BCE" />
+
+        <LinearLayout
+            android:id="@+id/ticketContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="18dp" />
+
+    </LinearLayout>
+
+</ScrollView>
