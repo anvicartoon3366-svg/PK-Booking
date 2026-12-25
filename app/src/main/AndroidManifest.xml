@@ -1,5 +1,4 @@
 
-<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -19,29 +18,12 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".SearchActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".PassengerListActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".IrctcIdActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".AddIrctcAccountActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".BookedTicketActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".AddBookedTicketActivity"
-            android:exported="false" />
+        <activity android:name=".SearchActivity" android:exported="false" />
+        <activity android:name=".PassengerListActivity" android:exported="false" />
+        <activity android:name=".IrctcIdActivity" android:exported="false" />
+        <activity android:name=".AddIrctcAccountActivity" android:exported="false" />
+        <activity android:name=".BookedTicketActivity" android:exported="false" />
+        <activity android:name=".AddBookedTicketActivity" android:exported="false" />
 
     </application>
 
