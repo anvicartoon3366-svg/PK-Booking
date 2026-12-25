@@ -1,3 +1,4 @@
+
 package com.pk.booking;
 
 import android.app.Activity;
@@ -123,11 +124,12 @@ public class WebViewActivity extends Activity {
 
             userId = account.optString("userId", "");
 
-            // Decrypt password only for this session.
+            // Password is decrypted only for this session.
             password = store.getPassword(accountIndex);
 
             if (userId.isEmpty() || password == null
                     || password.isEmpty()) {
+
                 showMessage("IRCTC ID ya Password nahi mila.");
                 password = "";
             }
@@ -190,18 +192,18 @@ public class WebViewActivity extends Activity {
             public boolean shouldOverrideUrlLoading(
                     WebView view, String url) {
 
-                // Keep IRCTC navigation inside this WebView.
                 if (isIrctcUrl(url)) {
                     return false;
                 }
 
-                // Do not allow credential automation on other domains.
+                // Other domains are not opened by this handler.
                 return true;
             }
         });
     }
 
     private boolean isIrctcUrl(String url) {
+
         return url != null &&
                 (url.startsWith("https://www.irctc.co.in/")
                 || url.startsWith("https://irctc.co.in/"));
@@ -272,7 +274,7 @@ public class WebViewActivity extends Activity {
                     + "(window.__pkLoginState={"
                     + "english:false,login:false,submitted:false});"
 
-                    // STEP 1: English language.
+                    // STEP 1: Select English.
                     + "if(!state.english){"
                     + "var en=findText(['english']);"
                     + "if(en){clickElement(en);state.english=true;"
@@ -280,7 +282,7 @@ public class WebViewActivity extends Activity {
                     + "return 'WAITING_LANGUAGE';"
                     + "}"
 
-                    // STEP 2: Login popup.
+                    // STEP 2: Find login form.
                     + "var passwords=document.querySelectorAll("
                     + "'input[type=password]');"
 
@@ -290,13 +292,10 @@ public class WebViewActivity extends Activity {
                     + "passwordField=passwords[i];break;}"
                     + "}"
 
-                    // If login form is already open, do not click again.
                     + "if(!passwordField&&!state.login){"
 
-                    // Try Login text first.
                     + "var login=findText(['login','sign in']);"
 
-                    // Try accessible profile/login controls.
                     + "if(!login){"
                     + "var controls=document.querySelectorAll("
                     + "[aria-label],[title],[class*='user'],"
@@ -320,7 +319,7 @@ public class WebViewActivity extends Activity {
 
                     + "state.login=true;"
 
-                    // STEP 3: Find username and password.
+                    // STEP 3: Find username and password fields.
                     + "passwordField=null;"
                     + "for(var i=0;i<passwords.length;i++){"
                     + "if(visible(passwords[i])){"
@@ -342,7 +341,8 @@ public class WebViewActivity extends Activity {
                     + "if(t.indexOf('user')>=0||"
                     + "t.indexOf('login')>=0||"
                     + "t.indexOf('email')>=0){"
-                    + "userField=e;break;}"
+                    + "userField=e;break;"
+                    + "}"
                     + "}"
                     + "}"
 
@@ -370,7 +370,7 @@ public class WebViewActivity extends Activity {
                     + "passwordField.value!==p){"
                     + "return 'FILL_FAILED';}"
 
-                    // STEP 4: Stop if a visible CAPTCHA is present.
+                    // STEP 4: Stop for visible CAPTCHA.
                     + "var captcha=document.querySelectorAll("
                     + "input[id*='captcha' i],"
                     + "input[name*='captcha' i],"
@@ -380,7 +380,7 @@ public class WebViewActivity extends Activity {
                     + "if(visible(captcha[i]))return 'CAPTCHA_REQUIRED';"
                     + "}"
 
-                    // STEP 5: Click Sign In after both fields are filled.
+                    // STEP 5: Click Sign In only if found.
                     + "var buttons=document.querySelectorAll("
                     + "'button,[role=button],input[type=submit]');"
 
@@ -422,8 +422,10 @@ public class WebViewActivity extends Activity {
                     handler.postDelayed(this, 1000);
                 } else if (loginAttempts >= 30
                         && !loginFinished) {
+
                     password = "";
                     loginFinished = true;
+
                     showMessage(
                             "Login form nahi mila. Screenshot bhejein."
                     );
@@ -431,7 +433,10 @@ public class WebViewActivity extends Activity {
             }
         };
 
-        handler.post(loginRunnable);
+        // IMPORTANT:
+        // Wait 5 seconds after IRCTC page opens.
+        // Then try selecting English.
+        handler.postDelayed(loginRunnable, 5000);
     }
 
     // ==========================================
@@ -578,4 +583,3 @@ public class WebViewActivity extends Activity {
         super.onDestroy();
     }
 }
-
