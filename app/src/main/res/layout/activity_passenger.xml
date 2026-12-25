@@ -21,6 +21,8 @@
             android:gravity="center"
             android:padding="12dp" />
 
+        <!-- JOURNEY DETAILS -->
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -121,6 +123,8 @@
             android:textColorHint="#AAAAAA"
             android:backgroundTint="#BB86FC" />
 
+        <!-- AVAILABILITY -->
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -176,6 +180,70 @@
             android:layout_height="wrap_content"
             android:backgroundTint="#BB86FC"
             android:padding="10dp" />
+
+        <!-- PASSENGER DETAILS -->
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_marginTop="22dp"
+            android:background="#673AB7" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Passenger Details"
+            android:textColor="#FFFFFF"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:paddingTop="20dp"
+            android:paddingBottom="12dp" />
+
+        <LinearLayout
+            android:id="@+id/passengerList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/addPassengerButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ ADD PASSENGER"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:backgroundTint="#7B1FA2"
+            android:layout_marginTop="12dp" />
+
+        <!-- CHILD DETAILS -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Child Details"
+            android:textColor="#FFFFFF"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:paddingTop="24dp"
+            android:paddingBottom="12dp" />
+
+        <LinearLayout
+            android:id="@+id/childList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/addChildButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ ADD CHILD"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:backgroundTint="#7B1FA2"
+            android:layout_marginTop="12dp" />
+
+        <!-- MISCELLANEOUS -->
 
         <View
             android:layout_width="match_parent"
@@ -352,59 +420,10 @@
                 android:layout_height="wrap_content"
                 android:backgroundTint="#BB86FC"
                 android:padding="10dp" />
+
         </LinearLayout>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Passenger Details"
-            android:textColor="#FFFFFF"
-            android:textSize="21sp"
-            android:textStyle="bold"
-            android:paddingTop="20dp"
-            android:paddingBottom="12dp" />
-
-        <LinearLayout
-            android:id="@+id/passengerList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <Button
-            android:id="@+id/addPassengerButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="+ ADD PASSENGER"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:backgroundTint="#7B1FA2"
-            android:layout_marginTop="12dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Child Details"
-            android:textColor="#FFFFFF"
-            android:textSize="21sp"
-            android:textStyle="bold"
-            android:paddingTop="24dp"
-            android:paddingBottom="12dp" />
-
-        <LinearLayout
-            android:id="@+id/childList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <Button
-            android:id="@+id/addChildButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="+ ADD CHILD"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:backgroundTint="#7B1FA2"
-            android:layout_marginTop="12dp" />
+        <!-- MANUAL BOOKING NOTICE -->
 
         <TextView
             android:layout_width="match_parent"
@@ -414,6 +433,8 @@
             android:textSize="13sp"
             android:paddingTop="18dp"
             android:paddingBottom="12dp" />
+
+        <!-- SAVE JOURNEY -->
 
         <Button
             android:id="@+id/btnSearchTrains"
