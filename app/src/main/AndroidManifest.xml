@@ -1,4 +1,3 @@
-
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -14,38 +13,19 @@
         <activity
             android:name=".MainActivity"
             android:exported="true">
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
         </activity>
 
-        <activity
-            android:name=".SearchActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".PassengerListActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".IrctcIdActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".AddIrctcAccountActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".BookedTicketActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".AddBookedTicketActivity"
-            android:exported="false" />
+        <activity android:name=".SearchActivity" android:exported="false" />
+        <activity android:name=".PassengerListActivity" android:exported="false" />
+        <activity android:name=".IrctcIdActivity" android:exported="false" />
+        <activity android:name=".AddIrctcAccountActivity" android:exported="false" />
+        <activity android:name=".BookedTicketActivity" android:exported="false" />
+        <activity android:name=".AddBookedTicketActivity" android:exported="false" />
 
     </application>
-
 </manifest>
+
