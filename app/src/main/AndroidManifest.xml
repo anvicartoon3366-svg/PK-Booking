@@ -1,30 +1,29 @@
 
+<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
         android:label="PK BOOKING"
         android:supportsRtl="true"
-        android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
-            android:name=".SplashActivity"
+            android:name=".MainActivity"
             android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
 
         <activity
-            android:name=".MainActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".PassengerActivity"
+            android:name=".SearchActivity"
             android:exported="false" />
 
         <activity
@@ -32,7 +31,7 @@
             android:exported="false" />
 
         <activity
-            android:name=".PassengerSelectionActivity"
+            android:name=".IrctcIdActivity"
             android:exported="false" />
 
         <activity
@@ -40,27 +39,11 @@
             android:exported="false" />
 
         <activity
-            android:name=".IrctcIdActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".PaymentActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".SearchActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".WebViewActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".TrainResultsActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".BookedTicketActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AddBookedTicketActivity"
             android:exported="false" />
 
     </application>
