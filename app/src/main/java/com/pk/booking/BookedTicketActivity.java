@@ -1,3 +1,4 @@
+
 package com.pk.booking;
 
 import android.app.Activity;
@@ -67,8 +68,10 @@ public class BookedTicketActivity extends Activity {
 
         scrollView.addView(ticketContainer);
 
-        root.addView(scrollView,
-                new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(
+                scrollView,
+                new LinearLayout.LayoutParams(-1, 0, 1)
+        );
 
         setContentView(root);
     }
@@ -118,6 +121,7 @@ public class BookedTicketActivity extends Activity {
 
         LinearLayout.LayoutParams cardParams =
                 new LinearLayout.LayoutParams(-1, -2);
+
         cardParams.setMargins(0, 0, 0, 18);
 
         TextView status = new TextView(this);
@@ -133,33 +137,38 @@ public class BookedTicketActivity extends Activity {
         addText(card, "From: " + from);
         addText(card, "To: " + to);
 
+        String passengers =
+                ticket.optString("passengerDetails");
+
+        if (!passengers.isEmpty()) {
+            addText(card, "Passenger / Seat Details: " + passengers);
+        }
+
         Button viewPdf = new Button(this);
         viewPdf.setText("VIEW TICKET PDF");
 
         viewPdf.setOnClickListener(v -> {
             if (pdfUri == null || pdfUri.isEmpty()) {
-                Toast.makeText(this,
-                        "Ticket PDF not available",
-                        Toast.LENGTH_SHORT).show();
+                showMessage("Ticket PDF not available");
             } else {
                 openPdf(pdfUri);
             }
         });
+
         card.addView(viewPdf);
 
-        Button downloadPdf = new Button(this);
-        downloadPdf.setText("DOWNLOAD / SHARE PDF");
+        Button sharePdf = new Button(this);
+        sharePdf.setText("SHARE TICKET PDF");
 
-        downloadPdf.setOnClickListener(v -> {
+        sharePdf.setOnClickListener(v -> {
             if (pdfUri == null || pdfUri.isEmpty()) {
-                Toast.makeText(this,
-                        "Ticket PDF not available",
-                        Toast.LENGTH_SHORT).show();
+                showMessage("Ticket PDF not available");
             } else {
                 sharePdf(pdfUri);
             }
         });
-        card.addView(downloadPdf);
+
+        card.addView(sharePdf);
 
         Button delete = new Button(this);
         delete.setText("DELETE TICKET");
@@ -186,7 +195,16 @@ public class BookedTicketActivity extends Activity {
         intent.setType("application/pdf");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
 
-        startActivityForResult(intent, 1001);
+        intent.addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+        );
+
+        try {
+            startActivityForResult(intent, 1001);
+        } catch (Exception e) {
+            showMessage("PDF picker could not be opened");
+        }
     }
 
     @Override
@@ -204,18 +222,35 @@ public class BookedTicketActivity extends Activity {
 
             Uri uri = data.getData();
 
-            String selectedPdf = uri.toString();
+            // Keep permission to read the selected PDF.
+            try {
+                int takeFlags = data.getFlags()
+                        & Intent.FLAG_GRANT_READ_URI_PERMISSION;
 
-            getSharedPreferences(
-                    "PK_PENDING_TICKET_PDF",
-                    MODE_PRIVATE
-            ).edit()
-                    .putString("selected_pdf", selectedPdf)
-                    .apply();
+                getContentResolver().takePersistableUriPermission(
+                        uri,
+                        takeFlags
+                );
 
-            Toast.makeText(this,
-                    "PDF selected. Ticket details entry will be added next.",
-                    Toast.LENGTH_LONG).show();
+            } catch (Exception e) {
+                // Some document providers do not support
+                // persistable URI permissions.
+            }
+
+            Intent next = new Intent(
+                    BookedTicketActivity.this,
+                    AddBookedTicketActivity.class
+            );
+
+            next.putExtra("pdf_uri", uri.toString());
+
+            try {
+                startActivity(next);
+            } catch (Exception e) {
+                showMessage(
+                        "Unable to open ticket details form"
+                );
+            }
         }
     }
 
@@ -234,9 +269,7 @@ public class BookedTicketActivity extends Activity {
             startActivity(intent);
 
         } catch (Exception e) {
-            Toast.makeText(this,
-                    "PDF viewer not available",
-                    Toast.LENGTH_SHORT).show();
+            showMessage("PDF viewer not available");
         }
     }
 
@@ -254,13 +287,12 @@ public class BookedTicketActivity extends Activity {
             );
 
             startActivity(Intent.createChooser(
-                    intent, "Share Ticket PDF"
+                    intent,
+                    "Share Ticket PDF"
             ));
 
         } catch (Exception e) {
-            Toast.makeText(this,
-                    "Unable to share PDF",
-                    Toast.LENGTH_SHORT).show();
+            showMessage("Unable to share PDF");
         }
     }
 
@@ -278,11 +310,17 @@ public class BookedTicketActivity extends Activity {
                     ticketStore.deleteTicket(pnr);
                     loadTickets();
 
-                    Toast.makeText(this,
-                            "Ticket deleted",
-                            Toast.LENGTH_SHORT).show();
+                    showMessage("Ticket deleted");
                 })
                 .show();
+    }
+
+    private void showMessage(String message) {
+        Toast.makeText(
+                this,
+                message,
+                Toast.LENGTH_LONG
+        ).show();
     }
 
     @Override
@@ -294,4 +332,3 @@ public class BookedTicketActivity extends Activity {
         }
     }
 }
-
