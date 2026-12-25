@@ -1,3 +1,4 @@
+
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -182,8 +183,6 @@
             android:layout_marginTop="22dp"
             android:background="#673AB7" />
 
-        <!-- MISCELLANEOUS SECTION -->
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -198,7 +197,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="12dp"
-            android:background="@drawable/misc_section_bg">
+            android:background="#17131F">
 
             <CheckBox
                 android:id="@+id/checkNoFood"
@@ -353,10 +352,7 @@
                 android:layout_height="wrap_content"
                 android:backgroundTint="#BB86FC"
                 android:padding="10dp" />
-
         </LinearLayout>
-
-        <!-- PASSENGER DETAILS -->
 
         <TextView
             android:layout_width="match_parent"
@@ -383,8 +379,6 @@
             android:textStyle="bold"
             android:backgroundTint="#7B1FA2"
             android:layout_marginTop="12dp" />
-
-        <!-- CHILD DETAILS -->
 
         <TextView
             android:layout_width="match_parent"
@@ -441,4 +435,3 @@
 
     </LinearLayout>
 </ScrollView>
-
