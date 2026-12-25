@@ -1,15 +1,15 @@
-
+<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="#101018"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="18dp">
+        android:padding="16dp">
 
         <TextView
             android:layout_width="match_parent"
@@ -26,113 +26,99 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Journey Details"
-            android:textColor="#BB86FC"
-            android:textSize="21sp"
+            android:text="1. Journey Details"
+            android:textColor="#8B7CFF"
+            android:textSize="19sp"
             android:textStyle="bold"
-            android:padding="12dp" />
+            android:paddingTop="14dp"
+            android:paddingBottom="8dp" />
 
         <EditText
             android:id="@+id/planFromStation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="From Station"
+            android:singleLine="true"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
-            android:backgroundTint="#BB86FC"
-            android:padding="12dp" />
+            android:backgroundTint="#7777FF" />
 
         <Button
             android:id="@+id/btnSwapStations"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="↕ SWAP STATIONS"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#673AB7" />
+            android:text="SWAP STATIONS" />
 
         <EditText
             android:id="@+id/planToStation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="To Station"
+            android:singleLine="true"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
-            android:backgroundTint="#BB86FC"
-            android:padding="12dp" />
+            android:backgroundTint="#7777FF" />
 
         <Button
             android:id="@+id/planJourneyDate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="SELECT JOURNEY DATE"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#673AB7" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Travel Class"
-            android:textColor="#FFFFFF" />
-
-        <Spinner
-            android:id="@+id/planTravelClass"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#BB86FC"
-            android:padding="10dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Quota"
-            android:textColor="#FFFFFF" />
-
-        <Spinner
-            android:id="@+id/planTravelQuota"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#BB86FC"
-            android:padding="10dp" />
+            android:text="SELECT JOURNEY DATE" />
 
         <EditText
             android:id="@+id/planTrainNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Train Number (Optional)"
+            android:singleLine="true"
             android:inputType="number"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
-            android:backgroundTint="#BB86FC" />
+            android:backgroundTint="#7777FF" />
 
         <EditText
             android:id="@+id/planTrainName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Train Name (Optional)"
+            android:singleLine="true"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
-            android:backgroundTint="#BB86FC" />
+            android:backgroundTint="#7777FF" />
 
         <EditText
             android:id="@+id/planBoardingStation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Boarding Station (Optional)"
+            android:singleLine="true"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
-            android:backgroundTint="#BB86FC" />
+            android:backgroundTint="#7777FF" />
+
+        <Spinner
+            android:id="@+id/planTravelClass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp" />
+
+        <Spinner
+            android:id="@+id/planTravelQuota"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp" />
 
         <!-- AVAILABILITY -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Availability Preference"
-            android:textColor="#BB86FC"
-            android:textSize="18sp"
+            android:text="2. Availability"
+            android:textColor="#8B7CFF"
+            android:textSize="19sp"
             android:textStyle="bold"
-            android:paddingTop="18dp" />
+            android:paddingTop="18dp"
+            android:paddingBottom="8dp" />
 
         <RadioGroup
             android:id="@+id/availabilityMode"
@@ -141,63 +127,49 @@
             android:orientation="vertical">
 
             <RadioButton
-                android:id="@+id/availabilityAtEight"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Availability at 8 AM"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
+                android:text="All Availability"
+                android:textColor="#FFFFFF" />
 
             <RadioButton
-                android:id="@+id/availabilityManual"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Manual Availability Check"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC"
-                android:checked="true" />
+                android:text="Available Berths"
+                android:textColor="#FFFFFF" />
 
             <RadioButton
-                android:id="@+id/availabilityOnPageLoad"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Availability Preference on Page Load"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
+                android:text="Available 1 or 2 Berths"
+                android:textColor="#FFFFFF" />
+
         </RadioGroup>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Auto Refresh Time Preference"
+            android:text="Availability Refresh Preference"
             android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:paddingTop="14dp" />
+            android:paddingTop="8dp" />
 
         <Spinner
             android:id="@+id/autoRefreshTime"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:backgroundTint="#BB86FC"
-            android:padding="10dp" />
+            android:padding="12dp" />
 
         <!-- PASSENGER DETAILS -->
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="2dp"
-            android:layout_marginTop="22dp"
-            android:background="#673AB7" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Passenger Details"
-            android:textColor="#FFFFFF"
-            android:textSize="21sp"
+            android:text="3. Passenger Details"
+            android:textColor="#8B7CFF"
+            android:textSize="19sp"
             android:textStyle="bold"
-            android:paddingTop="20dp"
-            android:paddingBottom="12dp" />
+            android:paddingTop="18dp"
+            android:paddingBottom="8dp" />
 
         <LinearLayout
             android:id="@+id/passengerList"
@@ -209,23 +181,19 @@
             android:id="@+id/addPassengerButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="+ ADD PASSENGER"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:backgroundTint="#7B1FA2"
-            android:layout_marginTop="12dp" />
+            android:text="+ ADD PASSENGER" />
 
         <!-- CHILD DETAILS -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Child Details"
-            android:textColor="#FFFFFF"
-            android:textSize="21sp"
+            android:text="4. Child Details"
+            android:textColor="#8B7CFF"
+            android:textSize="19sp"
             android:textStyle="bold"
-            android:paddingTop="24dp"
-            android:paddingBottom="12dp" />
+            android:paddingTop="18dp"
+            android:paddingBottom="8dp" />
 
         <LinearLayout
             android:id="@+id/childList"
@@ -237,61 +205,47 @@
             android:id="@+id/addChildButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="+ ADD CHILD"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:backgroundTint="#7B1FA2"
-            android:layout_marginTop="12dp" />
+            android:text="+ ADD CHILD" />
 
-        <!-- MISCELLANEOUS SECTION -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#444444"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="16dp" />
+        <!-- MISCELLANEOUS -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="MISCELLANEOUS"
-            android:textColor="#BB86FC"
-            android:textSize="20sp"
+            android:text="5. Miscellaneous"
+            android:textColor="#8B7CFF"
+            android:textSize="19sp"
             android:textStyle="bold"
-            android:layout_marginBottom="14dp" />
+            android:paddingTop="18dp"
+            android:paddingBottom="8dp" />
 
         <CheckBox
             android:id="@+id/checkNoFood"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="No Food"
-            android:textColor="#FFFFFF"
-            android:buttonTint="#BB86FC" />
+            android:textColor="#FFFFFF" />
 
         <CheckBox
             android:id="@+id/checkAutoUpgrade"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Consider Auto Upgradation"
-            android:textColor="#FFFFFF"
-            android:buttonTint="#BB86FC" />
+            android:textColor="#FFFFFF" />
 
         <CheckBox
             android:id="@+id/checkConfirmBerths"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Book only if confirmed berths are allotted"
-            android:textColor="#FFFFFF"
-            android:buttonTint="#BB86FC" />
+            android:textColor="#FFFFFF" />
 
-        <!-- TRAVEL INSURANCE -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Travel Insurance"
             android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:layout_marginTop="14dp" />
+            android:paddingTop="8dp" />
 
         <RadioGroup
             android:id="@+id/travelInsurance"
@@ -300,30 +254,25 @@
             android:orientation="horizontal">
 
             <RadioButton
-                android:id="@+id/insuranceYes"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Yes"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
+                android:textColor="#FFFFFF" />
 
             <RadioButton
-                android:id="@+id/insuranceNo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="No"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
+                android:textColor="#FFFFFF" />
+
         </RadioGroup>
 
-        <!-- BOOKING OPTION -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Booking Option"
             android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:layout_marginTop="14dp" />
+            android:paddingTop="8dp" />
 
         <RadioGroup
             android:id="@+id/bookingOption"
@@ -332,220 +281,291 @@
             android:orientation="vertical">
 
             <RadioButton
-                android:id="@+id/bookingNone"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="None"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
+                android:textColor="#FFFFFF" />
 
             <RadioButton
-                android:id="@+id/bookingSameCoach"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="All berths in same coach"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
+                android:text="All berths same coach"
+                android:textColor="#FFFFFF" />
 
             <RadioButton
-                android:id="@+id/bookingOneLower"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="At least 1 lower berth"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
+                android:textColor="#FFFFFF" />
 
             <RadioButton
-                android:id="@+id/bookingTwoLower"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="2 lower berths"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
+                android:textColor="#FFFFFF" />
+
         </RadioGroup>
 
-        <!-- COACH PREFERENCE -->
         <CheckBox
             android:id="@+id/checkCoachPreferred"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Coach Preferred"
-            android:textColor="#FFFFFF"
-            android:buttonTint="#BB86FC"
-            android:layout_marginTop="12dp" />
+            android:textColor="#FFFFFF" />
 
         <EditText
             android:id="@+id/coachId"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Coach ID"
+            android:singleLine="true"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
-            android:backgroundTint="#7B1FA2"
-            android:inputType="textCapCharacters" />
+            android:backgroundTint="#7777FF" />
 
-        <!-- MOBILE NUMBER -->
         <EditText
             android:id="@+id/miscMobileNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Mobile Number (Optional)"
+            android:singleLine="true"
+            android:inputType="phone"
             android:textColor="#FFFFFF"
             android:textColorHint="#AAAAAA"
-            android:backgroundTint="#7B1FA2"
-            android:inputType="phone"
-            android:maxLength="10"
-            android:layout_marginTop="12dp" />
+            android:backgroundTint="#7777FF" />
 
-        <!-- PAYMENT METHOD -->
-        <View
+    
+    <!-- PAYMENT METHOD -->
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="6. Payment Method"
+        android:textColor="#8B7CFF"
+        android:textSize="19sp"
+        android:textStyle="bold"
+        android:paddingTop="18dp"
+        android:paddingBottom="8dp" />
+
+    <RadioGroup
+        android:id="@+id/paymentMethodGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <RadioButton
             android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#444444"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="14dp" />
+            android:layout_height="wrap_content"
+            android:text="IRCTC iPay (Credit Card/Debit Card/UPI)"
+            android:textColor="#FFFFFF" />
+
+        <RadioButton
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="BHIM / UPI / USSD"
+            android:textColor="#FFFFFF" />
+
+        <RadioButton
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Net Banking"
+            android:textColor="#FFFFFF" />
+
+        <RadioButton
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Wallets / Cash Card"
+            android:textColor="#FFFFFF" />
+
+        <RadioButton
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="IRCTC eWallet"
+            android:textColor="#FFFFFF" />
+
+        <RadioButton
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Payment Gateway / Credit Card / Debit Card"
+            android:textColor="#FFFFFF" />
+
+    </RadioGroup>
+
+    <!-- ADVANCED PAYMENT SETTINGS -->
+
+    <TextView
+        android:id="@+id/advancedPaymentHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="▼ Advanced Payment Settings"
+        android:textColor="#8B7CFF"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:padding="12dp" />
+
+    <LinearLayout
+        android:id="@+id/advancedPaymentContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="PAYMENT METHOD"
-            android:textColor="#BB86FC"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="10dp" />
-
-        <RadioGroup
-            android:id="@+id/paymentMethodGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <RadioButton
-                android:id="@+id/paymentIpay"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="IRCTC iPay (Credit Card / Debit Card / UPI)"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
-
-            <RadioButton
-                android:id="@+id/paymentUpi"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="BHIM / UPI / USSD"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
-
-            <RadioButton
-                android:id="@+id/paymentNetBanking"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Net Banking"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
-
-            <RadioButton
-                android:id="@+id/paymentWallet"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Wallets / Cash Card"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
-
-            <RadioButton
-                android:id="@+id/paymentEWallet"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="IRCTC eWallet"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
-
-            <RadioButton
-                android:id="@+id/paymentGateway"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Payment Gateway / Credit Card / Debit Card"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#BB86FC" />
-        </RadioGroup>
-
-        <!-- ADVANCED PAYMENT SETTINGS -->
-        <TextView
-            android:id="@+id/advancedPaymentHeader"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="▼ Advanced Payment Settings"
-            android:textColor="#BB86FC"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:padding="14dp"
-            android:layout_marginTop="12dp"
-            android:background="#202020" />
-
-        <LinearLayout
-            android:id="@+id/advancedPaymentContent"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp"
-            android:background="#171717"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Payment Selection Time"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold" />
-
-            <Spinner
-                android:id="@+id/paymentSelectionTime"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:backgroundTint="#BB86FC" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="This setting saves your preference only. Payment remains manual."
-                android:textColor="#AAAAAA"
-                android:textSize="12sp"
-                android:layout_marginTop="8dp" />
-
-        </LinearLayout>
-
-        <!-- MANUAL BOOKING NOTE -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Note: Booking, CAPTCHA, OTP and final payment will remain manual."
-            android:textColor="#FFCC80"
-            android:textSize="13sp"
-            android:padding="12dp"
-            android:layout_marginTop="20dp"
-            android:background="#252019" />
-
-        <!-- SAVE JOURNEY -->
-        <Button
-            android:id="@+id/btnSearchTrains"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="SAVE JOURNEY"
+            android:text="Payment Selection Time"
             android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:backgroundTint="#7B1FA2"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="12dp" />
+            android:paddingTop="8dp" />
 
-        <TextView
-            android:id="@+id/trainSearchStatus"
+        <Spinner
+            android:id="@+id/paymentSelectionTime"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text=""
-            android:textColor="#FFFFFF"
-            android:gravity="center"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="यह केवल आपकी पसंद सेव करता है। Payment अपने आप नहीं होगा।"
+            android:textColor="#AAAAAA"
+            android:textSize="12sp"
             android:padding="8dp" />
 
     </LinearLayout>
+
+    <!-- MANUAL BOOKING NOTE -->
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="7. Manual Booking"
+        android:textColor="#8B7CFF"
+        android:textSize="19sp"
+        android:textStyle="bold"
+        android:paddingTop="18dp"
+        android:paddingBottom="8dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Train search, passenger confirmation, CAPTCHA, OTP, queue और final booking IRCTC पर स्वयं करें।"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:padding="10dp" />
+
+    <!-- UPI PAYMENT -->
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="8. UPI Payment Preference"
+        android:textColor="#8B7CFF"
+        android:textSize="19sp"
+        android:textStyle="bold"
+        android:paddingTop="18dp"
+        android:paddingBottom="8dp" />
+
+    <RadioGroup
+        android:id="@+id/upiModeGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <RadioButton
+            android:id="@+id/upiModeQr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Pay using QR"
+            android:textColor="#FFFFFF" />
+
+        <RadioButton
+            android:id="@+id/upiModeApp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Pay using UPI app"
+            android:textColor="#FFFFFF" />
+
+    </RadioGroup>
+
+    <!-- QR OPTIONS -->
+
+    <LinearLayout
+        android:id="@+id/qrOptionsLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Select QR Type"
+            android:textColor="#FFFFFF"
+            android:paddingTop="8dp" />
+
+        <Spinner
+            android:id="@+id/qrProviderSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp" />
+
+    </LinearLayout>
+
+    <!-- UPI APP OPTIONS -->
+
+    <LinearLayout
+        android:id="@+id/upiAppOptionsLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Select UPI App"
+            android:textColor="#FFFFFF"
+            android:paddingTop="8dp" />
+
+        <Spinner
+            android:id="@+id/upiAppSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp" />
+
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="सुरक्षा: UPI PIN यहाँ दर्ज या सेव नहीं होगा। PIN केवल आधिकारिक UPI ऐप में स्वयं दर्ज करें। भुगतान की अनुमति आप स्वयं देंगे।"
+        android:textColor="#FFCC80"
+        android:textSize="13sp"
+        android:padding="10dp" />
+
+    <!-- STATUS -->
+
+    <TextView
+        android:id="@+id/trainSearchStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="#80FFB0"
+        android:textSize="14sp"
+        android:padding="10dp" />
+
+    <!-- FINAL SAVE BUTTON -->
+
+    <Button
+        android:id="@+id/btnSearchTrains"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="SAVE ALL DATA"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:layout_marginTop="18dp"
+        android:layout_marginBottom="25dp" />
+
+    </LinearLayout>
 </ScrollView>
+
