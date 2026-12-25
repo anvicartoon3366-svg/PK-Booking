@@ -1,4 +1,3 @@
-
 package com.pk.booking;
 
 import android.app.Activity;
@@ -7,7 +6,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -46,40 +44,31 @@ public class BookedTicketActivity extends Activity {
         heading.setTextColor(0xFFFFFFFF);
         heading.setGravity(Gravity.CENTER);
         heading.setPadding(8, 20, 8, 20);
-
         root.addView(heading);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText(
-                "Your successfully saved IRCTC tickets"
-        );
+        subtitle.setText("Your successfully saved IRCTC tickets");
         subtitle.setTextColor(0xFFB9C6DC);
         subtitle.setTextSize(14);
         subtitle.setGravity(Gravity.CENTER);
         subtitle.setPadding(5, 0, 5, 20);
-
         root.addView(subtitle);
 
         Button importButton = new Button(this);
         importButton.setText("IMPORT IRCTC TICKET PDF");
         importButton.setOnClickListener(v -> openPdfPicker());
-
         root.addView(importButton);
 
         ScrollView scrollView = new ScrollView(this);
 
         ticketContainer = new LinearLayout(this);
-        ticketContainer.setOrientation(
-                LinearLayout.VERTICAL
-        );
+        ticketContainer.setOrientation(LinearLayout.VERTICAL);
         ticketContainer.setPadding(0, 15, 0, 15);
 
         scrollView.addView(ticketContainer);
 
         root.addView(scrollView,
-                new LinearLayout.LayoutParams(
-                        -1, 0, 1
-                ));
+                new LinearLayout.LayoutParams(-1, 0, 1));
 
         setContentView(root);
     }
@@ -88,8 +77,7 @@ public class BookedTicketActivity extends Activity {
 
         ticketContainer.removeAllViews();
 
-        List<JSONObject> tickets =
-                ticketStore.getTickets();
+        List<JSONObject> tickets = ticketStore.getTickets();
 
         if (tickets.isEmpty()) {
 
@@ -117,8 +105,7 @@ public class BookedTicketActivity extends Activity {
 
         String pnr = ticket.optString("pnr");
         String train = ticket.optString("trainName");
-        String trainNumber =
-                ticket.optString("trainNumber");
+        String trainNumber = ticket.optString("trainNumber");
         String date = ticket.optString("journeyDate");
         String from = ticket.optString("fromStation");
         String to = ticket.optString("toStation");
@@ -137,7 +124,6 @@ public class BookedTicketActivity extends Activity {
         status.setText("BOOKING SUCCESSFUL");
         status.setTextColor(0xFF55E6A5);
         status.setTextSize(14);
-
         card.addView(status);
 
         addText(card, "PNR: " + pnr);
@@ -159,7 +145,6 @@ public class BookedTicketActivity extends Activity {
                 openPdf(pdfUri);
             }
         });
-
         card.addView(viewPdf);
 
         Button downloadPdf = new Button(this);
@@ -174,24 +159,18 @@ public class BookedTicketActivity extends Activity {
                 sharePdf(pdfUri);
             }
         });
-
         card.addView(downloadPdf);
 
         Button delete = new Button(this);
         delete.setText("DELETE TICKET");
-
-        delete.setOnClickListener(v ->
-                confirmDelete(pnr));
-
+        delete.setOnClickListener(v -> confirmDelete(pnr));
         card.addView(delete);
 
         ticketContainer.addView(card, cardParams);
     }
 
-    private void addText(
-            LinearLayout layout,
-            String value
-    ) {
+    private void addText(LinearLayout layout, String value) {
+
         TextView text = new TextView(this);
         text.setText(value);
         text.setTextColor(0xFFFFFFFF);
@@ -203,10 +182,7 @@ public class BookedTicketActivity extends Activity {
 
     private void openPdfPicker() {
 
-        Intent intent = new Intent(
-                Intent.ACTION_OPEN_DOCUMENT
-        );
-
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.setType("application/pdf");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
 
@@ -217,11 +193,9 @@ public class BookedTicketActivity extends Activity {
     protected void onActivityResult(
             int requestCode,
             int resultCode,
-            Intent data
-    ) {
-        super.onActivityResult(
-                requestCode, resultCode, data
-        );
+            Intent data) {
+
+        super.onActivityResult(requestCode, resultCode, data);
 
         if (requestCode == 1001 &&
                 resultCode == RESULT_OK &&
@@ -250,13 +224,8 @@ public class BookedTicketActivity extends Activity {
         try {
             Uri uri = Uri.parse(value);
 
-            Intent intent = new Intent(
-                    Intent.ACTION_VIEW
-            );
-
-            intent.setDataAndType(
-                    uri, "application/pdf"
-            );
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/pdf");
 
             intent.addFlags(
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -276,10 +245,7 @@ public class BookedTicketActivity extends Activity {
         try {
             Uri uri = Uri.parse(value);
 
-            Intent intent = new Intent(
-                    Intent.ACTION_SEND
-            );
-
+            Intent intent = new Intent(Intent.ACTION_SEND);
             intent.setType("application/pdf");
             intent.putExtra(Intent.EXTRA_STREAM, uri);
 
@@ -307,16 +273,15 @@ public class BookedTicketActivity extends Activity {
                         pnr + "?"
                 )
                 .setNegativeButton("CANCEL", null)
-                .setPositiveButton("DELETE",
-                        (dialog, which) -> {
+                .setPositiveButton("DELETE", (dialog, which) -> {
 
-                            ticketStore.deleteTicket(pnr);
-                            loadTickets();
+                    ticketStore.deleteTicket(pnr);
+                    loadTickets();
 
-                            Toast.makeText(this,
-                                    "Ticket deleted",
-                                    Toast.LENGTH_SHORT).show();
-                        })
+                    Toast.makeText(this,
+                            "Ticket deleted",
+                            Toast.LENGTH_SHORT).show();
+                })
                 .show();
     }
 
@@ -329,3 +294,4 @@ public class BookedTicketActivity extends Activity {
         }
     }
 }
+
