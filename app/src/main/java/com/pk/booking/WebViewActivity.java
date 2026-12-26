@@ -1,20 +1,22 @@
-package com.pkbooking.app;
+
+package com.pk.booking;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
-public class WebViewActivity extends AppCompatActivity {
+public class WebViewActivity extends Activity {
 
     private static final String TAG = "PK_BOOKING";
 
@@ -22,40 +24,45 @@ public class WebViewActivity extends AppCompatActivity {
     private final Handler handler =
             new Handler(Looper.getMainLooper());
 
+    private IrctcAccountStore accountStore;
+
     private String userId = "";
     private String password = "";
 
     private boolean englishClicked = false;
     private boolean loginClicked = false;
     private boolean loginFilled = false;
-    private boolean signInClicked = false;
+    private boolean loginFlowStarted = false;
+
+    private int attempts = 0;
+    private static final int MAX_ATTEMPTS = 20;
 
     private final Runnable loginWatcher = new Runnable() {
         @Override
         public void run() {
-            if (webView == null) return;
+
+            if (webView == null || isFinishing()) return;
+
+            if (attempts++ >= MAX_ATTEMPTS) {
+                showMessage("IRCTC page ready nahi hua. Aap manually continue karein.");
+                return;
+            }
 
             if (!englishClicked) {
                 clickEnglish();
-                handler.postDelayed(this, 2500);
+                handler.postDelayed(this, 1500);
                 return;
             }
 
             if (!loginClicked) {
-                clickLoginRegister();
-                handler.postDelayed(this, 2500);
+                clickProfileLogin();
+                handler.postDelayed(this, 1800);
                 return;
             }
 
             if (!loginFilled) {
                 fillLoginDetails();
-                handler.postDelayed(this, 2500);
-                return;
-            }
-
-            if (!signInClicked) {
-                clickSignIn();
-                return;
+                handler.postDelayed(this, 1800);
             }
         }
     };
@@ -68,25 +75,47 @@ public class WebViewActivity extends AppCompatActivity {
         webView = new WebView(this);
         setContentView(webView);
 
-        userId = getSharedPreferences(
-                "PK_BOOKING",
-                MODE_PRIVATE
-        ).getString("userId", "");
+        try {
+            accountStore = new IrctcAccountStore(this);
 
-        password = getSharedPreferences(
-                "PK_BOOKING",
-                MODE_PRIVATE
-        ).getString("password", "");
+            int accountIndex = getIntent().getIntExtra(
+                    "selected_account_index", -1
+            );
+
+            JSONArray accounts = new JSONArray(
+                    accountStore.getAccounts().toString()
+            );
+
+            if (accountIndex < 0 ||
+                    accountIndex >= accounts.length()) {
+                showMessage("Saved IRCTC account nahi mila.");
+                return;
+            }
+
+            JSONObject account =
+                    accounts.getJSONObject(accountIndex);
+
+            userId = account.optString("userId", "");
+
+            // Password Android Keystore encrypted storage se milega.
+            password = accountStore.getPassword(accountIndex);
+
+            if (userId.isEmpty() || password.isEmpty()) {
+                showMessage("IRCTC ID/Password available nahi hai.");
+                return;
+            }
+
+        } catch (Exception e) {
+            Log.e(TAG, "Account loading failed", e);
+            showMessage("Secure IRCTC account load nahi hua.");
+            return;
+        }
 
         WebSettings settings = webView.getSettings();
-
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
-        settings.setJavaScriptCanOpenWindowsAutomatically(true);
-        settings.setSupportMultipleWindows(true);
 
         webView.setWebChromeClient(new WebChromeClient());
 
@@ -96,24 +125,20 @@ public class WebViewActivity extends AppCompatActivity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
 
-                Log.d(TAG, "Page Loaded: " + url);
+                if (url == null ||
+                        !url.startsWith("https://www.irctc.co.in/")) {
+                    return;
+                }
 
-                if (url.contains("irctc.co.in")) {
-                    englishClicked = false;
-                    loginClicked = false;
-                    loginFilled = false;
-                    signInClicked = false;
+                Log.d(TAG, "IRCTC page loaded: " + url);
 
-                    handler.removeCallbacks(loginWatcher);
-                    handler.postDelayed(loginWatcher, 2000);
+                if (!loginFlowStarted) {
+                    loginFlowStarted = true;
+                    attempts = 0;
+                    handler.postDelayed(loginWatcher, 1800);
                 }
             }
         });
-
-        webView.addJavascriptInterface(
-                new AndroidBridge(),
-                "AndroidBridge"
-        );
 
         webView.loadUrl(
                 "https://www.irctc.co.in/nget/train-search"
@@ -121,168 +146,137 @@ public class WebViewActivity extends AppCompatActivity {
     }
 
     private void clickEnglish() {
+
         String js =
                 "(function() {" +
-                " let els=document.querySelectorAll('button,a');" +
-                " for(let e of els) {" +
-                "  let t=(e.innerText||'').trim().toLowerCase();" +
+                " var els=document.querySelectorAll('button,a');" +
+                " for(var e of els) {" +
+                "  var t=(e.innerText||'').trim().toLowerCase();" +
                 "  if(t==='english') {" +
                 "   e.click();" +
-                "   AndroidBridge.result('ENGLISH_CLICKED');" +
-                "   return;" +
+                "   return 'CLICKED';" +
                 "  }" +
                 " }" +
-                " AndroidBridge.result('ENGLISH_NOT_FOUND');" +
+                " return 'NOT_FOUND';" +
                 "})();";
 
         webView.evaluateJavascript(js, value -> {
-            if ("\"ENGLISH_CLICKED\"".equals(value)) {
+            if (value != null && value.contains("CLICKED")) {
                 englishClicked = true;
+                Log.d(TAG, "English clicked");
             }
         });
     }
 
-    private void clickLoginRegister() {
+    private void clickProfileLogin() {
+
         String js =
                 "(function() {" +
-                " let els=document.querySelectorAll('button,a,[role=button]');" +
-                " for(let e of els) {" +
-                "  let t=((e.innerText||'')+' '+" +
-                "  (e.getAttribute('aria-label')||'')+' '+" +
-                "  (e.getAttribute('title')||'')).toLowerCase();" +
+                " var els=document.querySelectorAll(" +
+                " 'button,a,[role=button],span,i');" +
+                " for(var e of els) {" +
+                "  var t=(" +
+                "   (e.innerText||'')+' '+ " +
+                "   (e.getAttribute('aria-label')||'')+' '+ " +
+                "   (e.getAttribute('title')||'')" +
+                "  ).toLowerCase();" +
                 "  if(t.includes('login') || t.includes('profile')) {" +
                 "   e.click();" +
-                "   AndroidBridge.result('LOGIN_CLICKED');" +
-                "   return;" +
+                "   return 'CLICKED';" +
                 "  }" +
                 " }" +
-                " let x=Math.floor(window.innerWidth*0.94);" +
-                " let y=45;" +
-                " let e=document.elementFromPoint(x,y);" +
-                " if(e) {" +
-                "  e.click();" +
-                "  AndroidBridge.result('PROFILE_COORDINATE_CLICKED');" +
-                "  return;" +
+                " var x=Math.floor(window.innerWidth*0.94);" +
+                " var y=45;" +
+                " var target=document.elementFromPoint(x,y);" +
+                " if(target) {" +
+                "  target.click();" +
+                "  return 'COORDINATE_CLICKED';" +
                 " }" +
-                " AndroidBridge.result('LOGIN_NOT_FOUND');" +
+                " return 'NOT_FOUND';" +
                 "})();";
 
         webView.evaluateJavascript(js, value -> {
-            Log.d(TAG, "Login result: " + value);
+
             if (value != null &&
-                    (value.contains("LOGIN_CLICKED") ||
-                     value.contains("PROFILE_COORDINATE_CLICKED"))) {
+                    (value.contains("CLICKED") ||
+                     value.contains("COORDINATE_CLICKED"))) {
+
                 loginClicked = true;
+                Log.d(TAG, "Profile/Login clicked");
             }
         });
     }
 
     private void fillLoginDetails() {
 
-        if (userId.isEmpty() || password.isEmpty()) {
-            Toast.makeText(
-                    this,
-                    "IRCTC ID/Password save karein",
-                    Toast.LENGTH_LONG
-            ).show();
-            return;
-        }
+        // JavaScript string escaping
+        String safeUser = JSONObject.quote(userId);
+        String safePassword = JSONObject.quote(password);
 
         String js =
                 "(function() {" +
-                " let inputs=document.querySelectorAll('input');" +
-                " let user=null, pass=null;" +
-                " for(let e of inputs) {" +
-                "  let type=(e.type||'').toLowerCase();" +
-                "  let name=((e.name||'')+' '+(e.placeholder||'')+' '+" +
-                "  (e.getAttribute('aria-label')||'')).toLowerCase();" +
+
+                " var inputs=document.querySelectorAll('input');" +
+                " var user=null, pass=null;" +
+
+                " for(var e of inputs) {" +
+                "  var type=(e.type||'').toLowerCase();" +
+                "  var name=(" +
+                "   (e.name||'')+' '+ " +
+                "   (e.placeholder||'')+' '+ " +
+                "   (e.getAttribute('aria-label')||'')" +
+                "  ).toLowerCase();" +
+
                 "  if(type==='password') pass=e;" +
                 "  else if(type==='text' || type==='email') {" +
-                "   if(name.includes('user') || name.includes('login') || " +
+                "   if(name.includes('user') || " +
+                "      name.includes('login') || " +
                 "      name.includes('email')) user=e;" +
                 "  }" +
                 " }" +
+
+                " if(!user || !pass) return 'INPUT_NOT_FOUND';" +
+
                 " function setValue(e,v) {" +
-                "  if(!e) return false;" +
-                "  let setter=Object.getOwnPropertyDescriptor(" +
+                "  var setter=Object.getOwnPropertyDescriptor(" +
                 "   HTMLInputElement.prototype,'value').set;" +
                 "  setter.call(e,v);" +
                 "  e.dispatchEvent(new Event('input',{bubbles:true}));" +
                 "  e.dispatchEvent(new Event('change',{bubbles:true}));" +
-                "  return true;" +
                 " }" +
-                " let a=setValue(user, " +
-                "  AndroidBridge.getUserId());" +
-                " let b=setValue(pass, " +
-                "  AndroidBridge.getPassword());" +
-                " if(a && b) {" +
-                "  AndroidBridge.result('LOGIN_FILLED');" +
-                " } else {" +
-                "  AndroidBridge.result('INPUT_NOT_FOUND');" +
-                " }" +
+
+                " setValue(user," + safeUser + ");" +
+                " setValue(pass," + safePassword + ");" +
+
+                " return 'LOGIN_FILLED';" +
                 "})();";
 
         webView.evaluateJavascript(js, value -> {
+
             Log.d(TAG, "Autofill result: " + value);
 
-            if (value != null && value.contains("LOGIN_FILLED")) {
+            if (value != null &&
+                    value.contains("LOGIN_FILLED")) {
+
                 loginFilled = true;
-                handler.postDelayed(() -> {
-                    Toast.makeText(
-                            this,
-                            "ID Password fill ho gaya. Sign In taiyar hai.",
-                            Toast.LENGTH_LONG
-                    ).show();
-                }, 500);
+
+                // Password ko memory se hata dein.
+                password = "";
+
+                showMessage(
+                    "IRCTC ID aur Password fill ho gaye. " +
+                    "CAPTCHA/OTP bharein aur Sign In khud dabayein."
+                );
             }
         });
     }
 
-    private void clickSignIn() {
-        String js =
-                "(function() {" +
-                " let els=document.querySelectorAll('button');" +
-                " for(let e of els) {" +
-                "  let t=(e.innerText||'').trim().toLowerCase();" +
-                "  if(t==='sign in' || t==='login') {" +
-                "   e.click();" +
-                "   AndroidBridge.result('SIGN_IN_CLICKED');" +
-                "   return;" +
-                "  }" +
-                " }" +
-                " AndroidBridge.result('SIGN_IN_NOT_FOUND');" +
-                "})();";
-
-        webView.evaluateJavascript(js, value -> {
-            Log.d(TAG, "Sign In: " + value);
-
-            if (value != null && value.contains("SIGN_IN_CLICKED")) {
-                signInClicked = true;
-                Toast.makeText(
-                        this,
-                        "Sign In click kiya gaya.",
-                        Toast.LENGTH_SHORT
-                ).show();
-            }
-        });
-    }
-
-    public class AndroidBridge {
-
-        @JavascriptInterface
-        public String getUserId() {
-            return userId;
-        }
-
-        @JavascriptInterface
-        public String getPassword() {
-            return password;
-        }
-
-        @JavascriptInterface
-        public void result(String message) {
-            Log.d(TAG, message);
-        }
+    private void showMessage(String message) {
+        Toast.makeText(
+                this,
+                message,
+                Toast.LENGTH_LONG
+        ).show();
     }
 
     @Override
@@ -296,9 +290,15 @@ public class WebViewActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+
         handler.removeCallbacksAndMessages(null);
 
+        // Memory cleanup
+        userId = "";
+        password = "";
+
         if (webView != null) {
+            webView.stopLoading();
             webView.destroy();
             webView = null;
         }
@@ -306,4 +306,3 @@ public class WebViewActivity extends AppCompatActivity {
         super.onDestroy();
     }
 }
-
