@@ -1,3 +1,4 @@
+
 package com.pk.booking;
 
 import android.app.Activity;
@@ -67,7 +68,6 @@ public class WebViewActivity extends Activity {
                         "WebView not found in layout",
                         Toast.LENGTH_LONG
                 ).show();
-
                 finish();
                 return;
             }
@@ -79,7 +79,6 @@ public class WebViewActivity extends Activity {
             webView.loadUrl(IRCTC_URL);
 
         } catch (Exception e) {
-
             Log.e(TAG, "Activity startup error", e);
 
             Toast.makeText(
@@ -102,16 +101,12 @@ public class WebViewActivity extends Activity {
         travelClass = getIntent().getStringExtra("travel_class");
         travelQuota = getIntent().getStringExtra("travel_quota");
 
-        // Read saved journey JSON as fallback
-
         String journeyJson =
                 getIntent().getStringExtra("journey");
 
         if (journeyJson != null && !journeyJson.trim().isEmpty()) {
-
             try {
-                JSONObject journey =
-                        new JSONObject(journeyJson);
+                JSONObject journey = new JSONObject(journeyJson);
 
                 if (fromStation == null || fromStation.isEmpty()) {
                     fromStation = journey.optString("from", "");
@@ -160,7 +155,6 @@ public class WebViewActivity extends Activity {
         if (accountIndex < 0) return;
 
         try {
-
             IrctcAccountStore store =
                     new IrctcAccountStore(this);
 
@@ -172,21 +166,17 @@ public class WebViewActivity extends Activity {
             JSONObject account = accounts.get(accountIndex);
 
             userId = account.optString("userId", "");
-
             password = store.getPassword(accountIndex);
 
-        } catch (Exception e) {
+            if (password == null) password = "";
 
+        } catch (Exception e) {
             Log.e(TAG, "Secure account error", e);
 
             userId = "";
             password = "";
 
-            Toast.makeText(
-                    this,
-                    "Could not read saved IRCTC account",
-                    Toast.LENGTH_LONG
-            ).show();
+            showMessage("Could not read saved IRCTC account");
         }
     }
 
@@ -207,35 +197,25 @@ public class WebViewActivity extends Activity {
         settings.setDisplayZoomControls(false);
 
         CookieManager cookies = CookieManager.getInstance();
-
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(webView, true);
 
         webView.setWebChromeClient(new WebChromeClient() {
 
             @Override
-            public void onProgressChanged(
-                    WebView view,
-                    int progress
-            ) {
+            public void onProgressChanged(WebView view, int progress) {
                 super.onProgressChanged(view, progress);
 
                 if (progressBar != null) {
-
                     progressBar.setProgress(progress);
-
                     progressBar.setVisibility(
-                            progress < 100
-                                    ? View.VISIBLE
-                                    : View.GONE
+                            progress < 100 ? View.VISIBLE : View.GONE
                     );
                 }
             }
 
             @Override
-            public boolean onConsoleMessage(
-                    ConsoleMessage message
-            ) {
+            public boolean onConsoleMessage(ConsoleMessage message) {
                 Log.d(TAG, message.message());
                 return true;
             }
@@ -244,17 +224,12 @@ public class WebViewActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
 
             @Override
-            public void onPageFinished(
-                    WebView view,
-                    String url
-            ) {
+            public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
 
                 if (!loginProcessStarted
                         && url != null
-                        && url.startsWith(
-                                "https://www.irctc.co.in/"
-                        )) {
+                        && url.startsWith("https://www.irctc.co.in/")) {
 
                     loginProcessStarted = true;
 
@@ -295,22 +270,19 @@ public class WebViewActivity extends Activity {
 
         String js =
                 "(function() {" +
-                " var els=document.querySelectorAll(" +
-                " 'button,a,[role=button],span,div');" +
+                " var els=document.querySelectorAll('button,a,[role=button],span,div');" +
                 " for(var i=0;i<els.length;i++) {" +
-                " var e=els[i];" +
-                " var t=(e.innerText||e.textContent||'')" +
-                " .trim().toLowerCase();" +
-                " if(t==='english' && e.getClientRects().length) {" +
-                " e.click();" +
-                " return 'ENGLISH_CLICKED';" +
-                " }" +
+                "   var e=els[i];" +
+                "   var t=(e.innerText||e.textContent||'').trim().toLowerCase();" +
+                "   if(t==='english' && e.getClientRects().length) {" +
+                "     e.click();" +
+                "     return 'ENGLISH_CLICKED';" +
+                "   }" +
                 " }" +
                 " return 'NOT_FOUND';" +
                 " })()";
 
         webView.evaluateJavascript(js, result -> {
-
             handler.postDelayed(
                     this::clickProfileIcon,
                     1500
@@ -318,40 +290,53 @@ public class WebViewActivity extends Activity {
         });
     }
 
-    // PROFILE ICON
+    // PROFILE / LOGIN BUTTON
 
     private void clickProfileIcon() {
 
-        if (profileClickAttempted) return;
+        if (profileClickAttempted || webView == null) return;
 
         String js =
                 "(function() {" +
                 " function visible(e) {" +
-                " return e && e.getClientRects().length &&" +
-                " getComputedStyle(e).display!=='none' &&" +
-                " getComputedStyle(e).visibility!=='hidden';" +
+                "   if(!e) return false;" +
+                "   var r=e.getBoundingClientRect();" +
+                "   var s=getComputedStyle(e);" +
+                "   return r.width>0 && r.height>0 &&" +
+                "     s.display!=='none' && s.visibility!=='hidden';" +
                 " }" +
 
                 " var selectors=[" +
-                " 'button[aria-label*=profile i]'," +
-                " 'button[aria-label*=account i]'," +
-                " 'button[aria-label*=user i]'," +
-                " 'a[aria-label*=profile i]'," +
-                " 'a[aria-label*=account i]'," +
-                " 'button[title*=profile i]'," +
-                " 'button[title*=account i]'," +
-                " '[class*=profile] button'," +
-                " '[class*=user] button'," +
-                " '.user-profile'," +
-                " '.profile-icon'" +
+                "   'button[aria-label*=profile i]'," +
+                "   'button[aria-label*=account i]'," +
+                "   'button[aria-label*=user i]'," +
+                "   'a[aria-label*=profile i]'," +
+                "   'a[aria-label*=account i]'," +
+                "   'button[title*=profile i]'," +
+                "   'button[title*=account i]'," +
+                "   '[class*=profile] button'," +
+                "   '[class*=user] button'," +
+                "   '.user-profile'," +
+                "   '.profile-icon'" +
                 " ];" +
 
                 " for(var i=0;i<selectors.length;i++) {" +
-                " var e=document.querySelector(selectors[i]);" +
-                " if(visible(e)) {" +
-                " e.click();" +
-                " return 'PROFILE_CLICKED';" +
+                "   var e=document.querySelector(selectors[i]);" +
+                "   if(visible(e)) {" +
+                "     e.click();" +
+                "     return 'PROFILE_CLICKED';" +
+                "   }" +
                 " }" +
+
+                " var els=document.querySelectorAll('button,a,[role=button]');" +
+                " for(var j=0;j<els.length;j++) {" +
+                "   var e=els[j];" +
+                "   if(!visible(e)) continue;" +
+                "   var t=(e.innerText||e.textContent||'').trim();" +
+                "   if(/^(login|login\\/register)$/i.test(t)) {" +
+                "     e.click();" +
+                "     return 'PROFILE_CLICKED';" +
+                "   }" +
                 " }" +
 
                 " return 'PROFILE_NOT_FOUND';" +
@@ -359,20 +344,18 @@ public class WebViewActivity extends Activity {
 
         webView.evaluateJavascript(js, result -> {
 
-            if (result != null &&
-                    result.contains("PROFILE_CLICKED")) {
+            if (result != null && result.contains("PROFILE_CLICKED")) {
 
                 profileClickAttempted = true;
 
                 handler.postDelayed(
                         this::waitForLoginFields,
-                        1500
+                        1800
                 );
 
             } else {
-
                 showMessage(
-                        "Please open IRCTC Login manually."
+                        "Profile/Login button nahi mila. Manually open karein."
                 );
             }
         });
@@ -385,15 +368,16 @@ public class WebViewActivity extends Activity {
         if (credentialsFilled) return;
 
         if (userId.trim().isEmpty() || password.isEmpty()) {
-
-            showMessage(
-                    "Select a saved IRCTC account first."
-            );
-
+            showMessage("Select a saved IRCTC account first.");
             return;
         }
 
         loginFieldAttempts++;
+
+        if (loginFieldAttempts > 20) {
+            showMessage("Login fields nahi mile. Manually login karein.");
+            return;
+        }
 
         fillLoginFields();
     }
@@ -409,45 +393,41 @@ public class WebViewActivity extends Activity {
                 "(function() {" +
 
                 " function visible(e) {" +
-                " return e && e.getClientRects().length &&" +
-                " getComputedStyle(e).display!=='none' &&" +
-                " getComputedStyle(e).visibility!=='hidden';" +
+                "   if(!e) return false;" +
+                "   var r=e.getBoundingClientRect();" +
+                "   var s=getComputedStyle(e);" +
+                "   return r.width>0 && r.height>0 &&" +
+                "     s.display!=='none' && s.visibility!=='hidden';" +
                 " }" +
 
                 " var inputs=document.querySelectorAll('input');" +
                 " var user=null,pass=null;" +
 
                 " for(var i=0;i<inputs.length;i++) {" +
-                " var e=inputs[i];" +
-                " if(!visible(e)) continue;" +
+                "   var e=inputs[i];" +
+                "   if(!visible(e)) continue;" +
 
-                " var hint=(" +
-                " (e.placeholder||'')+' '+" +
-                " (e.getAttribute('aria-label')||'')+' '+" +
-                " (e.getAttribute('formcontrolname')||'')+' '+" +
-                " (e.name||'')+' '+(e.id||'')" +
-                " ).toLowerCase();" +
+                "   var hint=(" +
+                "     (e.placeholder||'')+' '+" +
+                "     (e.getAttribute('aria-label')||'')+' '+" +
+                "     (e.getAttribute('formcontrolname')||'')+' '+" +
+                "     (e.name||'')+' '+(e.id||'')" +
+                "   ).toLowerCase();" +
 
-                " if(e.type==='password') pass=e;" +
-
-                " else if((e.type==='text'||e.type==='email') &&" +
-                " (hint.indexOf('user')>=0||" +
-                " hint.indexOf('login')>=0)) user=e;" +
+                "   if(e.type==='password') pass=e;" +
+                "   else if((e.type==='text'||e.type==='email') &&" +
+                "     (hint.indexOf('user')>=0||hint.indexOf('login')>=0)) user=e;" +
                 " }" +
 
                 " if(!user||!pass) return 'FIELDS_NOT_FOUND';" +
 
                 " function setValue(el,value) {" +
-                " var p=Object.getPrototypeOf(el);" +
-                " var d=Object.getOwnPropertyDescriptor(p,'value');" +
-                " if(d&&d.set) d.set.call(el,value);" +
-                " else el.value=value;" +
-
-                " el.dispatchEvent(new Event('input'," +
-                " {bubbles:true}));" +
-
-                " el.dispatchEvent(new Event('change'," +
-                " {bubbles:true}));" +
+                "   var p=Object.getPrototypeOf(el);" +
+                "   var d=Object.getOwnPropertyDescriptor(p,'value');" +
+                "   if(d&&d.set) d.set.call(el,value);" +
+                "   else el.value=value;" +
+                "   el.dispatchEvent(new Event('input',{bubbles:true}));" +
+                "   el.dispatchEvent(new Event('change',{bubbles:true}));" +
                 " }" +
 
                 " setValue(user," + safeUser + ");" +
@@ -458,137 +438,182 @@ public class WebViewActivity extends Activity {
 
         webView.evaluateJavascript(js, result -> {
 
-            if (result != null &&
-                    result.contains("FIELDS_FILLED")) {
+            if (result != null && result.contains("FIELDS_FILLED")) {
 
                 credentialsFilled = true;
-
                 password = "";
 
-                showMessage(
-                        "ID and Password filled."
-                );
+                showMessage("IRCTC ID and Password filled.");
 
                 handler.postDelayed(
                         this::clickSignInIfSafe,
-                        700
-                );
-
-            } else if (loginFieldAttempts < 15) {
-
-                handler.postDelayed(
-                        this::waitForLoginFields,
-                        1000
+                        1200
                 );
 
             } else {
-
-                password = "";
-
-                showMessage(
-                        "Enter login details manually."
+                handler.postDelayed(
+                        this::waitForLoginFields,
+                        1000
                 );
             }
         });
     }
 
     // PART 2 CONTINUES BELOW
-    // -------- SAFE SIGN IN --------
+    // SAFE SIGN IN BUTTON CLICK
 
     private void clickSignInIfSafe() {
-        if (signInAttempted || webView == null) {
-            return;
-        }
 
-        signInAttempted = true;
+        if (signInAttempted || webView == null) return;
 
         String js =
                 "(function() {" +
-                "  var text = (document.body.innerText || '').toLowerCase();" +
-                "  var verificationWords = [" +
-                "    'captcha', 'enter captcha', 'otp', 'one time password'," +
-                "    'verification code', 'verify you are human'," +
-                "    'security verification'" +
-                "  ];" +
-                "  for (var i = 0; i < verificationWords.length; i++) {" +
-                "    if (text.indexOf(verificationWords[i]) !== -1) {" +
-                "      return 'VERIFICATION';" +
-                "    }" +
-                "  }" +
-                "  var buttons = Array.from(document.querySelectorAll('button, input[type=submit]'));" +
-                "  buttons = buttons.filter(function(b) {" +
-                "    var r = b.getBoundingClientRect();" +
-                "    var visible = r.width > 0 && r.height > 0 &&" +
-                "      getComputedStyle(b).visibility !== 'hidden' &&" +
-                "      getComputedStyle(b).display !== 'none';" +
-                "    var label = ((b.innerText || b.value || b.getAttribute('aria-label') || '')" +
-                "      .trim().toLowerCase());" +
-                "    return visible && !b.disabled && label === 'sign in';" +
-                "  });" +
-                "  if (buttons.length !== 1) return 'AMBIGUOUS';" +
-                "  buttons[0].click();" +
-                "  return 'CLICKED';" +
-                "})();";
 
-        webView.evaluateJavascript(js, value -> {
-            if (value == null) {
-                showMessage("Sign In manually check karein.");
+                " function visible(e) {" +
+                "   if(!e) return false;" +
+                "   var r=e.getBoundingClientRect();" +
+                "   var s=getComputedStyle(e);" +
+                "   return r.width>0 && r.height>0 &&" +
+                "     s.display!=='none' && s.visibility!=='hidden';" +
+                " }" +
+
+                // Check actual visible CAPTCHA / OTP fields only
+
+                " var captcha=document.querySelectorAll(" +
+                "   'input[name*=captcha i],input[id*=captcha i]');" +
+
+                " for(var i=0;i<captcha.length;i++) {" +
+                "   if(visible(captcha[i])) return 'CAPTCHA';" +
+                " }" +
+
+                " var otp=document.querySelectorAll(" +
+                "   'input[autocomplete=one-time-code],input[name*=otp i],input[id*=otp i]');" +
+
+                " for(var j=0;j<otp.length;j++) {" +
+                "   if(visible(otp[j])) return 'OTP';" +
+                " }" +
+
+                // Find visible SIGN IN button
+
+                " var all=document.querySelectorAll(" +
+                "   'button,input[type=submit],input[type=button],[role=button]');" +
+
+                " var matches=[];" +
+
+                " for(var k=0;k<all.length;k++) {" +
+                "   var e=all[k];" +
+                "   if(!visible(e) || e.disabled) continue;" +
+
+                "   var t=(" +
+                "     e.innerText || e.value ||" +
+                "     e.getAttribute('aria-label') || ''" +
+                "   ).trim();" +
+
+                "   if(/^sign\\\\s*in$/i.test(t)) matches.push(e);" +
+                " }" +
+
+                " if(matches.length===0) return 'NOT_FOUND';" +
+                " if(matches.length!==1) return 'AMBIGUOUS';" +
+
+                " matches[0].click();" +
+                " return 'CLICKED';" +
+
+                " })()";
+
+        webView.evaluateJavascript(js, result -> {
+
+            if (result == null) {
+                showMessage("SIGN IN button nahi mila.");
                 return;
             }
 
-            if (value.contains("VERIFICATION")) {
-                showMessage("CAPTCHA/OTP verification ko manually complete karein.");
-            } else if (value.contains("AMBIGUOUS")) {
-                showMessage("Sign In button confirm nahi hua. Kripya manually click karein.");
-            } else if (value.contains("CLICKED")) {
-                showMessage("Sign In click kiya gaya. IRCTC ka response check karein.");
-                handler.postDelayed(this::checkLoginStatus, 2500);
-            } else {
-                showMessage("Login manually complete karein.");
+            if (result.contains("CAPTCHA")) {
+                showMessage("CAPTCHA manually complete karein.");
+                return;
+            }
+
+            if (result.contains("OTP")) {
+                showMessage("OTP manually enter karein.");
+                return;
+            }
+
+            if (result.contains("CLICKED")) {
+
+                signInAttempted = true;
+
+                showMessage(
+                        "SIGN IN click kiya gaya. IRCTC response check karein."
+                );
+
+                handler.postDelayed(
+                        this::checkLoginStatus,
+                        3000
+                );
+
+            } else if (result.contains("NOT_FOUND")
+                    || result.contains("AMBIGUOUS")) {
+
+                showMessage(
+                        "SIGN IN button confirm nahi hua. Kripya manually click karein."
+                );
             }
         });
     }
 
-    // -------- LOGIN STATUS --------
+    // LOGIN STATUS
 
     private void checkLoginStatus() {
-        if (webView == null) {
-            return;
-        }
+
+        if (webView == null) return;
 
         showMessage(
                 "IRCTC login status check karein. " +
-                "Agar CAPTCHA, OTP ya verification aaye to manually complete karein."
+                "Verification aaye to manually complete karein."
         );
     }
 
-    // -------- JOURNEY DATA STATUS --------
+    // JOURNEY DATA STATUS
 
     private boolean isJourneyDataAvailable() {
-        return fromStation != null && !fromStation.trim().isEmpty()
-                && toStation != null && !toStation.trim().isEmpty()
-                && journeyDate != null && !journeyDate.trim().isEmpty();
+
+        return fromStation != null
+                && !fromStation.trim().isEmpty()
+                && toStation != null
+                && !toStation.trim().isEmpty()
+                && journeyDate != null
+                && !journeyDate.trim().isEmpty();
     }
 
     private void showJourneyDataStatus() {
+
         if (isJourneyDataAvailable()) {
-            String message = "Journey details received:\n"
+
+            String message =
+                    "Journey details received:\n"
                     + "From: " + fromStation
                     + "\nTo: " + toStation
                     + "\nDate: " + journeyDate
-                    + "\nClass: " + (travelClass == null ? "" : travelClass)
-                    + "\nQuota: " + (travelQuota == null ? "" : travelQuota);
+                    + "\nClass: " + travelClass
+                    + "\nQuota: " + travelQuota;
 
-            Log.d("PK_BOOKING", message);
-            showMessage("Journey details PK Booking mein load ho gayi hain.");
+            Log.d(TAG, message);
+
+            showMessage(
+                    "Journey details PK Booking mein load ho gayi hain."
+            );
+
         } else {
-            showMessage("Journey details incomplete hain. Wapas jaakar details save karein.");
+
+            showMessage(
+                    "Journey details incomplete hain. Wapas jaakar details save karein."
+            );
         }
     }
 
-    // -------- MESSAGE --------
+    // SHOW MESSAGE
 
     private void showMessage(String message) {
+
         if (message == null || message.trim().isEmpty()) {
             return;
         }
@@ -600,10 +625,11 @@ public class WebViewActivity extends Activity {
         ).show();
     }
 
-    // -------- BACK BUTTON --------
+    // BACK BUTTON
 
     @Override
     public void onBackPressed() {
+
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
         } else {
@@ -611,18 +637,21 @@ public class WebViewActivity extends Activity {
         }
     }
 
-    // -------- ACTIVITY CLEANUP --------
+    // CLEANUP
 
     @Override
     protected void onDestroy() {
+
         handler.removeCallbacksAndMessages(null);
 
         if (webView != null) {
+
             webView.stopLoading();
             webView.setWebChromeClient(null);
             webView.setWebViewClient(null);
             webView.removeJavascriptInterface("AndroidBridge");
             webView.destroy();
+
             webView = null;
         }
 
