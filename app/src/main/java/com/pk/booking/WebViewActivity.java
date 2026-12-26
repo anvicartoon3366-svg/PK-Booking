@@ -2,18 +2,25 @@ package com.pk.booking;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.Gravity;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import org.json.JSONObject;
+import org.json.JSONTokener;
 
 import java.util.List;
 
@@ -28,6 +35,8 @@ public class WebViewActivity extends Activity {
     private static final int MAX_ATTEMPTS = 120;
 
     private WebView webView;
+    private Button copyDiagnosticButton;
+    private String diagnosticOutput = "";
 
     private final Handler handler =
             new Handler(Looper.getMainLooper());
@@ -128,7 +137,66 @@ public class WebViewActivity extends Activity {
         Log.d(TAG, "JOURNEY DATE: " + journeyDate);
 
         webView = new WebView(this);
-        setContentView(webView);
+
+        // WebView poori screen par rahega.
+        // Diagnostic button sirf overlay hoga.
+        FrameLayout root = new FrameLayout(this);
+
+        root.addView(
+                webView,
+                new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT
+                )
+        );
+
+        copyDiagnosticButton = new Button(this);
+        copyDiagnosticButton.setText("COPY DIAGNOSTIC");
+        copyDiagnosticButton.setTextSize(11);
+        copyDiagnosticButton.setAllCaps(false);
+        copyDiagnosticButton.setEnabled(false);
+
+        FrameLayout.LayoutParams buttonParams =
+                new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.TOP | Gravity.END
+                );
+
+        buttonParams.setMargins(0, 12, 12, 0);
+
+        root.addView(copyDiagnosticButton, buttonParams);
+
+        setContentView(root);
+
+        copyDiagnosticButton.setOnClickListener(v -> {
+
+            if (diagnosticOutput == null ||
+                    diagnosticOutput.trim().isEmpty()) {
+
+                showMessage("Diagnostic data abhi available nahi hai.");
+                return;
+            }
+
+            ClipboardManager clipboard =
+                    (ClipboardManager) getSystemService(
+                            Context.CLIPBOARD_SERVICE
+                    );
+
+            if (clipboard != null) {
+
+                ClipData clip = ClipData.newPlainText(
+                        "PK Booking Diagnostic",
+                        diagnosticOutput
+                );
+
+                clipboard.setPrimaryClip(clip);
+
+                showMessage(
+                        "Diagnostic copy ho gaya. Chat mein paste karein."
+                );
+            }
+        });
 
         WebSettings settings = webView.getSettings();
 
@@ -595,15 +663,15 @@ public class WebViewActivity extends Activity {
         }
 
         String js =
-                "(function(){"
-              + "var pass=document.querySelector("
-              + "'input[type=password]');"
-              + "var text=(document.body.innerText||'').toLowerCase();"
-              + "var hasFrom=text.includes('from');"
-              + "var hasTo=text.includes('to');"
-              + "return (!pass && hasFrom && hasTo)"
-              + "?'SEARCH_PAGE_READY':'WAIT';"
-              + "})();";
+                "(function(){" +
+                "var pass=document.querySelector(" +
+                "'input[type=password]');" +
+                "var text=(document.body.innerText||'').toLowerCase();" +
+                "var hasFrom=text.includes('from');" +
+                "var hasTo=text.includes('to');" +
+                "return (!pass && hasFrom && hasTo)" +
+                "?'SEARCH_PAGE_READY':'WAIT';" +
+                "})();";
 
         webView.evaluateJavascript(js, value -> {
 
@@ -634,67 +702,104 @@ public class WebViewActivity extends Activity {
         }
 
         String js =
-                "(function(){"
-              + "var result={"
-              + "url:location.href,"
-              + "title:document.title,"
-              + "inputs:[],"
-              + "buttons:[],"
-              + "options:[]"
-              + "};"
+                "(function(){" +
+                "var result={" +
+                "url:location.href," +
+                "title:document.title," +
+                "inputs:[]," +
+                "buttons:[]," +
+                "options:[]" +
+                "};" +
 
-              + "function visible(e){"
-              + "var r=e.getBoundingClientRect();"
-              + "var s=getComputedStyle(e);"
-              + "return r.width>0&&r.height>0"
-              + "&&s.display!=='none'"
-              + "&&s.visibility!=='hidden';"
-              + "}"
+                "function visible(e){" +
+                "var r=e.getBoundingClientRect();" +
+                "var s=getComputedStyle(e);" +
+                "return r.width>0&&r.height>0" +
+                "&&s.display!=='none'" +
+                "&&s.visibility!=='hidden';" +
+                "}" +
 
-              + "document.querySelectorAll('input').forEach(function(e){"
-              + "if(visible(e)){"
-              + "result.inputs.push({"
-              + "type:e.type,"
-              + "value:e.value,"
-              + "placeholder:e.placeholder,"
-              + "name:e.name,"
-              + "id:e.id,"
-              + "aria:e.getAttribute('aria-label'),"
-              + "className:String(e.className)"
-              + "});"
-              + "}"
-              + "});"
+                "document.querySelectorAll('input').forEach(function(e){" +
+                "if(visible(e)){" +
+                "result.inputs.push({" +
+                "type:e.type," +
+                "value:e.value," +
+                "placeholder:e.placeholder," +
+                "name:e.name," +
+                "id:e.id," +
+                "aria:e.getAttribute('aria-label')," +
+                "className:String(e.className)" +
+                "});" +
+                "}" +
+                "});" +
 
-              + "document.querySelectorAll('button,[role=button],a').forEach(function(e){"
-              + "if(visible(e)){"
-              + "result.buttons.push({"
-              + "text:(e.innerText||e.textContent||'').trim(),"
-              + "aria:e.getAttribute('aria-label'),"
-              + "title:e.title,"
-              + "className:String(e.className)"
-              + "});"
-              + "}"
-              + "});"
+                "document.querySelectorAll('button,[role=button],a').forEach(function(e){" +
+                "if(visible(e)){" +
+                "result.buttons.push({" +
+                "text:(e.innerText||e.textContent||'').trim()," +
+                "aria:e.getAttribute('aria-label')," +
+                "title:e.title," +
+                "className:String(e.className)" +
+                "});" +
+                "}" +
+                "});" +
 
-              + "document.querySelectorAll('li,[role=option],.ui-autocomplete li').forEach(function(e){"
-              + "if(visible(e)){"
-              + "result.options.push({"
-              + "text:(e.innerText||e.textContent||'').trim(),"
-              + "className:String(e.className)"
-              + "});"
-              + "}"
-              + "});"
+                "document.querySelectorAll('li,[role=option],.ui-autocomplete li').forEach(function(e){" +
+                "if(visible(e)){" +
+                "result.options.push({" +
+                "text:(e.innerText||e.textContent||'').trim()," +
+                "className:String(e.className)" +
+                "});" +
+                "}" +
+                "});" +
 
-              + "return JSON.stringify(result);"
-              + "})();";
+                "return JSON.stringify(result);" +
+                "})();";
 
         webView.evaluateJavascript(js, value -> {
 
-            Log.d(TAG, "IRCTC TRAIN PAGE DOM: " + value);
+            try {
 
-            showMessage(
-                    "Train Search inspection complete. Logcat check karein."
-            );
+                if (value == null ||
+                        value.equals("null")) {
+
+                    showMessage(
+                            "Diagnostic data nahi mila."
+                    );
+
+                    return;
+                }
+
+                Object parsed =
+                        new JSONTokener(value).nextValue();
+
+                if (parsed instanceof String) {
+                    diagnosticOutput = (String) parsed;
+                } else {
+                    diagnosticOutput = parsed.toString();
+                }
+
+                Log.d(
+                        TAG,
+                        "IRCTC TRAIN PAGE DOM: " + diagnosticOutput
+                );
+
+                if (copyDiagnosticButton != null) {
+                    copyDiagnosticButton.setEnabled(true);
+                }
+
+                showMessage(
+                        "Diagnostic ready. COPY DIAGNOSTIC dabayein."
+                );
+
+            } catch (Exception e) {
+
+                Log.e(TAG, "Diagnostic parsing failed", e);
+
+                showMessage(
+                        "Diagnostic read nahi ho paya."
+                );
+            }
         });
     }
 
@@ -731,6 +836,7 @@ public class WebViewActivity extends Activity {
 
         userId = "";
         password = "";
+        diagnosticOutput = "";
 
         if (webView != null) {
 
