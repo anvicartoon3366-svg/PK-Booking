@@ -1,3 +1,4 @@
+
 package com.pk.booking;
 
 import android.app.Activity;
@@ -16,6 +17,8 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import org.json.JSONObject;
+
+import java.util.List;
 
 public class WebViewActivity extends Activity {
 
@@ -51,9 +54,10 @@ public class WebViewActivity extends Activity {
             if (webView == null) {
                 Toast.makeText(
                         this,
-                        "WebView layout not found",
+                        "WebView not found in layout",
                         Toast.LENGTH_LONG
                 ).show();
+
                 finish();
                 return;
             }
@@ -68,7 +72,7 @@ public class WebViewActivity extends Activity {
 
             Toast.makeText(
                     this,
-                    "Browser start error: " + e.getMessage(),
+                    "Browser error: " + e.getMessage(),
                     Toast.LENGTH_LONG
             ).show();
 
@@ -76,7 +80,10 @@ public class WebViewActivity extends Activity {
         }
     }
 
-    // Read selected account and decrypt its password.
+    // ==========================================
+    // 1. LOAD SELECTED ENCRYPTED IRCTC ACCOUNT
+    // ==========================================
+
     private void loadSelectedIrctcAccount() {
 
         int accountIndex = getIntent().getIntExtra(
@@ -93,11 +100,11 @@ public class WebViewActivity extends Activity {
             IrctcAccountStore store =
                     new IrctcAccountStore(this);
 
-            java.util.List<JSONObject> accounts =
+            List<JSONObject> accounts =
                     store.getAccounts();
 
             if (accountIndex >= accounts.size()) {
-                Log.e(TAG, "Selected account index invalid");
+                Log.e(TAG, "Invalid account index");
                 return;
             }
 
@@ -106,26 +113,28 @@ public class WebViewActivity extends Activity {
 
             userId = account.optString("userId", "");
 
-            // Password is decrypted only for this login attempt.
             password = store.getPassword(accountIndex);
 
-            Log.d(TAG, "Selected IRCTC account loaded");
+            Log.d(TAG, "IRCTC account loaded");
 
         } catch (Exception e) {
-            Log.e(TAG, "Secure account read failed", e);
+            Log.e(TAG, "Secure account error", e);
 
             userId = "";
             password = "";
 
             Toast.makeText(
                     this,
-                    "IRCTC account could not be opened",
+                    "Could not read saved IRCTC account",
                     Toast.LENGTH_LONG
             ).show();
         }
     }
 
-    // Configure the in-app browser.
+    // ==========================================
+    // 2. WEBVIEW SETTINGS
+    // ==========================================
+
     private void configureWebView() {
 
         WebSettings settings = webView.getSettings();
@@ -133,18 +142,21 @@ public class WebViewActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
+
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
+
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(false);
+
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
 
-        CookieManager cookieManager =
+        CookieManager cookies =
                 CookieManager.getInstance();
 
-        cookieManager.setAcceptCookie(true);
-        cookieManager.setAcceptThirdPartyCookies(
+        cookies.setAcceptCookie(true);
+        cookies.setAcceptThirdPartyCookies(
                 webView,
                 true
         );
@@ -159,13 +171,14 @@ public class WebViewActivity extends Activity {
                 super.onProgressChanged(view, progress);
 
                 if (progressBar != null) {
+
+                    progressBar.setProgress(progress);
+
                     progressBar.setVisibility(
                             progress < 100
                                     ? View.VISIBLE
                                     : View.GONE
                     );
-
-                    progressBar.setProgress(progress);
                 }
             }
 
@@ -176,7 +189,7 @@ public class WebViewActivity extends Activity {
                 Log.d(
                         TAG,
                         message.message()
-                                + " line "
+                                + " Line: "
                                 + message.lineNumber()
                 );
 
@@ -215,7 +228,6 @@ public class WebViewActivity extends Activity {
                     WebView view,
                     String url
             ) {
-                // Keep website navigation inside this WebView.
                 return false;
             }
 
@@ -224,7 +236,6 @@ public class WebViewActivity extends Activity {
                     WebView view,
                     android.webkit.WebResourceRequest request
             ) {
-                // Keep IRCTC navigation inside this WebView.
                 return false;
             }
 
@@ -242,19 +253,22 @@ public class WebViewActivity extends Activity {
                         failingUrl
                 );
 
-                Log.e(
-                        TAG,
-                        "Web error: " + description
-                );
+                Log.e(TAG, "Web error: " + description);
             }
         });
     }
 
-    // Step 1: Click English only when a visible option exists.
-    private void startLoginProcess() {
+    // ==========================================
+    // 3. LOGIN PROCESS START
+    // ==========================================
 
+    private void startLoginProcess() {
         clickEnglish();
     }
+
+    // ==========================================
+    // 4. ENGLISH BUTTON
+    // ==========================================
 
     private void clickEnglish() {
 
@@ -262,30 +276,39 @@ public class WebViewActivity extends Activity {
                 "(function() {" +
                 " var els=document.querySelectorAll(" +
                 " 'button,a,[role=button],span,div');" +
+
                 " for(var i=0;i<els.length;i++) {" +
                 "   var e=els[i];" +
-                "   var t=(e.innerText||e.textContent||'')" +
-                "       .trim().toLowerCase();" +
-                "   if(t==='english' && e.getClientRects().length) {" +
-                "     e.click();" +
-                "     return 'ENGLISH_CLICKED';" +
+
+                "   var t=(" +
+                "       e.innerText || e.textContent || ''" +
+                "   ).trim().toLowerCase();" +
+
+                "   if(t==='english' && " +
+                "       e.getClientRects().length) {" +
+                "       e.click();" +
+                "       return 'ENGLISH_CLICKED';" +
                 "   }" +
                 " }" +
+
                 " return 'ENGLISH_NOT_SHOWN';" +
                 "})()";
 
         webView.evaluateJavascript(js, result -> {
 
-            Log.d(TAG, "English result: " + result);
+            Log.d(TAG, "English: " + result);
 
             handler.postDelayed(
                     this::clickProfileIcon,
-                    1200
+                    1500
             );
         });
     }
 
-    // Step 2: Try to identify the visible profile/account icon.
+    // ==========================================
+    // 5. PROFILE ICON CLICK
+    // ==========================================
+
     private void clickProfileIcon() {
 
         if (profileClickAttempted) {
@@ -294,7 +317,20 @@ public class WebViewActivity extends Activity {
 
         String js =
                 "(function() {" +
+
+                " function visible(e) {" +
+                "   if(!e || !e.getClientRects().length) " +
+                "       return false;" +
+
+                "   var s=getComputedStyle(e);" +
+
+                "   return s.display!=='none' && " +
+                "          s.visibility!=='hidden';" +
+                " }" +
+
+                // First try known account/profile selectors.
                 " var selectors=[" +
+
                 " 'button[aria-label*=profile i]'," +
                 " 'button[aria-label*=account i]'," +
                 " 'button[aria-label*=user i]'," +
@@ -302,17 +338,60 @@ public class WebViewActivity extends Activity {
                 " 'a[aria-label*=account i]'," +
                 " 'button[title*=profile i]'," +
                 " 'button[title*=account i]'," +
+                " '[class*=profile] button'," +
+                " '[class*=user] button'," +
                 " '.user-profile'," +
                 " '.profile-icon'" +
+
                 " ];" +
+
                 " for(var s=0;s<selectors.length;s++) {" +
+
                 "   var e=document.querySelector(selectors[s]);" +
-                "   if(e && e.getClientRects().length) {" +
-                "     e.click();" +
-                "     return 'PROFILE_CLICKED';" +
+
+                "   if(visible(e)) {" +
+                "       e.click();" +
+                "       return 'PROFILE_SELECTOR_CLICKED';" +
                 "   }" +
                 " }" +
-                " return 'PROFILE_SELECTOR_NOT_FOUND';" +
+
+                // Fallback: inspect visible clickable icons
+                // in the top-right area of the IRCTC page.
+                " var nodes=document.querySelectorAll(" +
+                " 'button,a,[role=button]');" +
+
+                " var best=null;" +
+                " var bestX=-1;" +
+
+                " for(var i=0;i<nodes.length;i++) {" +
+
+                "   var e=nodes[i];" +
+
+                "   if(!visible(e)) continue;" +
+
+                "   var r=e.getBoundingClientRect();" +
+
+                "   if(r.top < 0 || r.top > 110) continue;" +
+
+                "   if(r.width < 12 || r.height < 12) continue;" +
+
+                "   if(r.left < window.innerWidth*0.65) continue;" +
+
+                "   var icon=e.querySelector('svg,i,img');" +
+                "   if(!icon) continue;" +
+
+                "   if(r.left > bestX) {" +
+                "       best=e;" +
+                "       bestX=r.left;" +
+                "   }" +
+                " }" +
+
+                " if(best) {" +
+                "   best.click();" +
+                "   return 'TOP_RIGHT_ICON_CLICKED';" +
+                " }" +
+
+                " return 'PROFILE_NOT_FOUND';" +
                 "})()";
 
         webView.evaluateJavascript(js, result -> {
@@ -320,39 +399,51 @@ public class WebViewActivity extends Activity {
             Log.d(TAG, "Profile result: " + result);
 
             if (result != null &&
-                    result.contains("PROFILE_CLICKED")) {
+                    (result.contains("PROFILE_SELECTOR_CLICKED") ||
+                     result.contains("TOP_RIGHT_ICON_CLICKED"))) {
 
                 profileClickAttempted = true;
 
+                Toast.makeText(
+                        this,
+                        "Profile icon clicked",
+                        Toast.LENGTH_SHORT
+                ).show();
+
                 handler.postDelayed(
                         this::waitForLoginFields,
-                        1200
+                        1500
                 );
 
             } else {
 
                 Toast.makeText(
                         this,
-                        "Profile icon not identified. Please open Login manually.",
+                        "Profile icon not found. Please open Login manually.",
                         Toast.LENGTH_LONG
                 ).show();
             }
         });
     }
 
-    // Step 3: Wait for the Login popup fields to appear.
+    // ==========================================
+    // 6. WAIT FOR LOGIN POPUP
+    // ==========================================
+
     private void waitForLoginFields() {
 
         if (credentialsFilled) {
             return;
         }
 
-        if (userId == null || userId.isEmpty() ||
-                password == null || password.isEmpty()) {
+        if (userId == null ||
+                userId.trim().isEmpty() ||
+                password == null ||
+                password.isEmpty()) {
 
             Toast.makeText(
                     this,
-                    "Please select and save an IRCTC account first.",
+                    "Select a saved IRCTC account first",
                     Toast.LENGTH_LONG
             ).show();
 
@@ -364,7 +455,10 @@ public class WebViewActivity extends Activity {
         fillLoginFields();
     }
 
-    // Step 4: Fill visible username and password fields.
+    // ==========================================
+    // 7. FILL USER ID AND PASSWORD
+    // ==========================================
+
     private void fillLoginFields() {
 
         String safeUser = JSONObject.quote(userId);
@@ -374,35 +468,44 @@ public class WebViewActivity extends Activity {
                 "(function() {" +
 
                 " function visible(e) {" +
-                "   return e && e.getClientRects().length > 0 &&" +
-                "   getComputedStyle(e).visibility !== 'hidden' &&" +
-                "   getComputedStyle(e).display !== 'none';" +
+                "   if(!e || !e.getClientRects().length) " +
+                "       return false;" +
+
+                "   var s=getComputedStyle(e);" +
+
+                "   return s.display!=='none' && " +
+                "          s.visibility!=='hidden';" +
                 " }" +
 
                 " var inputs=document.querySelectorAll('input');" +
+
                 " var user=null;" +
                 " var pass=null;" +
 
                 " for(var i=0;i<inputs.length;i++) {" +
+
                 "   var e=inputs[i];" +
+
                 "   if(!visible(e)) continue;" +
 
                 "   var hint=(" +
-                "     (e.placeholder||'')+' '+ " +
-                "     (e.getAttribute('aria-label')||'')+' '+ " +
-                "     (e.getAttribute('formcontrolname')||'')+' '+ " +
-                "     (e.name||'')+' '+(e.id||'')" +
+                "       (e.placeholder||'')+' '+ " +
+                "       (e.getAttribute('aria-label')||'')+' '+ " +
+                "       (e.getAttribute('formcontrolname')||'')+' '+ " +
+                "       (e.name||'')+' '+ " +
+                "       (e.id||'')" +
                 "   ).toLowerCase();" +
 
                 "   if(e.type==='password') {" +
-                "     pass=e;" +
+                "       pass=e;" +
                 "   } else if(" +
-                "     e.type==='text' || e.type==='email'" +
+                "       e.type==='text' || e.type==='email'" +
                 "   ) {" +
-                "     if(hint.indexOf('user')>=0 ||" +
-                "        hint.indexOf('login')>=0) {" +
-                "       user=e;" +
-                "     }" +
+
+                "       if(hint.indexOf('user')>=0 || " +
+                "          hint.indexOf('login')>=0) {" +
+                "           user=e;" +
+                "       }" +
                 "   }" +
                 " }" +
 
@@ -411,16 +514,21 @@ public class WebViewActivity extends Activity {
                 " }" +
 
                 " function setValue(el,value) {" +
+
                 "   var proto=Object.getPrototypeOf(el);" +
+
                 "   var desc=Object.getOwnPropertyDescriptor(" +
                 "       proto,'value');" +
+
                 "   if(desc && desc.set) {" +
-                "     desc.set.call(el,value);" +
+                "       desc.set.call(el,value);" +
                 "   } else {" +
-                "     el.value=value;" +
+                "       el.value=value;" +
                 "   }" +
+
                 "   el.dispatchEvent(new Event(" +
                 "       'input',{bubbles:true}));" +
+
                 "   el.dispatchEvent(new Event(" +
                 "       'change',{bubbles:true}));" +
                 " }" +
@@ -433,19 +541,18 @@ public class WebViewActivity extends Activity {
 
         webView.evaluateJavascript(js, result -> {
 
-            Log.d(TAG, "Login field result: " + result);
+            Log.d(TAG, "Login fields: " + result);
 
             if (result != null &&
                     result.contains("LOGIN_FIELDS_FILLED")) {
 
                 credentialsFilled = true;
 
-                // Clear Java password after filling.
                 password = "";
 
                 Toast.makeText(
                         this,
-                        "IRCTC ID and Password filled. Check the page and continue manually.",
+                        "ID and Password filled. Complete verification and Sign In manually.",
                         Toast.LENGTH_LONG
                 ).show();
 
@@ -458,26 +565,38 @@ public class WebViewActivity extends Activity {
 
             } else {
 
+                password = "";
+
                 Toast.makeText(
                         this,
-                        "Login fields not found. Please enter details manually.",
+                        "Login fields not identified. Please enter them manually.",
                         Toast.LENGTH_LONG
                 ).show();
-
-                password = "";
             }
         });
     }
 
+    // ==========================================
+    // 8. BACK BUTTON
+    // ==========================================
+
     @Override
     public void onBackPressed() {
 
-        if (webView != null && webView.canGoBack()) {
+        if (webView != null &&
+                webView.canGoBack()) {
+
             webView.goBack();
+
         } else {
+
             super.onBackPressed();
         }
     }
+
+    // ==========================================
+    // 9. DESTROY WEBVIEW
+    // ==========================================
 
     @Override
     protected void onDestroy() {
@@ -485,18 +604,18 @@ public class WebViewActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
 
         if (webView != null) {
+
             webView.stopLoading();
             webView.loadUrl("about:blank");
             webView.clearHistory();
             webView.removeAllViews();
             webView.destroy();
+
             webView = null;
         }
 
-        // Do not keep the password in memory longer than needed.
         password = "";
 
         super.onDestroy();
     }
 }
-
