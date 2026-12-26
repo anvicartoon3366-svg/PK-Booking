@@ -1,4 +1,3 @@
-
 package com.pk.booking;
 
 import android.annotation.SuppressLint;
@@ -36,12 +35,18 @@ public class WebViewActivity extends Activity {
     private String userId = "";
     private String password = "";
 
+    private String fromStation = "";
+    private String toStation = "";
+    private String journeyDate = "";
+
     private boolean englishClicked = false;
     private boolean profileClicked = false;
     private boolean loginMenuClicked = false;
     private boolean loginFilled = false;
     private boolean signInClicked = false;
     private boolean watcherStarted = false;
+
+    private boolean inspectionStarted = false;
 
     private int attempts = 0;
 
@@ -61,8 +66,7 @@ public class WebViewActivity extends Activity {
             if (attempts >= MAX_ATTEMPTS) {
 
                 showMessage(
-                        "Login process poora nahi hua. " +
-                        "IRCTC page check karein."
+                        "Login process poora nahi hua. IRCTC page check karein."
                 );
 
                 return;
@@ -105,6 +109,23 @@ public class WebViewActivity extends Activity {
         if (!loadSelectedAccount()) {
             return;
         }
+
+        fromStation =
+                getIntent().getStringExtra("from_station");
+
+        toStation =
+                getIntent().getStringExtra("to_station");
+
+        journeyDate =
+                getIntent().getStringExtra("journey_date");
+
+        if (fromStation == null) fromStation = "";
+        if (toStation == null) toStation = "";
+        if (journeyDate == null) journeyDate = "";
+
+        Log.d(TAG, "FROM STATION: " + fromStation);
+        Log.d(TAG, "TO STATION: " + toStation);
+        Log.d(TAG, "JOURNEY DATE: " + journeyDate);
 
         webView = new WebView(this);
         setContentView(webView);
@@ -229,7 +250,7 @@ public class WebViewActivity extends Activity {
         }
     }
 
-    // NEXT STEP
+    // NEXT LOGIN ATTEMPT
     private void scheduleNextAttempt() {
 
         if (webView != null &&
@@ -274,13 +295,11 @@ public class WebViewActivity extends Activity {
             scheduleNextAttempt();
         });
     }
-
-    // STEP 2: PROFILE ICON
+        // STEP 2: PROFILE ICON
     private void clickProfileIcon() {
 
         String js =
                 "(function() {" +
-
                 " function visible(e) {" +
                 "  var r=e.getBoundingClientRect();" +
                 "  var s=getComputedStyle(e);" +
@@ -288,12 +307,9 @@ public class WebViewActivity extends Activity {
                 "   s.display!=='none' &&" +
                 "   s.visibility!=='hidden';" +
                 " }" +
-
                 " var els=Array.from(document.querySelectorAll(" +
                 " 'button,a,[role=button]'));" +
-
                 " var named=[];" +
-
                 " for(var e of els) {" +
                 "  if(!visible(e)) continue;" +
                 "  var t=(" +
@@ -302,21 +318,17 @@ public class WebViewActivity extends Activity {
                 "   (e.getAttribute('title')||'')+' '+ " +
                 "   (e.className||'')" +
                 "  ).toString().toLowerCase();" +
-
                 "  if(t.includes('profile') ||" +
                 "     t.includes('account') ||" +
                 "     t.includes('user')) {" +
                 "   named.push(e);" +
                 "  }" +
                 " }" +
-
                 " if(named.length>0) {" +
                 "  named[0].click();" +
                 "  return 'PROFILE_CLICKED';" +
                 " }" +
-
                 " var top=[];" +
-
                 " for(var e of els) {" +
                 "  if(!visible(e)) continue;" +
                 "  var r=e.getBoundingClientRect();" +
@@ -325,7 +337,6 @@ public class WebViewActivity extends Activity {
                 "   (e.getAttribute('aria-label')||'')+' '+ " +
                 "   (e.getAttribute('title')||'')" +
                 "  ).toLowerCase();" +
-
                 "  if(r.top<250 &&" +
                 "     r.right>innerWidth*0.65 &&" +
                 "     !t.includes('notification') &&" +
@@ -333,7 +344,6 @@ public class WebViewActivity extends Activity {
                 "   top.push(e);" +
                 "  }" +
                 " }" +
-
                 " if(top.length>0) {" +
                 "  top.sort(function(a,b) {" +
                 "   return b.getBoundingClientRect().right -" +
@@ -342,7 +352,6 @@ public class WebViewActivity extends Activity {
                 "  top[0].click();" +
                 "  return 'PROFILE_FALLBACK_CLICKED';" +
                 " }" +
-
                 " return 'PROFILE_NOT_FOUND';" +
                 "})();";
 
@@ -366,7 +375,6 @@ public class WebViewActivity extends Activity {
 
         String js =
                 "(function() {" +
-
                 " function visible(e) {" +
                 "  var r=e.getBoundingClientRect();" +
                 "  var s=getComputedStyle(e);" +
@@ -374,16 +382,12 @@ public class WebViewActivity extends Activity {
                 "   s.display!=='none' &&" +
                 "   s.visibility!=='hidden';" +
                 " }" +
-
                 " var els=document.querySelectorAll(" +
                 " 'button,a,[role=button],li,span');" +
-
                 " for(var e of els) {" +
                 "  if(!visible(e)) continue;" +
-
                 "  var t=(e.innerText||e.textContent||'')" +
                 "   .trim().toLowerCase();" +
-
                 "  if(t==='login' ||" +
                 "     t==='log in' ||" +
                 "     t==='login/register' ||" +
@@ -392,7 +396,6 @@ public class WebViewActivity extends Activity {
                 "   return 'LOGIN_MENU_CLICKED';" +
                 "  }" +
                 " }" +
-
                 " return 'LOGIN_MENU_NOT_FOUND';" +
                 "})();";
 
@@ -422,7 +425,6 @@ public class WebViewActivity extends Activity {
 
         String js =
                 "(function() {" +
-
                 " function visible(e) {" +
                 "  var r=e.getBoundingClientRect();" +
                 "  var s=getComputedStyle(e);" +
@@ -430,24 +432,18 @@ public class WebViewActivity extends Activity {
                 "   s.display!=='none' &&" +
                 "   s.visibility!=='hidden';" +
                 " }" +
-
                 " var inputs=Array.from(" +
                 "  document.querySelectorAll('input')" +
                 " ).filter(visible);" +
-
                 " var pass=null;" +
-
                 " for(var e of inputs) {" +
                 "  if((e.type||'').toLowerCase()==='password') {" +
                 "   pass=e;" +
                 "   break;" +
                 "  }" +
                 " }" +
-
                 " if(!pass) return 'PASSWORD_NOT_FOUND';" +
-
                 " var container=pass.closest('form');" +
-
                 " if(!container) {" +
                 "  container=pass.parentElement;" +
                 "  for(var i=0;i<6 && container;i++) {" +
@@ -456,26 +452,19 @@ public class WebViewActivity extends Activity {
                 "   container=container.parentElement;" +
                 "  }" +
                 " }" +
-
                 " if(!container) return 'FORM_NOT_FOUND';" +
-
                 " var candidates=Array.from(" +
                 "  container.querySelectorAll('input')" +
                 " ).filter(visible);" +
-
                 " var user=null;" +
-
                 " for(var e of candidates) {" +
                 "  if(e===pass) continue;" +
-
                 "  var type=(e.type||'').toLowerCase();" +
-
                 "  var info=(" +
                 "   (e.name||'')+' '+(e.id||'')+' '+ " +
                 "   (e.placeholder||'')+' '+ " +
                 "   (e.getAttribute('aria-label')||'')" +
                 "  ).toLowerCase();" +
-
                 "  if((type==='text' || type==='email') &&" +
                 "     (info.includes('user') ||" +
                 "      info.includes('login') ||" +
@@ -484,7 +473,6 @@ public class WebViewActivity extends Activity {
                 "   break;" +
                 "  }" +
                 " }" +
-
                 " if(!user) {" +
                 "  for(var e of candidates) {" +
                 "   var type=(e.type||'').toLowerCase();" +
@@ -495,9 +483,7 @@ public class WebViewActivity extends Activity {
                 "   }" +
                 "  }" +
                 " }" +
-
                 " if(!user) return 'USER_NOT_FOUND';" +
-
                 " function setValue(e,v) {" +
                 "  var setter=Object.getOwnPropertyDescriptor(" +
                 "   HTMLInputElement.prototype,'value').set;" +
@@ -509,10 +495,8 @@ public class WebViewActivity extends Activity {
                 "  e.dispatchEvent(new Event(" +
                 "   'blur',{bubbles:true}));" +
                 " }" +
-
                 " setValue(user," + safeUser + ");" +
                 " setValue(pass," + safePassword + ");" +
-
                 " return 'LOGIN_FILLED';" +
                 "})();";
 
@@ -524,7 +508,6 @@ public class WebViewActivity extends Activity {
                     value.contains("LOGIN_FILLED")) {
 
                 loginFilled = true;
-
                 password = "";
 
                 showMessage(
@@ -541,7 +524,6 @@ public class WebViewActivity extends Activity {
 
         String js =
                 "(function() {" +
-
                 " function visible(e) {" +
                 "  var r=e.getBoundingClientRect();" +
                 "  var s=getComputedStyle(e);" +
@@ -549,46 +531,34 @@ public class WebViewActivity extends Activity {
                 "   s.display!=='none' &&" +
                 "   s.visibility!=='hidden';" +
                 " }" +
-
                 " var pass=Array.from(" +
                 "  document.querySelectorAll(" +
                 "   'input[type=password]'" +
                 "  )" +
                 " ).find(visible);" +
-
                 " if(!pass) return 'LOGIN_POPUP_NOT_FOUND';" +
-
                 " if(!pass.value) return 'PASSWORD_EMPTY';" +
-
                 " var els=Array.from(" +
                 "  document.querySelectorAll(" +
                 "   'button,input[type=submit],[role=button],a'" +
                 "  )" +
                 " ).filter(visible);" +
-
                 " var signIn=null;" +
-
                 " for(var e of els) {" +
                 "  var t=(" +
                 "   (e.innerText||e.textContent||e.value||'')" +
                 "  ).trim().replace(/\\s+/g,' ').toLowerCase();" +
-
                 "  if(t==='sign in' || t==='signin') {" +
                 "   signIn=e;" +
                 "   break;" +
                 "  }" +
                 " }" +
-
                 " if(!signIn) return 'SIGN_IN_NOT_FOUND';" +
-
                 " if(signIn.disabled ||" +
                 "    signIn.getAttribute('aria-disabled')==='true')" +
                 "  return 'SIGN_IN_DISABLED';" +
-
                 " signIn.click();" +
-
                 " return 'SIGN_IN_CLICKED';" +
-
                 "})();";
 
         webView.evaluateJavascript(js, value -> {
@@ -599,23 +569,136 @@ public class WebViewActivity extends Activity {
                     value.contains("SIGN_IN_CLICKED")) {
 
                 signInClicked = true;
-
                 password = "";
 
                 showMessage(
                         "IRCTC SIGN IN button click ho gaya."
                 );
 
-            } else {
+                handler.postDelayed(
+                        this::waitForTrainSearchPage,
+                        4000
+                );
 
-                Log.d(TAG, "SIGN IN waiting: " + value);
+            } else {
 
                 scheduleNextAttempt();
             }
         });
     }
+        // WAIT FOR LOGIN PAGE TO FINISH
+    private void waitForTrainSearchPage() {
 
-    // TOAST MESSAGE
+        if (webView == null || isFinishing() ||
+                inspectionStarted) {
+            return;
+        }
+
+        String js =
+                "(function(){"
+              + "var pass=document.querySelector("
+              + "'input[type=password]');"
+              + "var text=(document.body.innerText||'').toLowerCase();"
+              + "var hasFrom=text.includes('from');"
+              + "var hasTo=text.includes('to');"
+              + "return (!pass && hasFrom && hasTo)"
+              + "?'SEARCH_PAGE_READY':'WAIT';"
+              + "})();";
+
+        webView.evaluateJavascript(js, value -> {
+
+            Log.d(TAG, "Post login check: " + value);
+
+            if (value != null &&
+                    value.contains("SEARCH_PAGE_READY")) {
+
+                inspectionStarted = true;
+
+                inspectTrainSearchPage();
+
+            } else {
+
+                handler.postDelayed(
+                        this::waitForTrainSearchPage,
+                        2500
+                );
+            }
+        });
+    }
+
+    // INSPECT IRCTC TRAIN SEARCH PAGE
+    private void inspectTrainSearchPage() {
+
+        if (webView == null || isFinishing()) {
+            return;
+        }
+
+        String js =
+                "(function(){"
+              + "var result={"
+              + "url:location.href,"
+              + "title:document.title,"
+              + "inputs:[],"
+              + "buttons:[],"
+              + "options:[]"
+              + "};"
+
+              + "function visible(e){"
+              + "var r=e.getBoundingClientRect();"
+              + "var s=getComputedStyle(e);"
+              + "return r.width>0&&r.height>0"
+              + "&&s.display!=='none'"
+              + "&&s.visibility!=='hidden';"
+              + "}"
+
+              + "document.querySelectorAll('input').forEach(function(e){"
+              + "if(visible(e)){"
+              + "result.inputs.push({"
+              + "type:e.type,"
+              + "value:e.value,"
+              + "placeholder:e.placeholder,"
+              + "name:e.name,"
+              + "id:e.id,"
+              + "aria:e.getAttribute('aria-label'),"
+              + "className:String(e.className)"
+              + "});"
+              + "}"
+              + "});"
+
+              + "document.querySelectorAll('button,[role=button],a').forEach(function(e){"
+              + "if(visible(e)){"
+              + "result.buttons.push({"
+              + "text:(e.innerText||e.textContent||'').trim(),"
+              + "aria:e.getAttribute('aria-label'),"
+              + "title:e.title,"
+              + "className:String(e.className)"
+              + "});"
+              + "}"
+              + "});"
+
+              + "document.querySelectorAll('li,[role=option],.ui-autocomplete li').forEach(function(e){"
+              + "if(visible(e)){"
+              + "result.options.push({"
+              + "text:(e.innerText||e.textContent||'').trim(),"
+              + "className:String(e.className)"
+              + "});"
+              + "}"
+              + "});"
+
+              + "return JSON.stringify(result);"
+              + "})();";
+
+        webView.evaluateJavascript(js, value -> {
+
+            Log.d(TAG, "IRCTC TRAIN PAGE DOM: " + value);
+
+            showMessage(
+                    "Train Search inspection complete. Logcat check karein."
+            );
+        });
+    }
+
+    // SHOW MESSAGE
     private void showMessage(String message) {
 
         Toast.makeText(
