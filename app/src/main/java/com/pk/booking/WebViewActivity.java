@@ -21,6 +21,7 @@ import java.util.List;
 public class WebViewActivity extends Activity {
 
     private static final String TAG = "PK_BOOKING";
+
     private static final String IRCTC_URL =
             "https://www.irctc.co.in/nget/train-search";
 
@@ -28,6 +29,7 @@ public class WebViewActivity extends Activity {
     private static final int MAX_ATTEMPTS = 120;
 
     private WebView webView;
+
     private final Handler handler =
             new Handler(Looper.getMainLooper());
 
@@ -44,6 +46,7 @@ public class WebViewActivity extends Activity {
     private int attempts = 0;
 
     private final Runnable loginWatcher = new Runnable() {
+
         @Override
         public void run() {
 
@@ -56,9 +59,12 @@ public class WebViewActivity extends Activity {
             }
 
             if (attempts >= MAX_ATTEMPTS) {
+
                 showMessage(
-                        "Login process poora nahi hua. IRCTC page manually check karein."
+                        "Login process poora nahi hua. " +
+                        "IRCTC page check karein."
                 );
+
                 return;
             }
 
@@ -85,7 +91,7 @@ public class WebViewActivity extends Activity {
             }
 
             if (!signInClicked) {
-                clickSignInAfterCaptcha();
+                clickSignIn();
             }
         }
     };
@@ -93,6 +99,7 @@ public class WebViewActivity extends Activity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
 
         if (!loadSelectedAccount()) {
@@ -134,6 +141,7 @@ public class WebViewActivity extends Activity {
                     WebView view,
                     String url
             ) {
+
                 super.onPageFinished(view, url);
 
                 Log.d(TAG, "Page loaded: " + url);
@@ -144,6 +152,7 @@ public class WebViewActivity extends Activity {
                         )) {
 
                     if (!watcherStarted) {
+
                         watcherStarted = true;
 
                         handler.postDelayed(
@@ -158,9 +167,11 @@ public class WebViewActivity extends Activity {
         webView.loadUrl(IRCTC_URL);
     }
 
+    // LOAD SAVED SECURE ACCOUNT
     private boolean loadSelectedAccount() {
 
         try {
+
             IrctcAccountStore accountStore =
                     new IrctcAccountStore(this);
 
@@ -210,7 +221,7 @@ public class WebViewActivity extends Activity {
             Log.e(TAG, "Account loading failed", e);
 
             showMessage(
-                    "Secure IRCTC account load nahi hua."
+                    "Secure account load nahi hua."
             );
 
             finish();
@@ -218,6 +229,7 @@ public class WebViewActivity extends Activity {
         }
     }
 
+    // NEXT STEP
     private void scheduleNextAttempt() {
 
         if (webView != null &&
@@ -231,7 +243,7 @@ public class WebViewActivity extends Activity {
         }
     }
 
-    // STEP 1: English select
+    // STEP 1: ENGLISH
     private void clickEnglish() {
 
         String js =
@@ -263,7 +275,7 @@ public class WebViewActivity extends Activity {
         });
     }
 
-    // STEP 2: Header profile icon click
+    // STEP 2: PROFILE ICON
     private void clickProfileIcon() {
 
         String js =
@@ -303,8 +315,6 @@ public class WebViewActivity extends Activity {
                 "  return 'PROFILE_CLICKED';" +
                 " }" +
 
-                // Screenshot header fallback:
-                // rightmost top header button is profile icon.
                 " var top=[];" +
 
                 " for(var e of els) {" +
@@ -316,10 +326,10 @@ public class WebViewActivity extends Activity {
                 "   (e.getAttribute('title')||'')" +
                 "  ).toLowerCase();" +
 
-                "  if(r.top<250 && r.right>innerWidth*0.65 &&" +
+                "  if(r.top<250 &&" +
+                "     r.right>innerWidth*0.65 &&" +
                 "     !t.includes('notification') &&" +
-                "     !t.includes('bell') &&" +
-                "     !t.includes('language')) {" +
+                "     !t.includes('bell')) {" +
                 "   top.push(e);" +
                 "  }" +
                 " }" +
@@ -338,7 +348,7 @@ public class WebViewActivity extends Activity {
 
         webView.evaluateJavascript(js, value -> {
 
-            Log.d(TAG, "Profile result: " + value);
+            Log.d(TAG, "Profile: " + value);
 
             if (value != null &&
                     (value.contains("PROFILE_CLICKED") ||
@@ -351,7 +361,7 @@ public class WebViewActivity extends Activity {
         });
     }
 
-    // STEP 3: Login/Register menu click
+    // STEP 3: LOGIN MENU
     private void clickLoginMenu() {
 
         String js =
@@ -374,7 +384,8 @@ public class WebViewActivity extends Activity {
                 "  var t=(e.innerText||e.textContent||'')" +
                 "   .trim().toLowerCase();" +
 
-                "  if(t==='login' || t==='log in' ||" +
+                "  if(t==='login' ||" +
+                "     t==='log in' ||" +
                 "     t==='login/register' ||" +
                 "     t==='login / register') {" +
                 "   e.click();" +
@@ -399,7 +410,7 @@ public class WebViewActivity extends Activity {
         });
     }
 
-    // STEP 4: Fill IRCTC ID and Password
+    // STEP 4: FILL ID AND PASSWORD
     private void fillLoginDetails() {
 
         if (userId.isEmpty() || password.isEmpty()) {
@@ -507,31 +518,26 @@ public class WebViewActivity extends Activity {
 
         webView.evaluateJavascript(js, value -> {
 
-            Log.d(TAG, "Autofill result: " + value);
+            Log.d(TAG, "Autofill: " + value);
 
             if (value != null &&
                     value.contains("LOGIN_FILLED")) {
 
                 loginFilled = true;
 
-                // Password is cleared from Java memory.
                 password = "";
 
                 showMessage(
-                        "IRCTC ID aur Password fill ho gaye. " +
-                        "Ab CAPTCHA khud bharein. " +
-                        "CAPTCHA bharne ke baad SIGN IN click hoga."
+                        "IRCTC ID aur Password fill ho gaye."
                 );
-
             }
 
             scheduleNextAttempt();
         });
     }
 
-    // STEP 5: Click main IRCTC SIGN IN only after CAPTCHA
-    // has been entered and the button is enabled.
-    private void clickSignInAfterCaptcha() {
+    // STEP 5: CLICK MAIN SIGN IN
+    private void clickSignIn() {
 
         String js =
                 "(function() {" +
@@ -544,55 +550,31 @@ public class WebViewActivity extends Activity {
                 "   s.visibility!=='hidden';" +
                 " }" +
 
-                " var pass=document.querySelector(" +
-                "  'input[type=password]');" +
+                " var pass=Array.from(" +
+                "  document.querySelectorAll(" +
+                "   'input[type=password]'" +
+                "  )" +
+                " ).find(visible);" +
 
-                " if(!pass || !visible(pass))" +
-                "  return 'LOGIN_FORM_MISSING';" +
+                " if(!pass) return 'LOGIN_POPUP_NOT_FOUND';" +
 
-                " var form=pass.closest('form');" +
+                " if(!pass.value) return 'PASSWORD_EMPTY';" +
 
-                " if(!form) return 'FORM_NOT_FOUND';" +
-
-                " var inputs=Array.from(" +
-                "  form.querySelectorAll('input')" +
-                " ).filter(visible);" +
-
-                " var captcha=null;" +
-
-                " for(var e of inputs) {" +
-                "  var info=(" +
-                "   (e.name||'')+' '+(e.id||'')+' '+ " +
-                "   (e.placeholder||'')+' '+ " +
-                "   (e.getAttribute('aria-label')||'')" +
-                "  ).toLowerCase();" +
-
-                "  if(info.includes('captcha')) {" +
-                "   captcha=e;" +
-                "   break;" +
-                "  }" +
-                " }" +
-
-                " if(!captcha) return 'CAPTCHA_FIELD_NOT_FOUND';" +
-
-                " if(!captcha.value || !captcha.value.trim())" +
-                "  return 'CAPTCHA_EMPTY';" +
-
-                " var buttons=Array.from(" +
-                "  form.querySelectorAll(" +
-                "   'button,input[type=submit],[role=button]'" +
+                " var els=Array.from(" +
+                "  document.querySelectorAll(" +
+                "   'button,input[type=submit],[role=button],a'" +
                 "  )" +
                 " ).filter(visible);" +
 
                 " var signIn=null;" +
 
-                " for(var b of buttons) {" +
+                " for(var e of els) {" +
                 "  var t=(" +
-                "   (b.innerText||b.textContent||b.value||'')" +
-                "  ).trim().toLowerCase();" +
+                "   (e.innerText||e.textContent||e.value||'')" +
+                "  ).trim().replace(/\\s+/g,' ').toLowerCase();" +
 
                 "  if(t==='sign in' || t==='signin') {" +
-                "   signIn=b;" +
+                "   signIn=e;" +
                 "   break;" +
                 "  }" +
                 " }" +
@@ -606,33 +588,34 @@ public class WebViewActivity extends Activity {
                 " signIn.click();" +
 
                 " return 'SIGN_IN_CLICKED';" +
+
                 "})();";
 
         webView.evaluateJavascript(js, value -> {
 
-            Log.d(TAG, "Sign In result: " + value);
+            Log.d(TAG, "SIGN IN result: " + value);
 
             if (value != null &&
                     value.contains("SIGN_IN_CLICKED")) {
 
                 signInClicked = true;
 
-                showMessage(
-                        "IRCTC SIGN IN button click ho gaya. " +
-                        "Agar OTP aaye to OTP khud bharein."
-                );
-
                 password = "";
+
+                showMessage(
+                        "IRCTC SIGN IN button click ho gaya."
+                );
 
             } else {
 
-                // Keep checking until CAPTCHA is entered
-                // and IRCTC enables its own Sign In button.
+                Log.d(TAG, "SIGN IN waiting: " + value);
+
                 scheduleNextAttempt();
             }
         });
     }
 
+    // TOAST MESSAGE
     private void showMessage(String message) {
 
         Toast.makeText(
@@ -642,6 +625,7 @@ public class WebViewActivity extends Activity {
         ).show();
     }
 
+    // BACK BUTTON
     @Override
     public void onBackPressed() {
 
@@ -656,6 +640,7 @@ public class WebViewActivity extends Activity {
         }
     }
 
+    // CLEANUP
     @Override
     protected void onDestroy() {
 
