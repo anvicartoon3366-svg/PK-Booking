@@ -1,4 +1,3 @@
-
 package com.pk.booking;
 
 import android.os.Handler;
@@ -12,30 +11,27 @@ import org.json.JSONObject;
 public class IrctcJourneyAutomation {
 
     private static final String TAG = "PK_JOURNEY";
-
-    private static final long STEP_DELAY = 1500L;
-    private static final int MAX_ATTEMPTS = 20;
+    private static final long RETRY_DELAY = 700L;
+    private static final int MAX_RETRIES = 20;
 
     public interface Listener {
         void onJourneyCompleted();
-
         void onJourneyError(String message);
     }
 
     private final WebView webView;
     private final JSONObject journey;
     private final Listener listener;
-    private final Handler handler;
-
-    private int attempts = 0;
-    private boolean running = false;
-    private boolean completed = false;
+    private final Handler handler =
+            new Handler(Looper.getMainLooper());
 
     private String from = "";
     private String to = "";
     private String date = "";
-    private String travelClass = "";
-    private String quota = "";
+
+    private boolean running = false;
+    private boolean completed = false;
+    private int retryCount = 0;
 
     public IrctcJourneyAutomation(
             WebView webView,
@@ -46,249 +42,235 @@ public class IrctcJourneyAutomation {
         this.journey = journey;
         this.listener = listener;
 
-        this.handler = new Handler(
-                Looper.getMainLooper()
-        );
-
-        readJourneyDetails();
-    }
-
-    private void readJourneyDetails() {
-
-        if (journey == null) {
-            return;
+        if (journey != null) {
+            from = journey.optString("from", "").trim();
+            to = journey.optString("to", "").trim();
+            date = journey.optString("date", "").trim();
         }
-
-        from = journey.optString("from", "").trim();
-        to = journey.optString("to", "").trim();
-        date = journey.optString("date", "").trim();
-
-        travelClass = journey.optString(
-                "travelClass",
-                journey.optString("class", "")
-        ).trim();
-
-        quota = journey.optString("quota", "").trim();
     }
 
     public void start() {
 
-        if (running || completed) {
-            return;
-        }
+        if (running || completed) return;
 
         if (webView == null) {
-            fail("WebView available nahi hai.");
+            fail("WebView nahi mila.");
             return;
         }
 
         if (from.isEmpty() || to.isEmpty() || date.isEmpty()) {
-            fail("From, To ya Date khali hai.");
+            fail("Saved From, To ya Date khali hai.");
             return;
         }
 
         running = true;
-        attempts = 0;
+        retryCount = 0;
 
         Log.d(TAG, "Journey automation started");
 
-        waitForJourneyPage();
+        waitForJourneyFields();
     }
 
-    private void waitForJourneyPage() {
+    private void waitForJourneyFields() {
 
-        if (!running) {
+        if (!running) return;
+
+        if (retryCount >= MAX_RETRIES) {
+            fail("IRCTC station fields nahi mile. Manual check karein.");
             return;
         }
 
-        if (attempts >= MAX_ATTEMPTS) {
-            fail("IRCTC Journey Search page nahi mili.");
+        retryCount++;
+
+        String js =
+                "(function(){"
+                + "function visible(e){"
+                + "if(!e)return false;"
+                + "var r=e.getBoundingClientRect();"
+                + "var s=getComputedStyle(e);"
+                + "return r.width>0&&r.height>0&&"
+                + "s.display!=='none'&&s.visibility!=='hidden';"
+                + "}"
+                + "var a=document.querySelector('#origin');"
+                + "var b=document.querySelector('#destination');"
+                + "if(a&&b&&visible(a)&&visible(b))return 'READY';"
+                + "var inputs=[...document.querySelectorAll('input')]"
+                + ".filter(visible);"
+                + "var f=inputs.find(e=>"
+                + "/from|origin|boarding/i.test("
+                + "(e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')+' '+e.id));"
+                + "var t=inputs.find(e=>"
+                + "/to|destination|arrival/i.test("
+                + "(e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')+' '+e.id));"
+                + "return f&&t?'READY':'WAIT';"
+                + "})();";
+
+        evaluate(js, result -> {
+
+            if (has(result, "READY")) {
+                retryCount = 0;
+                fillStation(true);
+            } else {
+                handler.postDelayed(
+                        this::waitForJourneyFields,
+                        RETRY_DELAY
+                );
+            }
+        });
+    }
+
+    private void fillStation(boolean isFrom) {
+
+        if (!running) return;
+
+        String station = isFrom ? from : to;
+        String safeValue = JSONObject.quote(station);
+
+        String js =
+                "(function(){"
+                + "function visible(e){"
+                + "if(!e)return false;"
+                + "var r=e.getBoundingClientRect();"
+                + "var s=getComputedStyle(e);"
+                + "return r.width>0&&r.height>0&&"
+                + "s.display!=='none'&&s.visibility!=='hidden';"
+                + "}"
+                + "var selector="
+                + JSONObject.quote(isFrom ? "#origin" : "#destination")
+                + ";"
+                + "var e=document.querySelector(selector);"
+                + "if(!e){"
+                + "var inputs=[...document.querySelectorAll('input')]"
+                + ".filter(visible);"
+                + "e=inputs.find(x=>"
+                + (isFrom
+                    ? "/from|origin|boarding/i.test((x.placeholder||'')+' '+(x.getAttribute('aria-label')||'')+' '+x.id)"
+                    : "/to|destination|arrival/i.test((x.placeholder||'')+' '+(x.getAttribute('aria-label')||'')+' '+x.id)")
+                + ");"
+                + "}"
+                + "if(!e)return 'FIELD_NOT_FOUND';"
+                + "var d=Object.getOwnPropertyDescriptor("
+                + "HTMLInputElement.prototype,'value');"
+                + "if(!d||!d.set)return 'SETTER_MISSING';"
+                + "e.focus();"
+                + "d.set.call(e," + safeValue + ");"
+                + "e.dispatchEvent(new Event('input',{bubbles:true}));"
+                + "e.dispatchEvent(new Event('change',{bubbles:true}));"
+                + "e.dispatchEvent(new KeyboardEvent('keyup',{bubbles:true,key:'a'}));"
+                + "return 'FILLED';"
+                + "})();";
+
+        evaluate(js, result -> {
+
+            if (has(result, "FILLED")) {
+                retryCount = 0;
+                waitForSuggestion(isFrom);
+            } else {
+                fail((isFrom ? "From" : "To")
+                        + " field nahi mila: " + result);
+            }
+        });
+}
+    private void waitForSuggestion(boolean isFrom) {
+
+        if (!running) return;
+
+        if (retryCount >= MAX_RETRIES) {
+            fail((isFrom ? "From" : "To")
+                    + " station ki suggestion nahi mili.");
             return;
         }
 
-        attempts++;
+        retryCount++;
+
+        String station = isFrom ? from : to;
+        String safeValue = JSONObject.quote(station);
 
         String js =
                 "(function(){"
-                + "var origin=document.querySelector('#origin');"
-                + "var dest=document.querySelector('#destination');"
-                + "if(origin && dest) return 'JOURNEY_PAGE_READY';"
-                + "return 'WAIT';"
-                + "})();";
-
-        evaluate(js, result -> {
-
-            if (result != null &&
-                    result.contains("JOURNEY_PAGE_READY")) {
-
-                attempts = 0;
-                fillFromStation();
-
-            } else {
-
-                handler.postDelayed(
-                        this::waitForJourneyPage,
-                        STEP_DELAY
-                );
-            }
-        });
-    }
-
-    private void fillFromStation() {
-
-        String value = JSONObject.quote(from);
-
-        String js =
-                "(function(){"
-                + "var e=document.querySelector('#origin');"
-                + "if(!e) return 'FROM_NOT_FOUND';"
-                + "var d=Object.getOwnPropertyDescriptor("
-                + "HTMLInputElement.prototype,'value');"
-                + "if(!d || !d.set) return 'SETTER_NOT_FOUND';"
-                + "e.focus();"
-                + "d.set.call(e," + value + ");"
-                + "e.dispatchEvent(new Event('input',{bubbles:true}));"
-                + "e.dispatchEvent(new Event('change',{bubbles:true}));"
-                + "return 'FROM_FILLED';"
-                + "})();";
-
-        evaluate(js, result -> {
-
-            if (contains(result, "FROM_FILLED")) {
-
-                handler.postDelayed(
-                        this::selectFromSuggestion,
-                        STEP_DELAY
-                );
-
-            } else {
-                fail("From station fill nahi hua: " + result);
-            }
-        });
-    }
-
-    private void selectFromSuggestion() {
-
-        String value = JSONObject.quote(from);
-
-        String js =
-                "(function(){"
-                + "var wanted=" + value + ".toLowerCase();"
-                + "var items=[...document.querySelectorAll("
-                + "'li,button,[role=option],span')];"
-                + "var found=items.find(e=>{"
+                + "var wanted=" + safeValue + ".trim().toLowerCase();"
+                + "function visible(e){"
+                + "if(!e)return false;"
                 + "var r=e.getBoundingClientRect();"
                 + "var s=getComputedStyle(e);"
-                + "var t=(e.innerText||e.textContent||'')"
+                + "return r.width>0&&r.height>0&&"
+                + "s.display!=='none'&&s.visibility!=='hidden';"
+                + "}"
+                + "var nodes=[...document.querySelectorAll("
+                + "'li,[role=option],.ui-autocomplete li,button,span,div')];"
+                + "var found=null;"
+                + "for(var e of nodes){"
+                + "if(!visible(e))continue;"
+                + "var text=(e.innerText||e.textContent||'')"
                 + ".trim().toLowerCase();"
-                + "return r.width>0 && r.height>0 &&"
-                + "s.display!=='none' &&"
-                + "s.visibility!=='hidden' && t===wanted;"
-                + "});"
-                + "if(!found) return 'FROM_SUGGESTION_NOT_FOUND';"
-                + "found.click();"
-                + "return 'FROM_SELECTED';"
+                + "if(!text||text.length>100)continue;"
+                + "if(text===wanted || text.startsWith(wanted+' ')"
+                + "|| text.startsWith(wanted+'(')){"
+                + "found=e;break;"
+                + "}"
+                + "}"
+                + "if(!found)return 'SUGGESTION_WAIT';"
+                + "var target=found.closest('li,[role=option]')||found;"
+                + "target.click();"
+                + "return 'SELECTED';"
                 + "})();";
 
         evaluate(js, result -> {
 
-            if (contains(result, "FROM_SELECTED")) {
+            if (has(result, "SELECTED")) {
 
-                handler.postDelayed(
-                        this::fillToStation,
-                        STEP_DELAY
-                );
+                retryCount = 0;
 
-            } else {
-                fail("From station suggestion nahi mili. " + result);
-            }
-        });
-    }
-
-    private void fillToStation() {
-
-        String value = JSONObject.quote(to);
-
-        String js =
-                "(function(){"
-                + "var e=document.querySelector('#destination');"
-                + "if(!e) return 'TO_NOT_FOUND';"
-                + "var d=Object.getOwnPropertyDescriptor("
-                + "HTMLInputElement.prototype,'value');"
-                + "if(!d || !d.set) return 'SETTER_NOT_FOUND';"
-                + "e.focus();"
-                + "d.set.call(e," + value + ");"
-                + "e.dispatchEvent(new Event('input',{bubbles:true}));"
-                + "e.dispatchEvent(new Event('change',{bubbles:true}));"
-                + "return 'TO_FILLED';"
-                + "})();";
-
-        evaluate(js, result -> {
-
-            if (contains(result, "TO_FILLED")) {
-
-                handler.postDelayed(
-                        this::selectToSuggestion,
-                        STEP_DELAY
-                );
+                if (isFrom) {
+                    handler.postDelayed(
+                            () -> fillStation(false),
+                            1200L
+                    );
+                } else {
+                    handler.postDelayed(
+                            this::fillJourneyDate,
+                            1200L
+                    );
+                }
 
             } else {
-                fail("To station fill nahi hua: " + result);
-            }
-        });
-    }
-
-    private void selectToSuggestion() {
-
-        String value = JSONObject.quote(to);
-
-        String js =
-                "(function(){"
-                + "var wanted=" + value + ".toLowerCase();"
-                + "var items=[...document.querySelectorAll("
-                + "'li,button,[role=option],span')];"
-                + "var found=items.find(e=>{"
-                + "var r=e.getBoundingClientRect();"
-                + "var s=getComputedStyle(e);"
-                + "var t=(e.innerText||e.textContent||'')"
-                + ".trim().toLowerCase();"
-                + "return r.width>0 && r.height>0 &&"
-                + "s.display!=='none' &&"
-                + "s.visibility!=='hidden' && t===wanted;"
-                + "});"
-                + "if(!found) return 'TO_SUGGESTION_NOT_FOUND';"
-                + "found.click();"
-                + "return 'TO_SELECTED';"
-                + "})();";
-
-        evaluate(js, result -> {
-
-            if (contains(result, "TO_SELECTED")) {
 
                 handler.postDelayed(
-                        this::fillJourneyDate,
-                        STEP_DELAY
+                        () -> waitForSuggestion(isFrom),
+                        RETRY_DELAY
                 );
-
-            } else {
-                fail("To station suggestion nahi mili. " + result);
             }
         });
     }
 
     private void fillJourneyDate() {
 
-        String value = JSONObject.quote(date);
+        if (!running) return;
+
+        String safeDate = JSONObject.quote(date);
 
         String js =
                 "(function(){"
+                + "function visible(e){"
+                + "if(!e)return false;"
+                + "var r=e.getBoundingClientRect();"
+                + "var s=getComputedStyle(e);"
+                + "return r.width>0&&r.height>0&&"
+                + "s.display!=='none'&&s.visibility!=='hidden';"
+                + "}"
                 + "var e=document.querySelector('#jDate');"
-                + "if(!e) return 'DATE_FIELD_NOT_FOUND';"
+                + "if(!e){"
+                + "var inputs=[...document.querySelectorAll('input')]"
+                + ".filter(visible);"
+                + "e=inputs.find(x=>"
+                + "/date|journey/i.test((x.placeholder||'')+' '+x.id));"
+                + "}"
+                + "if(!e)return 'DATE_NOT_FOUND';"
                 + "var d=Object.getOwnPropertyDescriptor("
                 + "HTMLInputElement.prototype,'value');"
-                + "if(!d || !d.set) return 'SETTER_NOT_FOUND';"
+                + "if(!d||!d.set)return 'SETTER_MISSING';"
                 + "e.focus();"
-                + "d.set.call(e," + value + ");"
+                + "d.set.call(e," + safeDate + ");"
                 + "e.dispatchEvent(new Event('input',{bubbles:true}));"
                 + "e.dispatchEvent(new Event('change',{bubbles:true}));"
                 + "return 'DATE_FILLED';"
@@ -296,65 +278,56 @@ public class IrctcJourneyAutomation {
 
         evaluate(js, result -> {
 
-            if (contains(result, "DATE_FILLED")) {
-
+            if (has(result, "DATE_FILLED")) {
                 handler.postDelayed(
-                        this::verifyJourneyFields,
-                        STEP_DELAY
+                        this::verifyFields,
+                        1000L
                 );
-
             } else {
-                fail("Journey Date fill nahi hui: " + result);
+                fail("Date field nahi mila: " + result);
             }
         });
     }
 
-    private void verifyJourneyFields() {
+    private void verifyFields() {
+
+        if (!running) return;
 
         String js =
                 "(function(){"
                 + "var a=document.querySelector('#origin');"
                 + "var b=document.querySelector('#destination');"
                 + "var c=document.querySelector('#jDate');"
-                + "if(!a || !b || !c) return 'FIELD_MISSING';"
-                + "if(!a.value || !b.value || !c.value)"
-                + "return 'FIELD_EMPTY';"
-                + "return 'FIELDS_FILLED';"
+                + "function val(e){return e?(e.value||'').trim():'';}"
+                + "return 'FROM='+val(a)+';TO='+val(b)+';DATE='+val(c);"
                 + "})();";
 
         evaluate(js, result -> {
 
-            if (contains(result, "FIELDS_FILLED")) {
+            Log.d(TAG, "Journey verification: " + result);
 
-                showMessage(
-                        "From, To aur Date fill ho gaye. " +
-                        "Class aur Quota manually check karein."
-                );
+            if (result != null
+                    && result.contains("FROM=")
+                    && result.contains("TO=")
+                    && result.contains("DATE=")
+                    && !result.contains("FROM=;")
+                    && !result.contains("TO=;")
+                    && !result.contains("DATE=;")) {
 
-                // Class aur Quota ko abhi automatically
-                // select nahi kiya ja raha hai.
-                // Search button bhi user manually click karega.
-
-                stop();
-
-                if (listener != null) {
-                    listener.onJourneyCompleted();
-                }
+                complete();
 
             } else {
-                fail("Journey details verify nahi hui: " + result);
+                fail("From, To ya Date verify nahi hua. "
+                        + "IRCTC screen manually check karein.");
             }
         });
     }
-
     private void evaluate(
             String javascript,
             android.webkit.ValueCallback<String> callback
     ) {
 
-        if (!running || webView == null) {
-            return;
-        }
+        if (!running || webView == null) return;
 
         webView.evaluateJavascript(
                 javascript,
@@ -362,25 +335,30 @@ public class IrctcJourneyAutomation {
         );
     }
 
-    private boolean contains(
-            String result,
-            String expected
-    ) {
-        return result != null &&
-                result.contains(expected);
+    private boolean has(String result, String expected) {
+        return result != null && result.contains(expected);
     }
 
-    private void showMessage(String message) {
+    private void complete() {
 
-        if (webView == null) {
-            return;
-        }
+        if (!running) return;
+
+        running = false;
+        completed = true;
+
+        handler.removeCallbacksAndMessages(null);
 
         Toast.makeText(
                 webView.getContext(),
-                message,
+                "Journey details verify ho gayi. Class aur Quota check karke Search manually karein.",
                 Toast.LENGTH_LONG
         ).show();
+
+        if (listener != null) {
+            listener.onJourneyCompleted();
+        }
+
+        Log.d(TAG, "Journey completed");
     }
 
     private void fail(String message) {
