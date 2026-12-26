@@ -257,6 +257,7 @@ public class WebViewActivity extends Activity {
 
         webView.evaluateJavascript(js, callback);
     }
+
     private void clickEnglishOrContinue() {
 
         actionRunning = true;
@@ -296,7 +297,6 @@ public class WebViewActivity extends Activity {
             scheduleNextAttempt();
         });
     }
-
     private void clickProfileIcon() {
 
         actionRunning = true;
@@ -578,11 +578,7 @@ public class WebViewActivity extends Activity {
                 signInClicked = true;
                 actionRunning = false;
 
-                showMessage(
-                        "SIGN IN click ho gaya. " +
-                        "IRCTC verification manually complete karein."
-                );
-
+                // Login monitor start; no extra verification Toast.
                 startLoginMonitor();
 
             } else {
@@ -627,9 +623,8 @@ public class WebViewActivity extends Activity {
                     @Override
                     public void onManualVerificationRequired() {
 
-                        showMessage(
-                                "CAPTCHA/OTP manually complete karein."
-                        );
+                        // PK BOOKING ka apna verification Toast band.
+                        // IRCTC ki original security screen unchanged.
                     }
 
                     @Override
