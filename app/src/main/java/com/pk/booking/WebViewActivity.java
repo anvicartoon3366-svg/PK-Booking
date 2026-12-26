@@ -2,7 +2,6 @@ package com.pk.booking;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.Context;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -114,7 +113,7 @@ public class WebViewActivity extends Activity {
         Log.d(TAG, "TO = " + toStation);
         Log.d(TAG, "DATE = " + journeyDate);
 
-        // Original full-screen WebView. No diagnostic overlay.
+        // Existing full-screen in-app WebView
         webView = new WebView(this);
         setContentView(webView);
 
@@ -357,15 +356,76 @@ public class WebViewActivity extends Activity {
             scheduleNextAttempt();
         });
     }
-                if (value != null &&
+
+    // STEP 4-5: IRCTC ID aur Password Autofill
+    private void fillLoginDetails() {
+
+        if (userId == null || userId.trim().isEmpty() ||
+                password == null || password.isEmpty()) {
+
+            showMessage("IRCTC ID ya Password available nahi hai.");
+            return;
+        }
+
+        String safeUser = JSONObject.quote(userId);
+        String safePassword = JSONObject.quote(password);
+
+        String js =
+                "(function(){" +
+
+                "function visible(e){" +
+                "if(!e)return false;" +
+                "var r=e.getBoundingClientRect();" +
+                "var s=getComputedStyle(e);" +
+                "return r.width>0&&r.height>0&&" +
+                "s.display!=='none'&&" +
+                "s.visibility!=='hidden';" +
+                "}" +
+
+                "var pass=[...document.querySelectorAll(" +
+                "'input[type=password]')].find(visible);" +
+
+                "var user=[...document.querySelectorAll(" +
+                "'input[type=text],input[type=email]')]" +
+                ".find(e=>visible(e)&&e!==pass);" +
+
+                "if(!user||!pass)return 'LOGIN_FIELDS_NOT_FOUND';" +
+
+                "var setter=Object.getOwnPropertyDescriptor(" +
+                "HTMLInputElement.prototype,'value').set;" +
+
+                "setter.call(user," + safeUser + ");" +
+                "user.dispatchEvent(new Event('input',{bubbles:true}));" +
+                "user.dispatchEvent(new Event('change',{bubbles:true}));" +
+
+                "setter.call(pass," + safePassword + ");" +
+                "pass.dispatchEvent(new Event('input',{bubbles:true}));" +
+                "pass.dispatchEvent(new Event('change',{bubbles:true}));" +
+
+                "return user.value&&pass.value?" +
+                "'LOGIN_FILLED':'LOGIN_FILL_FAILED';" +
+
+                "})();";
+
+        webView.evaluateJavascript(js, value -> {
+
+            Log.d(TAG, "Login autofill result: " + value);
+
+            if (value != null &&
                     value.contains("LOGIN_FILLED")) {
 
                 loginFilled = true;
 
-                // Password ko Java memory se clear karein.
+                // Java memory se password clear karein.
                 password = "";
 
                 showMessage("IRCTC ID aur Password fill ho gaye.");
+
+            } else {
+
+                showMessage(
+                        "Login fields nahi mile. Screen manually check karein."
+                );
             }
 
             scheduleNextAttempt();
@@ -669,6 +729,7 @@ public class WebViewActivity extends Activity {
             }
         });
     }
+
     // Calendar open karein
     private void selectJourneyDate(
             String targetDate,
@@ -818,7 +879,6 @@ public class WebViewActivity extends Activity {
 
                 } else {
 
-                    // Sirf zarurat ke hisaab se month change
                     boolean next = target > shown;
 
                     clickCalendarArrow(
@@ -1071,3 +1131,4 @@ public class WebViewActivity extends Activity {
         super.onDestroy();
     }
 }
+
