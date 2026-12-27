@@ -280,7 +280,8 @@ public class IrctcJourneyAutomation {
                 }
 
             } else {
-                retry(this::waitForFirstSuggestion);
+                // FIX: boolean parameter is passed correctly.
+                retry(() -> waitForFirstSuggestion(isFrom));
             }
         });
     }
