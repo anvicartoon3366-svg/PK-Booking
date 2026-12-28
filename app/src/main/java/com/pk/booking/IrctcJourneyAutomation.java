@@ -83,7 +83,6 @@ public class IrctcJourneyAutomation {
         handler.postDelayed(this::waitForStationFields, LOGIN_WAIT);
     }
 
-    // --- Missing Helper Methods Added ---
     private void evaluate(String js, ValueCallback<String> callback) {
         if (webView == null) {
             if (callback != null) callback.onReceiveValue("");
@@ -114,156 +113,153 @@ public class IrctcJourneyAutomation {
         Log.d(TAG, "Journey automation completed.");
         if (listener != null) listener.onJourneyCompleted();
     }
-private void waitForStationFields() {
-    if (!running) return;
 
-    String js =
-            "(function(){"
-            + "function v(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
-            // Naye UI mein input placeholder 'From'/'To' ya formcontrolname se milta hai
-            + "var inputs=[...document.querySelectorAll('input')].filter(v);"
-            + "var f=inputs.find(e=>/from|origin|boarding/i.test((e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.id||'')+' '+(e.name||'')));"
-            + "var t=inputs.find(e=>/to|destination|arrival/i.test((e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.id||'')+' '+(e.name||'')));"
-            // Agar direct nahi mila to index fallback (pehle do visible inputs)
-            + "if(!f && inputs.length>0) f=inputs[0];"
-            + "if(!t && inputs.length>1) t=inputs[1];"
-            + "return (f&&t&&v(f)&&v(t))?'FIELDS_READY':'WAIT';"
-            + "})();";
+    private void waitForStationFields() {
+        if (!running) return;
 
-    evaluate(js, result -> {
-        if (has(result, "FIELDS_READY")) {
-            retryCount = 0;
-            fillStation(true);
-        } else {
-            retryCount++;
-            if (retryCount >= MAX_RETRIES) fail("IRCTC From/To fields nahi mile.");
-            else retry(this::waitForStationFields);
-        }
-    });
-}
+        String js =
+                "(function(){"
+                + "function v(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
+                + "var inputs=[...document.querySelectorAll('input')].filter(v);"
+                + "var f=inputs.find(e=>/from|origin|boarding/i.test((e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.id||'')+' '+(e.name||'')));"
+                + "var t=inputs.find(e=>/to|destination|arrival/i.test((e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.id||'')+' '+(e.name||'')));"
+                + "if(!f && inputs.length>0) f=inputs[0];"
+                + "if(!t && inputs.length>1) t=inputs[1];"
+                + "return (f&&t&&v(f)&&v(t))?'FIELDS_READY':'WAIT';"
+                + "})();";
 
-private String getInputScript(boolean isFrom) {
-    String pattern = isFrom ? "from|origin|boarding" : "to|destination|arrival";
-    return
-            "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
-            + "function findStationInput(){"
-            + "var inputs=[...document.querySelectorAll('input')].filter(visible);"
-            + "var e=inputs.find(x=>new RegExp('" + pattern + "','i').test((x.placeholder||'')+' '+(x.getAttribute('aria-label')||'')+' '+(x.name||'')+' '+x.id));"
-            + "if(!e && inputs.length>" + (isFrom ? "0" : "1") + ") e=inputs[" + (isFrom ? "0" : "1") + "];"
-            + "return e;"
-            + "}";
-}
-
-private void fillStation(boolean isFrom) {
-    if (!running) return;
-    String station = isFrom ? from : to;
-
-    String js =
-            "(function(){"
-            + getInputScript(isFrom)
-            + "var e=findStationInput();"
-            + "if(!e)return 'INPUT_NOT_FOUND';"
-            + "e.scrollIntoView({block:'center'});"
-            + "e.click(); e.focus();"
-            + "return document.activeElement===e?'FOCUSED':'FOCUS_FAILED';"
-            + "})();";
-
-    evaluate(js, result -> {
-        Log.d(TAG, "Station focus: " + result);
-        if (has(result, "FOCUSED")) {
-            // Purani value clear karke nayi type karna
-            handler.postDelayed(() -> clearAndTypeStation(isFrom, station, 0), 300L);
-        } else {
-            fail((isFrom ? "From" : "To") + " field focus nahi hua: " + result);
-        }
-    });
-}
-
-private void clearAndTypeStation(boolean isFrom, String station, int position) {
-    if (!running) return;
-
-    if (position == 0) {
-        String clearJs = "(function(){" + getInputScript(isFrom)
-                + "var e=findStationInput(); if(!e)return 'NO';"
-                + "e.value=''; e.dispatchEvent(new Event('input',{bubbles:true}));"
-                + "return 'CLEARED';})();";
-        evaluate(clearJs, r -> typeStation(isFrom, station, 0));
-        return;
-    }
-    typeStation(isFrom, station, position);
-}
-
-private void typeStation(boolean isFrom, String station, int position) {
-    if (!running) return;
-
-    if (position >= station.length()) {
-        handler.postDelayed(() -> clickMatchingSuggestion(isFrom, station), 600L);
-        return;
+        evaluate(js, result -> {
+            if (has(result, "FIELDS_READY")) {
+                retryCount = 0;
+                fillStation(true);
+            } else {
+                retryCount++;
+                if (retryCount >= MAX_RETRIES) fail("IRCTC From/To fields nahi mile.");
+                else retry(this::waitForStationFields);
+            }
+        });
     }
 
-    String partial = station.substring(0, position + 1);
-    String currentChar = station.substring(position, position + 1);
+    private String getInputScript(boolean isFrom) {
+        String pattern = isFrom ? "from|origin|boarding" : "to|destination|arrival";
+        return
+                "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
+                + "function findStationInput(){"
+                + "var inputs=[...document.querySelectorAll('input')].filter(visible);"
+                + "var e=inputs.find(x=>new RegExp('" + pattern + "','i').test((x.placeholder||'')+' '+(x.getAttribute('aria-label')||'')+' '+(x.name||'')+' '+x.id));"
+                + "if(!e && inputs.length>" + (isFrom ? "0" : "1") + ") e=inputs[" + (isFrom ? "0" : "1") + "];"
+                + "return e;"
+                + "}";
+    }
 
-    // Naye UI ke liye real keyboard events ke saath typing
-    String js =
-            "(function(){"
-            + getInputScript(isFrom)
-            + "var e=findStationInput(); if(!e)return 'INPUT_NOT_FOUND';"
-            + "e.focus();"
-            + "var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');"
-            + "if(!d||!d.set)return 'SETTER_NOT_FOUND';"
-            + "e.dispatchEvent(new KeyboardEvent('keydown',{key:" + JSONObject.quote(currentChar) + ",bubbles:true}));"
-            + "d.set.call(e," + JSONObject.quote(partial) + ");"
-            + "e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:" + JSONObject.quote(currentChar) + "}));"
-            + "e.dispatchEvent(new KeyboardEvent('keyup',{key:" + JSONObject.quote(currentChar) + ",bubbles:true}));"
-            + "return 'TYPED:'+e.value;"
-            + "})();";
+    private void fillStation(boolean isFrom) {
+        if (!running) return;
+        String station = isFrom ? from : to;
 
-    evaluate(js, result -> {
-        if (!has(result, "TYPED:")) {
-            fail((isFrom ? "From" : "To") + " typing failed: " + result);
+        String js =
+                "(function(){"
+                + getInputScript(isFrom)
+                + "var e=findStationInput();"
+                + "if(!e)return 'INPUT_NOT_FOUND';"
+                + "e.scrollIntoView({block:'center'});"
+                + "e.click(); e.focus();"
+                + "return document.activeElement===e?'FOCUSED':'FOCUS_FAILED';"
+                + "})();";
+
+        evaluate(js, result -> {
+            Log.d(TAG, "Station focus: " + result);
+            if (has(result, "FOCUSED")) {
+                handler.postDelayed(() -> clearAndTypeStation(isFrom, station, 0), 300L);
+            } else {
+                fail((isFrom ? "From" : "To") + " field focus nahi hua: " + result);
+            }
+        });
+    }
+
+    private void clearAndTypeStation(boolean isFrom, String station, int position) {
+        if (!running) return;
+
+        if (position == 0) {
+            String clearJs = "(function(){" + getInputScript(isFrom)
+                    + "var e=findStationInput(); if(!e)return 'NO';"
+                    + "e.value=''; e.dispatchEvent(new Event('input',{bubbles:true}));"
+                    + "return 'CLEARED';})();";
+            evaluate(clearJs, r -> typeStation(isFrom, station, 0));
             return;
         }
-        handler.postDelayed(() -> typeStation(isFrom, station, position + 1), TYPE_DELAY);
-    });
-}
+        typeStation(isFrom, station, position);
+    }
 
-private void clickMatchingSuggestion(boolean isFrom, String station) {
-    if (!running) return;
+    private void typeStation(boolean isFrom, String station, int position) {
+        if (!running) return;
 
-    String js =
-            "(function(){"
-            + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
-            + "var code=" + JSONObject.quote(station) + ".trim().toUpperCase();"
-            // Naye UI ke selectors (mat-option, cdk-overlay, ul li, role=option)
-            + "var selectors='ul li,.dropdown-item,[role=option],.p-autocomplete-item,mat-option,.cdk-overlay-container li,.station-list li';"
-            + "var items=[...document.querySelectorAll(selectors)].filter(visible);"
-            + "var found=items.find(e=>{"
-            + "var t=(e.innerText||e.textContent||'').trim().toUpperCase();"
-            + "return t===code||t.startsWith(code+' ')||t.includes('('+code+')')||t.includes(code);"
-            + "});"
-            + "if(!found)return 'SUGGESTION_WAIT';"
-            + "found.scrollIntoView({block:'nearest'});"
-            + "found.click();"
-            + "return 'SELECTED:'+(found.innerText||found.textContent||'').trim();"
-            + "})();";
-
-    evaluate(js, result -> {
-        Log.d(TAG, "Suggestion: " + result);
-        if (has(result, "SELECTED:")) {
-            retryCount = 0;
-            if (isFrom) handler.postDelayed(() -> fillStation(false), 1000L);
-            else handler.postDelayed(this::verifyStations, 800L);
-        } else {
-            retryCount++;
-            if (retryCount >= MAX_RETRIES) {
-                fail((isFrom ? "From" : "To") + " station dropdown mein matching option nahi mila.");
-            } else {
-                retry(() -> clickMatchingSuggestion(isFrom, station));
-            }
+        if (position >= station.length()) {
+            handler.postDelayed(() -> clickMatchingSuggestion(isFrom, station), 600L);
+            return;
         }
-    });
-}
+
+        String partial = station.substring(0, position + 1);
+        String currentChar = station.substring(position, position + 1);
+
+        String js =
+                "(function(){"
+                + getInputScript(isFrom)
+                + "var e=findStationInput(); if(!e)return 'INPUT_NOT_FOUND';"
+                + "e.focus();"
+                + "var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');"
+                + "if(!d||!d.set)return 'SETTER_NOT_FOUND';"
+                + "e.dispatchEvent(new KeyboardEvent('keydown',{key:" + JSONObject.quote(currentChar) + ",bubbles:true}));"
+                + "d.set.call(e," + JSONObject.quote(partial) + ");"
+                + "e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:" + JSONObject.quote(currentChar) + "}));"
+                + "e.dispatchEvent(new KeyboardEvent('keyup',{key:" + JSONObject.quote(currentChar) + ",bubbles:true}));"
+                + "return 'TYPED:'+e.value;"
+                + "})();";
+
+        evaluate(js, result -> {
+            if (!has(result, "TYPED:")) {
+                fail((isFrom ? "From" : "To") + " typing failed: " + result);
+                return;
+            }
+            handler.postDelayed(() -> typeStation(isFrom, station, position + 1), TYPE_DELAY);
+        });
+    }
+
+    private void clickMatchingSuggestion(boolean isFrom, String station) {
+        if (!running) return;
+
+        String js =
+                "(function(){"
+                + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
+                + "var code=" + JSONObject.quote(station) + ".trim().toUpperCase();"
+                + "var selectors='ul li,.dropdown-item,[role=option],.p-autocomplete-item,mat-option,.cdk-overlay-container li,.station-list li';"
+                + "var items=[...document.querySelectorAll(selectors)].filter(visible);"
+                + "var found=items.find(e=>{"
+                + "var t=(e.innerText||e.textContent||'').trim().toUpperCase();"
+                + "return t===code||t.startsWith(code+' ')||t.includes('('+code+')')||t.includes(code);"
+                + "});"
+                + "if(!found)return 'SUGGESTION_WAIT';"
+                + "found.scrollIntoView({block:'nearest'});"
+                + "found.click();"
+                + "return 'SELECTED:'+(found.innerText||found.textContent||'').trim();"
+                + "})();";
+
+        evaluate(js, result -> {
+            Log.d(TAG, "Suggestion: " + result);
+            if (has(result, "SELECTED:")) {
+                retryCount = 0;
+                if (isFrom) handler.postDelayed(() -> fillStation(false), 1000L);
+                else handler.postDelayed(this::verifyStations, 800L);
+            } else {
+                retryCount++;
+                if (retryCount >= MAX_RETRIES) {
+                    fail((isFrom ? "From" : "To") + " station dropdown mein matching option nahi mila.");
+                } else {
+                    retry(() -> clickMatchingSuggestion(isFrom, station));
+                }
+            }
+        });
+    }
+
     private void verifyStations() {
         if (!running) return;
 
@@ -387,7 +383,6 @@ private void clickMatchingSuggestion(boolean isFrom, String station) {
         });
     }
 
-    // --- Fixed & Completed Method ---
     private void clickSearchTrains() {
         if (!running) return;
 
@@ -407,8 +402,6 @@ private void clickMatchingSuggestion(boolean isFrom, String station) {
         evaluate(js, result -> {
             Log.d(TAG, "Search click: " + result);
             if (has(result, "SEARCH_CLICKED")) {
-                // Search click hone ke baad journey complete mark karein
-                // (Agar train select karna hai to wo alag method mein next step add karein)
                 handler.postDelayed(this::completeJourney, 1500L);
             } else {
                 fail("Search button nahi mila / click nahi hua: " + result);
