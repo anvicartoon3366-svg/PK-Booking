@@ -33,6 +33,8 @@ public class IrctcJourneyAutomation {
     private String from = "";
     private String to = "";
     private String date = "";
+    private String quota = "";
+    private String travelClass = "";
     private String trainNumber = "";
 
     private boolean running = false;
@@ -47,6 +49,8 @@ public class IrctcJourneyAutomation {
             from = journey.optString("from", "").trim();
             to = journey.optString("to", "").trim();
             date = journey.optString("date", "").trim();
+            quota = journey.optString("quota", "").trim();
+            travelClass = journey.optString("travelClass", "").trim();
             trainNumber = journey.optString("trainNumber", "").trim();
         }
     }
