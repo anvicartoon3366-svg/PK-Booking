@@ -73,8 +73,7 @@ public class IrctcJourneyAutomation {
         running = true;
         retryCount = 0;
 
-        Log.d(TAG,
-                "Login successful. Waiting 3 seconds.");
+        Log.d(TAG, "Login successful. Waiting 3 seconds.");
 
         handler.postDelayed(
                 this::waitForStationFields,
@@ -103,25 +102,18 @@ public class IrctcJourneyAutomation {
                 + "&&s.display!=='none'"
                 + "&&s.visibility!=='hidden';"
                 + "}"
-
-                + "function find(id,pattern){"
-                + "var e=document.getElementById(id);"
-                + "if(e&&e.tagName==='INPUT'&&visible(e))return e;"
-                + "if(e){"
-                + "var child=e.querySelector('input');"
-                + "if(child&&visible(child))return child;"
-                + "}"
-                + "return [...document.querySelectorAll('input')]"
-                + ".find(x=>visible(x)&&new RegExp(pattern,'i').test("
-                + "(x.placeholder||'')+' '+x.id+' '+"
-                + "(x.getAttribute('aria-label')||'')+' '+"
-                + "(x.name||'')));"
-                + "}"
-
-                + "var f=find('origin','from|origin|boarding');"
-                + "var t=find('destination','to|destination|arrival');"
-
-                + "return f&&t?'FIELDS_READY':'WAIT';"
+                + "var f=document.querySelector('#origin input')"
+                + "||document.querySelector('input#origin');"
+                + "var t=document.querySelector('#destination input')"
+                + "||document.querySelector('input#destination');"
+                + "if(!f){f=[...document.querySelectorAll('input')]"
+                + ".find(e=>visible(e)&&/from|origin|boarding/i.test("
+                + "(e.placeholder||'')+' '+e.id+' '+e.name));}"
+                + "if(!t){t=[...document.querySelectorAll('input')]"
+                + ".find(e=>visible(e)&&/to|destination|arrival/i.test("
+                + "(e.placeholder||'')+' '+e.id+' '+e.name));}"
+                + "return f&&t&&visible(f)&&visible(t)"
+                + "?'FIELDS_READY':'WAIT';"
                 + "})();";
 
         evaluate(js, result -> {
@@ -154,27 +146,18 @@ public class IrctcJourneyAutomation {
                 + "&&s.display!=='none'"
                 + "&&s.visibility!=='hidden';"
                 + "}"
-
                 + "function findStationInput(){"
-
-                + "var e=document.getElementById('" + id + "');"
-
-                + "if(e&&e.tagName==='INPUT'&&visible(e))return e;"
-
-                + "if(e){"
-                + "var child=e.querySelector('input');"
-                + "if(child&&visible(child))return child;"
-                + "}"
-
+                + "var e=document.querySelector('#" + id + " input');"
+                + "if(e&&visible(e))return e;"
+                + "e=document.querySelector('input#" + id + "');"
+                + "if(e&&visible(e))return e;"
                 + "var inputs=[...document.querySelectorAll('input')]"
                 + ".filter(visible);"
-
                 + "return inputs.find(x=>new RegExp('"
                 + pattern + "','i').test("
                 + "(x.placeholder||'')+' '+"
                 + "(x.getAttribute('aria-label')||'')+' '+"
                 + "(x.name||'')+' '+x.id));"
-
                 + "}";
     }
 
@@ -186,35 +169,23 @@ public class IrctcJourneyAutomation {
 
         Log.d(TAG,
                 (isFrom ? "FROM" : "TO")
-                + " station process started: " + station);
+                + " station process started.");
 
-        // Pehle station input par click aur focus.
         String clickJs =
                 "(function(){"
-
                 + getInputScript(isFrom)
-
                 + "var e=findStationInput();"
                 + "if(!e)return 'INPUT_NOT_FOUND';"
-
                 + "e.scrollIntoView({block:'center'});"
-                + "e.dispatchEvent(new MouseEvent('mousedown',"
-                + "{bubbles:true,cancelable:true,view:window}));"
                 + "e.click();"
                 + "e.focus();"
-                + "e.dispatchEvent(new MouseEvent('mouseup',"
-                + "{bubbles:true,cancelable:true,view:window}));"
-
                 + "return document.activeElement===e"
                 + "?'CLICK_OK':'CLICK_FAILED';"
-
                 + "})();";
 
         evaluate(clickJs, result -> {
 
-            Log.d(TAG,
-                    (isFrom ? "FROM" : "TO")
-                    + " click result: " + result);
+            Log.d(TAG, "Station click: " + result);
 
             if (has(result, "CLICK_OK")) {
 
@@ -239,55 +210,33 @@ public class IrctcJourneyAutomation {
 
         if (!running) return;
 
-        // Station code ko character-by-character input events ke saath type karega.
         String typeJs =
                 "(function(){"
-
                 + getInputScript(isFrom)
-
                 + "var e=findStationInput();"
                 + "if(!e)return 'INPUT_NOT_FOUND';"
-
                 + "var code=" + JSONObject.quote(station) + ";"
-
                 + "var descriptor=Object.getOwnPropertyDescriptor("
                 + "HTMLInputElement.prototype,'value');"
-
                 + "if(!descriptor||!descriptor.set)"
                 + "return 'SETTER_NOT_FOUND';"
-
                 + "var setter=descriptor.set;"
-
                 + "e.focus();"
                 + "setter.call(e,'');"
-
                 + "e.dispatchEvent(new Event('input',{bubbles:true}));"
-
                 + "for(var i=0;i<code.length;i++){"
-
                 + "var ch=code.charAt(i);"
-
                 + "e.dispatchEvent(new KeyboardEvent('keydown',{"
                 + "key:ch,bubbles:true,cancelable:true}));"
-
                 + "setter.call(e,e.value+ch);"
-
                 + "e.setSelectionRange(e.value.length,e.value.length);"
-
                 + "e.dispatchEvent(new InputEvent('input',{"
-                + "bubbles:true,"
-                + "inputType:'insertText',"
-                + "data:ch}));"
-
+                + "bubbles:true,inputType:'insertText',data:ch}));"
                 + "e.dispatchEvent(new KeyboardEvent('keyup',{"
                 + "key:ch,bubbles:true}));"
-
                 + "}"
-
                 + "e.dispatchEvent(new Event('change',{bubbles:true}));"
-
                 + "return 'TYPED:'+e.value;"
-
                 + "})();";
 
         evaluate(typeJs, result -> {
@@ -300,8 +249,7 @@ public class IrctcJourneyAutomation {
 
                 retryCount = 0;
 
-                Log.d(TAG,
-                        "Typing complete. Waiting 2 seconds.");
+                Log.d(TAG, "Typing complete. Waiting 2 seconds.");
 
                 handler.postDelayed(
                         () -> clickFirstSuggestion(isFrom),
@@ -312,27 +260,21 @@ public class IrctcJourneyAutomation {
 
                 fail(
                         (isFrom ? "From" : "To")
-                        + " station typing failed: " + result
+                        + " typing failed: " + result
                 );
             }
         });
     }
 
-    /**
-     * Sirf autocomplete dropdown ka pehla visible
-     * selectable station option click karega.
-     */
     private void clickFirstSuggestion(boolean isFrom) {
 
         if (!running) return;
 
         if (retryCount >= MAX_RETRIES) {
-
             fail(
                     (isFrom ? "From" : "To")
                     + " dropdown ka pehla option nahi mila."
             );
-
             return;
         }
 
@@ -352,7 +294,7 @@ public class IrctcJourneyAutomation {
 
                 + "var selectors=["
                 + "'.p-autocomplete-panel .p-autocomplete-item',"
-                + ".p-autocomplete-items .p-autocomplete-item',"
+                + "'.p-autocomplete-items .p-autocomplete-item',"
                 + "'.p-autocomplete-item',"
                 + "'[role=listbox] [role=option]'"
                 + "].join(',');"
@@ -363,9 +305,7 @@ public class IrctcJourneyAutomation {
                 + "if(options.length===0)return 'WAIT';"
 
                 + "var first=options[0];"
-
-                + "var label=(first.innerText||first.textContent||'')"
-                + ".trim();"
+                + "var label=(first.innerText||first.textContent||'').trim();"
 
                 + "if(!label)return 'WAIT';"
 
@@ -387,7 +327,7 @@ public class IrctcJourneyAutomation {
 
             Log.d(TAG,
                     (isFrom ? "FROM" : "TO")
-                    + " first dropdown option: " + result);
+                    + " first option result: " + result);
 
             if (has(result, "FIRST_OPTION_CLICKED:")) {
 
@@ -396,8 +336,7 @@ public class IrctcJourneyAutomation {
                 if (isFrom) {
 
                     Log.d(TAG,
-                            "From first option selected. "
-                            + "Waiting 2 seconds for To.");
+                            "From selected. Waiting 2 seconds for To.");
 
                     handler.postDelayed(
                             () -> fillStation(false),
@@ -417,26 +356,21 @@ public class IrctcJourneyAutomation {
                 retry(() -> clickFirstSuggestion(isFrom));
             }
         });
-}
-                + "'.p-autocomplete-items .p-autocomplete-item',"
-                    
+    }
+
     private void verifyStations() {
 
         if (!running) return;
 
         String js =
                 "(function(){"
-
                 + getInputScript(true)
                 + "var f=findStationInput();"
                 + "var fromValue=f?(f.value||'').trim():'';"
-
                 + getInputScript(false)
                 + "var t=findStationInput();"
                 + "var toValue=t?(t.value||'').trim():'';"
-
                 + "return 'FROM='+fromValue+';TO='+toValue;"
-
                 + "})();";
 
         evaluate(js, result -> {
@@ -461,7 +395,6 @@ public class IrctcJourneyAutomation {
             }
         });
     }
-
     private void fillJourneyDate() {
 
         if (!running) return;
