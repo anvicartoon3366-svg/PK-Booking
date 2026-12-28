@@ -5,9 +5,15 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Message;
 import android.util.Log;
+import android.view.ViewGroup;
 import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -64,6 +70,7 @@ public class WebViewActivity extends AppCompatActivity {
             return;
         }
 
+        // WebView Settings
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setDatabaseEnabled(true);
@@ -72,6 +79,58 @@ public class WebViewActivity extends AppCompatActivity {
         webView.getSettings().setSupportZoom(true);
         webView.getSettings().setBuiltInZoomControls(true);
         webView.getSettings().setDisplayZoomControls(false);
+        webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
+        webView.getSettings().setAllowFileAccess(true);
+        webView.getSettings().setAllowContentAccess(true);
+
+        // WebViewClient: koi bhi URL block na ho, sab usi WebView mein khule
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return false;
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return false;
+            }
+        });
+
+        // WebChromeClient: popup / new window ko bhi usi WebView mein load karo
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                // Naya popup window khule to usko isi WebView mein kholo
+                WebView tempWebView = new WebView(WebViewActivity.this);
+                WebView.HitTestResult result = view.getHitTestResult();
+                String data = result.getExtra();
+
+                if (data != null && !data.isEmpty()) {
+                    webView.loadUrl(data);
+                    return true;
+                }
+
+                // Agar data direct nahi mila, to tempWebView ke transport se URL pakdo
+                tempWebView.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                        webView.loadUrl(url);
+                        return true;
+                    }
+
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                        webView.loadUrl(request.getUrl().toString());
+                        return true;
+                    }
+                });
+
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(tempWebView);
+                resultMsg.sendToTarget();
+                return true;
+            }
+        });
 
         loadFromIntentOrPrefs();
 
@@ -86,7 +145,6 @@ public class WebViewActivity extends AppCompatActivity {
     private void loadFromIntentOrPrefs() {
         Intent intent = getIntent();
 
-        // 1. Pehle Intent se try karo
         if (intent != null) {
             String u = intent.getStringExtra("userId");
             String p = intent.getStringExtra("password");
@@ -98,14 +156,9 @@ public class WebViewActivity extends AppCompatActivity {
             }
         }
 
-        // 2. Agar khali hai to SharedPreferences se try karo
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        if (userId.isEmpty()) {
-            userId = prefs.getString("irctc_id", "");
-        }
-        if (password.isEmpty()) {
-            password = prefs.getString("irctc_password", "");
-        }
+        if (userId.isEmpty()) userId = prefs.getString("irctc_id", "");
+        if (password.isEmpty()) password = prefs.getString("irctc_password", "");
         if (savedJourney == null) {
             String j = prefs.getString("saved_journey", "");
             if (!j.isEmpty()) {
