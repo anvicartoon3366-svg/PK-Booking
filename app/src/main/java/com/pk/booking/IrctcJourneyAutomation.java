@@ -236,32 +236,104 @@ public class IrctcJourneyAutomation {
 
     private void fillDate() {
         if (!running) return;
-        String irctcDate = date;
-        try {
-            SimpleDateFormat inFmt = new SimpleDateFormat("dd-MM-yyyy", Locale.US);
-            Date d = inFmt.parse(date);
-            if (d != null) {
-                irctcDate = new SimpleDateFormat("dd/MM/yyyy", Locale.US).format(d);
-            }
-        } catch (Exception ignored) {}
 
-        String js = "(function(){"
+        String openCal =
+                "(function(){"
                 + "function vis(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
-                + "var e=document.querySelector('#jDate')||[...document.querySelectorAll('input')].find(x=>vis(x)&&/date|journey|dd.mm.yyyy/i.test((x.placeholder||'')+' '+x.id+' '+x.name));"
-                + "if(!e)return 'NO_DATE';"
-                + "e.focus();"
-                + "var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');"
-                + "if(!d||!d.set)return 'NO_SET';"
-                + "d.set.call(e," + JSONObject.quote(irctcDate) + ");"
-                + "e.dispatchEvent(new Event('input',{bubbles:true}));"
-                + "e.dispatchEvent(new Event('change',{bubbles:true}));"
-                + "return 'DATE_OK';"
+                + "var dateInputs=[...document.querySelectorAll('input')].filter(vis).filter(x=>/dd.mm.yyyy|date|journey/i.test((x.placeholder||'')+' '+x.id+' '+x.name));"
+                + "var trigger=dateInputs[0];"
+                + "if(!trigger){"
+                + "var label=[...document.querySelectorAll('*')].find(x=>vis(x)&&(x.innerText||'').trim().toLowerCase().includes('dd/mm/yyyy'));"
+                + "if(label)trigger=label.parentElement;"
+                + "}"
+                + "if(!trigger)return 'NO_DATE_FIELD';"
+                + "trigger.click();"
+                + "trigger.focus();"
+                + "return 'CAL_OPENED';"
+                + "})();";
+
+        eval(openCal, res -> {
+            if (!has(res, "CAL_OPENED")) {
+                fail("Date field click nahi hua: " + res);
+                return;
+            }
+            handler.postDelayed(() -> navigateAndPickDate(0), 500L);
+        });
+    }
+
+    private void navigateAndPickDate(int step) {
+        if (!running) return;
+        if (step > 12) {
+            fail("Calendar mein target month nahi mila.");
+            return;
+        }
+
+        int targetDay = 1, targetMonth = 1, targetYear = 2026;
+        try {
+            String norm = date.replace("/", "-");
+            String[] parts = norm.split("-");
+            if (parts.length == 3) {
+                targetDay = Integer.parseInt(parts[0]);
+                targetMonth = Integer.parseInt(parts[1]);
+                targetYear = Integer.parseInt(parts[2]);
+            }
+        } catch (Exception e) {
+            fail("Date parse nahi hui: " + date);
+            return;
+        }
+
+        final int fDay = targetDay;
+        final int fMonth = targetMonth;
+        final int fYear = targetYear;
+
+        String js =
+                "(function(){"
+                + "function vis(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
+                + "var cal=[...document.querySelectorAll('div,section,table')].find(x=>vis(x)&&/january|february|march|april|may|june|july|august|september|october|november|december/i.test(x.innerText||'')&&(x.innerText||'').includes('Su'));"
+                + "if(!cal)return 'NO_CALENDAR';"
+                + "var text=(cal.innerText||'').toLowerCase();"
+                + "var months=['january','february','march','april','may','june','july','august','september','october','november','december'];"
+                + "var curMonth=months.findIndex(m=>text.includes(m));"
+                + "var yearMatch=text.match(/20\\d{2}/);"
+                + "var curYear=yearMatch?parseInt(yearMatch[0]):2026;"
+                + "if(curMonth===-1)return 'MONTH_NOT_FOUND';"
+                + "var targetMonth=" + (fMonth - 1) + ";"
+                + "var targetYear=" + fYear + ";"
+                + "if(curYear===targetYear&&curMonth===targetMonth){"
+                + "var cells=[...cal.querySelectorAll('button,td,div,span')].filter(vis).filter(x=>{"
+                + "var t=(x.innerText||'').trim();"
+                + "return /^\\d{1,2}$/.test(t)&&parseInt(t)===" + fDay + ";"
+                + "});"
+                + "if(!cells.length)return 'DAY_NOT_FOUND';"
+                + "var cell=cells.find(x=>!(x.className||'').match(/disabled/i));"
+                + "if(!cell)cell=cells[0];"
+                + "cell.click();"
+                + "return 'DATE_PICKED';"
+                + "}"
+                + "var nextArrow=curYear<targetYear||(curYear===targetYear&&curMonth<targetMonth);"
+                + "if(!nextArrow)return 'DATE_OUT_OF_RANGE';"
+                + "var arrow=[...cal.querySelectorAll('button,span,div,a')].filter(vis).find(x=>{"
+                + "var t=(x.innerText||'').trim();"
+                + "return t==='>'||t==='›'||t==='→'||/next/i.test(x.getAttribute('aria-label')||x.className||'');"
+                + "});"
+                + "if(!arrow)return 'NEXT_ARROW_NOT_FOUND';"
+                + "arrow.click();"
+                + "return 'MONTH_CLICKED';"
                 + "})();";
 
         eval(js, res -> {
-            if (has(res, "DATE_OK")) clickSearch();
-            else fail("Date fill failed: " + res);
+            if (has(res, "DATE_PICKED")) {
+                handler.postDelayed(this::fillClassAndQuota, 800L);
+            } else if (has(res, "MONTH_CLICKED")) {
+                handler.postDelayed(() -> navigateAndPickDate(step + 1), 500L);
+            } else {
+                fail("Calendar date pick failed: " + res);
+            }
         });
+    }
+
+    private void fillClassAndQuota() {
+        clickSearch();
     }
 
     private void clickSearch() {
