@@ -30,11 +30,7 @@ public class IrctcTrainSelectionAutomation {
     private boolean completed = false;
     private int checks = 0;
 
-    public IrctcTrainSelectionAutomation(
-            WebView webView,
-            JSONObject journey,
-            Listener listener
-    ) {
+    public IrctcTrainSelectionAutomation(WebView webView, JSONObject journey, Listener listener) {
         this.webView = webView;
         this.journey = journey;
         this.listener = listener;
@@ -49,7 +45,6 @@ public class IrctcTrainSelectionAutomation {
         if (trainNumber.isEmpty()) { fail("Train Number nahi mila."); return; }
         running = true;
         checks = 0;
-        Log.d(TAG, "Train selection starting for: " + trainNumber);
         handler.postDelayed(this::checkTrainList, 2000L);
     }
 
@@ -58,20 +53,11 @@ public class IrctcTrainSelectionAutomation {
         handler.removeCallbacksAndMessages(null);
     }
 
-    public void reset() {
-        stop();
-        completed = false;
-        checks = 0;
-    }
-
     public boolean isRunning() { return running; }
     public boolean isCompleted() { return completed; }
 
     private void eval(String js, ValueCallback<String> cb) {
-        if (webView == null) {
-            if (cb != null) cb.onReceiveValue("");
-            return;
-        }
+        if (webView == null) { if (cb != null) cb.onReceiveValue(""); return; }
         webView.evaluateJavascript(js, cb);
     }
 
@@ -89,7 +75,6 @@ public class IrctcTrainSelectionAutomation {
         if (!running) return;
         running = false;
         completed = true;
-        Log.d(TAG, "Book Now clicked successfully.");
         if (listener != null) listener.onTrainBooked();
     }
 
@@ -113,19 +98,10 @@ public class IrctcTrainSelectionAutomation {
                 + "if(!cards.length)return 'TRAIN_LIST_WAIT';"
                 + "cards.sort((a,b)=>(a.innerText||'').length-(b.innerText||'').length);"
                 + "var card=cards[0];"
-                + "var text=(card.innerText||'');"
-                + "if(/regret|not available|waiting list|wl\\d+/i.test(text))return 'NOT_AVAILABLE';"
                 + "var btns=[...card.querySelectorAll('button,[role=button],a,input[type=button]')].filter(vis);"
                 + "var book=btns.find(e=>/book now/i.test((e.innerText||e.textContent||e.value||'').trim()));"
                 + "if(!book)return 'BOOK_BUTTON_NOT_FOUND';"
-                + "var disabled=book.disabled||"
-                + "(book.getAttribute('aria-disabled')==='true')||"
-                + "/(disabled|inactive)/i.test((book.className||'').toString());"
-                + "if(disabled){"
-                + "var refresh=btns.find(e=>/refresh/i.test((e.innerText||e.textContent||e.value||'').trim()));"
-                + "if(refresh){refresh.scrollIntoView({block:'center'});refresh.click();return 'REFRESH_CLICKED';}"
-                + "return 'BOOK_BUTTON_DISABLED';"
-                + "}"
+                + "if(book.disabled)return 'BOOK_BUTTON_DISABLED';"
                 + "book.scrollIntoView({block:'center'});"
                 + "var rect=book.getBoundingClientRect();"
                 + "var cx=rect.left+rect.width/2;"
@@ -142,22 +118,11 @@ public class IrctcTrainSelectionAutomation {
 
         eval(js, res -> {
             Log.d(TAG, "Train check: " + res);
-
-            if (has(res, "BOOK_CLICKED")) {
-                handler.postDelayed(this::complete, 2000L);
-            } else if (has(res, "REFRESH_CLICKED")) {
-                handler.postDelayed(this::checkTrainList, 2000L);
-            } else if (has(res, "BOOK_BUTTON_DISABLED")) {
-                fail("Book Now button disabled hai (availability nahi).");
-            } else if (has(res, "NOT_AVAILABLE")) {
-                fail("Train " + trainNumber + " ki availability nahi hai.");
-            } else if (has(res, "TRAIN_LIST_WAIT")) {
-                handler.postDelayed(this::checkTrainList, CHECK_INTERVAL);
-            } else if (has(res, "BOOK_BUTTON_NOT_FOUND")) {
-                fail("Book Now button nahi mila.");
-            } else {
-                handler.postDelayed(this::checkTrainList, CHECK_INTERVAL);
-            }
+            if (has(res, "BOOK_CLICKED")) handler.postDelayed(this::complete, 1500L);
+            else if (has(res, "BOOK_BUTTON_DISABLED")) fail("Book Now button disabled hai.");
+            else if (has(res, "TRAIN_LIST_WAIT")) handler.postDelayed(this::checkTrainList, CHECK_INTERVAL);
+            else if (has(res, "BOOK_BUTTON_NOT_FOUND")) fail("Book Now button nahi mila.");
+            else handler.postDelayed(this::checkTrainList, CHECK_INTERVAL);
         });
     }
 }
