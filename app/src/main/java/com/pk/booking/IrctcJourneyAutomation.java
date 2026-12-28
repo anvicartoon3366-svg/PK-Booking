@@ -17,7 +17,6 @@ public class IrctcJourneyAutomation {
 
     private static final String TAG = "PK_JOURNEY";
 
-    // Page load ke liye 6 second wait
     private static final long LOGIN_WAIT = 6000L;
     private static final long RETRY_DELAY = 700L;
     private static final long TYPE_DELAY = 80L;
@@ -53,7 +52,6 @@ public class IrctcJourneyAutomation {
         this.webView = webView;
         this.journey = journey;
         this.listener = listener;
-
         loadJourney(journey);
     }
 
@@ -73,6 +71,22 @@ public class IrctcJourneyAutomation {
     }
 
     public void start() {
+        // Green debug banner: pata chale automation start hua ya nahi
+        if (webView != null) {
+            handler.post(() -> webView.evaluateJavascript(
+                    "javascript:(function(){"
+                    + "var old=document.getElementById('pk-start-banner');"
+                    + "if(old)old.remove();"
+                    + "var d=document.createElement('div');"
+                    + "d.id='pk-start-banner';"
+                    + "d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999998;background:#006400;color:#fff;padding:10px;font-size:14px;font-family:sans-serif;';"
+                    + "d.innerText='PK: Journey automation STARTED';"
+                    + "document.body.appendChild(d);"
+                    + "})()",
+                    null
+            ));
+        }
+
         if (running || completed) return;
 
         if (webView == null) {
@@ -100,7 +114,6 @@ public class IrctcJourneyAutomation {
         start();
     }
 
-    // WebViewActivity.java:977 ke liye zaroori methods
     public void stop() {
         running = false;
         handler.removeCallbacksAndMessages(null);
@@ -141,12 +154,11 @@ public class IrctcJourneyAutomation {
     }
 
     private void fail(String message) {
-        if (!running) return;
         running = false;
         Log.e(TAG, message);
         if (listener != null) listener.onJourneyError(message);
 
-        // On-screen debug banner (PC/Logcat ke bina error dekhne ke liye)
+        // Red debug banner (bina PC ke error dekhne ke liye)
         if (webView != null) {
             final String msg = message.replace("\\", "\\\\").replace("'", "\\'");
             handler.post(() -> webView.evaluateJavascript(
@@ -155,7 +167,7 @@ public class IrctcJourneyAutomation {
                     + "if(old)old.remove();"
                     + "var d=document.createElement('div');"
                     + "d.id='pk-debug-banner';"
-                    + "d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999999;background:#b00020;color:#fff;padding:12px 14px;font-size:14px;font-family:sans-serif;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,0.5);';"
+                    + "d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999999;background:#b00020;color:#fff;padding:12px 14px;font-size:14px;font-family:sans-serif;line-height:1.4;';"
                     + "d.innerText='PK AUTOMATION ERROR: " + msg + "';"
                     + "document.body.appendChild(d);"
                     + "})()",
@@ -204,7 +216,7 @@ public class IrctcJourneyAutomation {
             } else {
                 retryCount++;
                 if (retryCount >= MAX_RETRIES) {
-                    fail("IRCTC From/To fields nahi mile. (Page load ya selector issue)");
+                    fail("IRCTC From/To fields nahi mile.");
                 } else {
                     retry(this::waitForStationFields);
                 }
@@ -472,7 +484,7 @@ public class IrctcJourneyAutomation {
 
         String js =
                 "(function(){"
-                + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
+                + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);retur
                 + "var buttons=[...document.querySelectorAll('button,[role=button],input[type=submit]')].filter(visible);"
                 + "var b=buttons.find(e=>{"
                 + "var t=(e.innerText||e.textContent||e.value||'').replace(/\\s+/g,' ').trim().toUpperCase();"
@@ -492,4 +504,4 @@ public class IrctcJourneyAutomation {
             }
         });
     }
-}
+    }
