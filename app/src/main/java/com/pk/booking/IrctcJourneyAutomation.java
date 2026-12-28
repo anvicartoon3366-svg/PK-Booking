@@ -73,7 +73,8 @@ public class IrctcJourneyAutomation {
         running = true;
         retryCount = 0;
 
-        Log.d(TAG, "Login successful. Waiting 3 seconds.");
+        Log.d(TAG,
+                "Login successful. Waiting 3 seconds.");
 
         handler.postDelayed(
                 this::waitForStationFields,
@@ -94,7 +95,6 @@ public class IrctcJourneyAutomation {
 
         String js =
                 "(function(){"
-
                 + "function visible(e){"
                 + "if(!e)return false;"
                 + "var r=e.getBoundingClientRect();"
@@ -176,14 +176,19 @@ public class IrctcJourneyAutomation {
                 + "(x.name||'')+' '+x.id));"
 
                 + "}";
-}
+    }
+
     private void fillStation(boolean isFrom) {
 
         if (!running) return;
 
         String station = isFrom ? from : to;
 
-        // Step 1: Pehle station box par click aur focus.
+        Log.d(TAG,
+                (isFrom ? "FROM" : "TO")
+                + " station process started: " + station);
+
+        // Pehle station input par click aur focus.
         String clickJs =
                 "(function(){"
 
@@ -213,7 +218,6 @@ public class IrctcJourneyAutomation {
 
             if (has(result, "CLICK_OK")) {
 
-                // Click ke baad typing start.
                 handler.postDelayed(
                         () -> typeStation(isFrom, station),
                         300L
@@ -228,7 +232,6 @@ public class IrctcJourneyAutomation {
             }
         });
     }
-
     private void typeStation(
             boolean isFrom,
             String station
@@ -236,7 +239,7 @@ public class IrctcJourneyAutomation {
 
         if (!running) return;
 
-        // Step 2: Station code character by character type.
+        // Station code ko character-by-character input events ke saath type karega.
         String typeJs =
                 "(function(){"
 
@@ -263,7 +266,6 @@ public class IrctcJourneyAutomation {
                 + "for(var i=0;i<code.length;i++){"
 
                 + "var ch=code.charAt(i);"
-                + "var start=e.value.length;"
 
                 + "e.dispatchEvent(new KeyboardEvent('keydown',{"
                 + "key:ch,bubbles:true,cancelable:true}));"
@@ -298,11 +300,11 @@ public class IrctcJourneyAutomation {
 
                 retryCount = 0;
 
-                // Step 3: Typing ke baad 2 second hold.
-                Log.d(TAG, "Typing complete. Waiting 2 seconds.");
+                Log.d(TAG,
+                        "Typing complete. Waiting 2 seconds.");
 
                 handler.postDelayed(
-                        () -> waitForStationSuggestion(isFrom, station),
+                        () -> clickFirstSuggestion(isFrom),
                         TYPE_WAIT
                 );
 
@@ -316,18 +318,21 @@ public class IrctcJourneyAutomation {
         });
     }
 
-    private void waitForStationSuggestion(
-            boolean isFrom,
-            String expectedStation
-    ) {
+    /**
+     * Sirf autocomplete dropdown ka pehla visible
+     * selectable station option click karega.
+     */
+    private void clickFirstSuggestion(boolean isFrom) {
 
         if (!running) return;
 
         if (retryCount >= MAX_RETRIES) {
+
             fail(
                     (isFrom ? "From" : "To")
-                    + " station dropdown mein matching option nahi mila."
+                    + " dropdown ka pehla option nahi mila."
             );
+
             return;
         }
 
@@ -335,35 +340,6 @@ public class IrctcJourneyAutomation {
 
         String js =
                 "(function(){"
-
-                + getInputScript(isFrom)
-
-                + "var input=findStationInput();"
-                + "if(!input)return 'INPUT_NOT_FOUND';"
-
-                + "var wanted="
-                + JSONObject.quote(expectedStation.trim().toUpperCase())
-                + ";"
-
-                + "function normalize(v){"
-                + "return String(v||'').toUpperCase()"
-                + ".replace(/[^A-Z0-9]/g,'');"
-                + "}"
-
-                + "var key=normalize(wanted);"
-
-                + "var selectors=["
-                + "'[role=listbox] [role=option]',"
-                + "'[role=option]',"
-                + "'[role=listbox] li',"
-                + "'.ui-autocomplete-items li',"
-                + "'.ui-autocomplete li',"
-                + "'.ng-dropdown-panel .ng-option',"
-                + "'.ui-dropdown-item',"
-                + "'mat-option'"
-                + "].join(',');"
-
-                + "var options=[...document.querySelectorAll(selectors)];"
 
                 + "function visible(e){"
                 + "if(!e)return false;"
@@ -374,40 +350,36 @@ public class IrctcJourneyAutomation {
                 + "&&s.visibility!=='hidden';"
                 + "}"
 
-                + "options=options.filter(visible);"
+                + "var selectors=["
+                + "'.p-autocomplete-panel .p-autocomplete-item',"
+                + ".p-autocomplete-items .p-autocomplete-item',"
+                + "'.p-autocomplete-item',"
+                + "'[role=listbox] [role=option]'"
+                + "].join(',');"
 
-                + "var exact=options.find(e=>{"
+                + "var options=[...document.querySelectorAll(selectors)]"
+                + ".filter(visible);"
 
-                + "var text=normalize(e.innerText||e.textContent||'');"
+                + "if(options.length===0)return 'WAIT';"
 
-                + "if(!key||!text)return false;"
+                + "var first=options[0];"
 
-                + "if(key.length<=5){"
-                + "var words=(e.innerText||e.textContent||'')"
-                + ".toUpperCase().split(/[^A-Z0-9]+/);"
-                + "return words.includes(wanted);"
-                + "}"
-
-                + "return text.includes(key);"
-
-                + "});"
-
-                + "if(!exact)return 'WAIT';"
-
-                + "var label=(exact.innerText||exact.textContent||'')"
+                + "var label=(first.innerText||first.textContent||'')"
                 + ".trim();"
 
-                + "exact.scrollIntoView({block:'nearest'});"
+                + "if(!label)return 'WAIT';"
 
-                + "exact.dispatchEvent(new MouseEvent('mousedown',{"
+                + "first.scrollIntoView({block:'nearest'});"
+
+                + "first.dispatchEvent(new MouseEvent('mousedown',{"
                 + "bubbles:true,cancelable:true,view:window}));"
 
-                + "exact.dispatchEvent(new MouseEvent('mouseup',{"
+                + "first.dispatchEvent(new MouseEvent('mouseup',{"
                 + "bubbles:true,cancelable:true,view:window}));"
 
-                + "exact.click();"
+                + "first.click();"
 
-                + "return 'STATION_SELECTED:'+label;"
+                + "return 'FIRST_OPTION_CLICKED:'+label;"
 
                 + "})();";
 
@@ -415,17 +387,17 @@ public class IrctcJourneyAutomation {
 
             Log.d(TAG,
                     (isFrom ? "FROM" : "TO")
-                    + " dropdown result: " + result);
+                    + " first dropdown option: " + result);
 
-            if (has(result, "STATION_SELECTED:")) {
+            if (has(result, "FIRST_OPTION_CLICKED:")) {
 
                 retryCount = 0;
 
                 if (isFrom) {
 
-                    // From selection ke baad 2 second wait.
                     Log.d(TAG,
-                            "From selected. Waiting 2 seconds for To.");
+                            "From first option selected. "
+                            + "Waiting 2 seconds for To.");
 
                     handler.postDelayed(
                             () -> fillStation(false),
@@ -442,15 +414,12 @@ public class IrctcJourneyAutomation {
 
             } else {
 
-                retry(() ->
-                        waitForStationSuggestion(
-                                isFrom,
-                                expectedStation
-                        )
-                );
+                retry(() -> clickFirstSuggestion(isFrom));
             }
         });
-    }
+}
+                + "'.p-autocomplete-items .p-autocomplete-item',"
+                    
     private void verifyStations() {
 
         if (!running) return;
