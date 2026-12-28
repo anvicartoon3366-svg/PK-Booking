@@ -35,9 +35,7 @@ public class IrctcTrainSelectionAutomation {
         this.webView = webView;
         this.journey = journey;
         this.listener = listener;
-        if (journey != null) {
-            trainNumber = journey.optString("trainNumber", "").trim();
-        }
+        if (journey != null) trainNumber = journey.optString("trainNumber", "").trim();
     }
 
     public void start() {
@@ -54,9 +52,6 @@ public class IrctcTrainSelectionAutomation {
         handler.removeCallbacksAndMessages(null);
     }
 
-    public boolean isRunning() { return running; }
-    public boolean isCompleted() { return completed; }
-
     private void eval(String js, ValueCallback<String> cb) {
         if (webView == null) { if (cb != null) cb.onReceiveValue(""); return; }
         webView.evaluateJavascript(js, cb);
@@ -68,7 +63,6 @@ public class IrctcTrainSelectionAutomation {
 
     private void fail(String message) {
         running = false;
-        Log.e(TAG, message);
         if (listener != null) listener.onTrainError(message);
     }
 
@@ -114,7 +108,6 @@ public class IrctcTrainSelectionAutomation {
                 + "})();";
 
         eval(js, res -> {
-            Log.d(TAG, "Train check: " + res);
             if (has(res, "COORDS:")) {
                 try {
                     String raw = res.replace("\"", "").trim();
@@ -175,9 +168,8 @@ public class IrctcTrainSelectionAutomation {
                 + "})();";
 
         eval(js, res -> {
-            Log.d(TAG, "Verify after Book Now: " + res);
             if (has(res, "URL_OK") || has(res, "PAGE_OK")) complete();
-            else fail("Book Now ke baad page nahi badla (wapas dashboard/train list aa gaya).");
+            else fail("Book Now ke baad page nahi badla.");
         });
     }
 }
