@@ -17,17 +17,18 @@ public class IrctcJourneyAutomation {
 
     private static final String TAG = "PK_JOURNEY";
 
-    private static final long LOGIN_WAIT = 3000L;
+    // Page load ke liye 6 second wait
+    private static final long LOGIN_WAIT = 6000L;
     private static final long RETRY_DELAY = 700L;
     private static final long TYPE_DELAY = 80L;
-    private static final int MAX_RETRIES = 12;
+    private static final int MAX_RETRIES = 15;
 
     public interface Listener {
         void onJourneyCompleted();
         void onJourneyError(String message);
     }
 
-    private WebView webView;
+    private final WebView webView;
     private JSONObject journey;
     private final Listener listener;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -53,20 +54,22 @@ public class IrctcJourneyAutomation {
         this.journey = journey;
         this.listener = listener;
 
-        if (journey != null) {
-            from = journey.optString("from", "").trim();
-            to = journey.optString("to", "").trim();
-            date = journey.optString("date", "").trim();
-            quota = journey.optString("quota", "").trim();
-            travelClass = journey.optString("travelClass", "").trim();
-            trainNumber = journey.optString("trainNumber", "").trim();
-            trainName = journey.optString("trainName", "").trim();
-        }
+        loadJourney(journey);
     }
 
-    // Extra constructor safety ke liye
     public IrctcJourneyAutomation(WebView webView, Listener listener) {
         this(webView, null, listener);
+    }
+
+    private void loadJourney(JSONObject j) {
+        if (j == null) return;
+        from = j.optString("from", "").trim();
+        to = j.optString("to", "").trim();
+        date = j.optString("date", "").trim();
+        quota = j.optString("quota", "").trim();
+        travelClass = j.optString("travelClass", "").trim();
+        trainNumber = j.optString("trainNumber", "").trim();
+        trainName = j.optString("trainName", "").trim();
     }
 
     public void start() {
@@ -87,25 +90,17 @@ public class IrctcJourneyAutomation {
 
         running = true;
         retryCount = 0;
-        Log.d(TAG, "Journey automation starting.");
+        Log.d(TAG, "Journey automation starting...");
 
         handler.postDelayed(this::waitForStationFields, LOGIN_WAIT);
     }
 
     public void start(JSONObject newJourney) {
-        if (newJourney != null) {
-            this.journey = newJourney;
-            from = newJourney.optString("from", "").trim();
-            to = newJourney.optString("to", "").trim();
-            date = newJourney.optString("date", "").trim();
-            quota = newJourney.optString("quota", "").trim();
-            travelClass = newJourney.optString("travelClass", "").trim();
-            trainNumber = newJourney.optString("trainNumber", "").trim();
-            trainName = newJourney.optString("trainName", "").trim();
-        }
+        loadJourney(newJourney);
         start();
     }
 
+    // WebViewActivity.java:977 ke liye zaroori methods
     public void stop() {
         running = false;
         handler.removeCallbacksAndMessages(null);
@@ -129,7 +124,6 @@ public class IrctcJourneyAutomation {
         return completed;
     }
 
-    // --- Helpers ---
     private void evaluate(String js, ValueCallback<String> callback) {
         if (webView == null) {
             if (callback != null) callback.onReceiveValue("");
@@ -151,6 +145,23 @@ public class IrctcJourneyAutomation {
         running = false;
         Log.e(TAG, message);
         if (listener != null) listener.onJourneyError(message);
+
+        // On-screen debug banner (PC/Logcat ke bina error dekhne ke liye)
+        if (webView != null) {
+            final String msg = message.replace("\\", "\\\\").replace("'", "\\'");
+            handler.post(() -> webView.evaluateJavascript(
+                    "javascript:(function(){"
+                    + "var old=document.getElementById('pk-debug-banner');"
+                    + "if(old)old.remove();"
+                    + "var d=document.createElement('div');"
+                    + "d.id='pk-debug-banner';"
+                    + "d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999999;background:#b00020;color:#fff;padding:12px 14px;font-size:14px;font-family:sans-serif;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,0.5);';"
+                    + "d.innerText='PK AUTOMATION ERROR: " + msg + "';"
+                    + "document.body.appendChild(d);"
+                    + "})()",
+                    null
+            ));
+        }
     }
 
     private void completeJourney() {
@@ -171,8 +182,7 @@ public class IrctcJourneyAutomation {
                 + "var r=e.getBoundingClientRect();"
                 + "var s=getComputedStyle(e);"
                 + "return r.width>0&&r.height>0"
-                + "&&s.display!=='none'"
-                + "&&s.visibility!=='hidden';"
+                + "&&s.display!=='none'&&s.visibility!=='hidden';"
                 + "}"
                 + "var f=document.querySelector('#origin input')"
                 + "||document.querySelector('input#origin');"
@@ -184,8 +194,7 @@ public class IrctcJourneyAutomation {
                 + "if(!t){t=[...document.querySelectorAll('input')]"
                 + ".find(e=>v(e)&&/to|destination|arrival/i.test("
                 + "(e.placeholder||'')+' '+e.id+' '+e.name));}"
-                + "return f&&t&&v(f)&&v(t)"
-                + "?'FIELDS_READY':'WAIT';"
+                + "return f&&t&&v(f)&&v(t)?'FIELDS_READY':'WAIT';"
                 + "})();";
 
         evaluate(js, result -> {
@@ -195,7 +204,7 @@ public class IrctcJourneyAutomation {
             } else {
                 retryCount++;
                 if (retryCount >= MAX_RETRIES) {
-                    fail("IRCTC From/To fields nahi mile.");
+                    fail("IRCTC From/To fields nahi mile. (Page load ya selector issue)");
                 } else {
                     retry(this::waitForStationFields);
                 }
@@ -213,8 +222,7 @@ public class IrctcJourneyAutomation {
                 + "var r=e.getBoundingClientRect();"
                 + "var s=getComputedStyle(e);"
                 + "return r.width>0&&r.height>0"
-                + "&&s.display!=='none'"
-                + "&&s.visibility!=='hidden';"
+                + "&&s.display!=='none'&&s.visibility!=='hidden';"
                 + "}"
                 + "function findStationInput(){"
                 + "var e=document.querySelector('#" + id + " input');"
@@ -347,7 +355,7 @@ public class IrctcJourneyAutomation {
                     && !result.contains("FROM=;") && !result.contains("TO=;")) {
                 fillJourneyDate();
             } else {
-                fail("From/To station verify nahi hue.");
+                fail("From/To station verify nahi hue: " + result);
             }
         });
     }
@@ -414,7 +422,6 @@ public class IrctcJourneyAutomation {
                 + "var o=options.find(x=>(x.text||'').trim().toLowerCase()===wanted||(x.value||'').trim().toLowerCase()===wanted);"
                 + "if(!o){o=options.find(x=>(x.text||'').trim().toLowerCase().includes(wanted));}"
                 + "if(o){e.value=o.value;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return 'QUOTA_SELECTED:'+o.text;}}"
-                // Custom UI fallback (label Quota par click)
                 + "var labels=[...document.querySelectorAll('*')].filter(x=>x.children.length===0&&visible(x)&&(x.innerText||'').trim().toLowerCase()==='quota');"
                 + "if(labels.length){var box=labels[0].parentElement;var clickable=box.querySelector('select,mat-select,[role=combobox],button,.dropdown')||box;clickable.click();return 'QUOTA_CUSTOM_CLICKED';}"
                 + "return 'QUOTA_SELECT_NOT_FOUND';"
