@@ -3,6 +3,7 @@ package com.pk.booking;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
 
@@ -101,28 +102,82 @@ public class IrctcTrainSelectionAutomation {
                 + "var btns=[...card.querySelectorAll('button,[role=button],a,input[type=button]')].filter(vis);"
                 + "var book=btns.find(e=>/book now/i.test((e.innerText||e.textContent||e.value||'').trim()));"
                 + "if(!book)return 'BOOK_BUTTON_NOT_FOUND';"
-                + "if(book.disabled)return 'BOOK_BUTTON_DISABLED';"
+                + "var disabled=book.disabled||(book.getAttribute('aria-disabled')==='true')||/(disabled|inactive)/i.test((book.className||'').toString());"
+                + "if(disabled){"
+                + "var refresh=btns.find(e=>/refresh/i.test((e.innerText||e.textContent||e.value||'').trim()));"
+                + "if(refresh){refresh.scrollIntoView({block:'center'});refresh.click();return 'REFRESH_CLICKED';}"
+                + "return 'BOOK_BUTTON_DISABLED';"
+                + "}"
                 + "book.scrollIntoView({block:'center'});"
-                + "var rect=book.getBoundingClientRect();"
-                + "var cx=rect.left+rect.width/2;"
-                + "var cy=rect.top+rect.height/2;"
-                + "var opts={bubbles:true,cancelable:true,view:window,clientX:cx,clientY:cy};"
-                + "book.dispatchEvent(new PointerEvent('pointerdown',opts));"
-                + "book.dispatchEvent(new MouseEvent('mousedown',opts));"
-                + "book.dispatchEvent(new PointerEvent('pointerup',opts));"
-                + "book.dispatchEvent(new MouseEvent('mouseup',opts));"
-                + "book.dispatchEvent(new MouseEvent('click',opts));"
-                + "if(book.click)book.click();"
-                + "return 'BOOK_CLICKED';"
+                + "var r=book.getBoundingClientRect();"
+                + "return 'COORDS:'+Math.round(r.left+r.width/2)+','+Math.round(r.top+r.height/2);"
                 + "})();";
 
         eval(js, res -> {
             Log.d(TAG, "Train check: " + res);
-            if (has(res, "BOOK_CLICKED")) handler.postDelayed(this::complete, 1500L);
-            else if (has(res, "BOOK_BUTTON_DISABLED")) fail("Book Now button disabled hai.");
-            else if (has(res, "TRAIN_LIST_WAIT")) handler.postDelayed(this::checkTrainList, CHECK_INTERVAL);
-            else if (has(res, "BOOK_BUTTON_NOT_FOUND")) fail("Book Now button nahi mila.");
-            else handler.postDelayed(this::checkTrainList, CHECK_INTERVAL);
+            if (has(res, "COORDS:")) {
+                try {
+                    String raw = res.replace("\"", "").trim();
+                    int idx = raw.indexOf("COORDS:");
+                    String coords = raw.substring(idx + 7).trim();
+                    String[] parts = coords.split(",");
+                    float cx = Float.parseFloat(parts[0].trim());
+                    float cy = Float.parseFloat(parts[1].trim());
+                    handler.postDelayed(() -> nativeTap(cx, cy), 500L);
+                } catch (Exception e) {
+                    fail("Coordinates parse nahi hue: " + res);
+                }
+            } else if (has(res, "REFRESH_CLICKED")) {
+                handler.postDelayed(this::checkTrainList, 2000L);
+            } else if (has(res, "BOOK_BUTTON_DISABLED")) {
+                fail("Book Now button disabled hai.");
+            } else if (has(res, "TRAIN_LIST_WAIT")) {
+                handler.postDelayed(this::checkTrainList, CHECK_INTERVAL);
+            } else if (has(res, "BOOK_BUTTON_NOT_FOUND")) {
+                fail("Book Now button nahi mila.");
+            } else {
+                handler.postDelayed(this::checkTrainList, CHECK_INTERVAL);
+            }
+        });
+    }
+
+    private void nativeTap(float viewX, float viewY) {
+        if (!running || webView == null) return;
+        float density = webView.getResources().getDisplayMetrics().density;
+        float x = viewX * density;
+        float y = viewY * density;
+
+        long downTime = android.os.SystemClock.uptimeMillis();
+        MotionEvent down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, x, y, 0);
+        webView.dispatchTouchEvent(down);
+        down.recycle();
+
+        handler.postDelayed(() -> {
+            if (!running || webView == null) return;
+            long upTime = android.os.SystemClock.uptimeMillis();
+            MotionEvent up = MotionEvent.obtain(downTime, upTime, MotionEvent.ACTION_UP, x, y, 0);
+            webView.dispatchTouchEvent(up);
+            up.recycle();
+
+            handler.postDelayed(this::verifyPageChanged, 2500L);
+        }, 80L);
+    }
+
+    private void verifyPageChanged() {
+        if (!running) return;
+        String js =
+                "(function(){"
+                + "var url=location.href||'';"
+                + "var body=(document.body.innerText||'').toLowerCase();"
+                + "if(/psgn|passenger|review|payment|booking/i.test(url))return 'URL_OK';"
+                + "if(body.includes('passenger details') || body.includes('add passenger') || body.includes('contact details'))return 'PAGE_OK';"
+                + "return 'STILL_ON_LIST';"
+                + "})();";
+
+        eval(js, res -> {
+            Log.d(TAG, "Verify after Book Now: " + res);
+            if (has(res, "URL_OK") || has(res, "PAGE_OK")) complete();
+            else fail("Book Now ke baad page nahi badla (wapas dashboard/train list aa gaya).");
         });
     }
 }
