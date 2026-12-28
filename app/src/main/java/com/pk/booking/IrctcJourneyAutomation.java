@@ -77,19 +77,11 @@ public class IrctcJourneyAutomation {
         retryCount = 0;
     }
 
-    public boolean isRunning() {
-        return running;
-    }
-
-    public boolean isCompleted() {
-        return completed;
-    }
+    public boolean isRunning() { return running; }
+    public boolean isCompleted() { return completed; }
 
     private void eval(String js, ValueCallback<String> cb) {
-        if (webView == null) {
-            if (cb != null) cb.onReceiveValue("");
-            return;
-        }
+        if (webView == null) { if (cb != null) cb.onReceiveValue(""); return; }
         webView.evaluateJavascript(js, cb);
     }
 
@@ -197,10 +189,7 @@ public class IrctcJourneyAutomation {
                 + "})();";
 
         eval(js, res -> {
-            if (!has(res, "OK:")) {
-                fail("Typing failed: " + res);
-                return;
-            }
+            if (!has(res, "OK:")) { fail("Typing failed: " + res); return; }
             handler.postDelayed(() -> typeStation(isFrom, station, pos + 1), TYPE_DELAY);
         });
     }
@@ -249,8 +238,7 @@ public class IrctcJourneyAutomation {
 
         final String fDate = formattedDate;
 
-        String openCal =
-                "(function(){"
+        String openCal = "(function(){"
                 + "function vis(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
                 + "var dateInputs=[...document.querySelectorAll('input')].filter(vis).filter(x=>/dd.mm.yyyy|date|journey/i.test((x.placeholder||'')+' '+x.id+' '+x.name));"
                 + "var trigger=dateInputs[0];"
@@ -259,27 +247,19 @@ public class IrctcJourneyAutomation {
                 + "if(label)trigger=label.parentElement;"
                 + "}"
                 + "if(!trigger)return 'NO_DATE_FIELD';"
-                + "trigger.scrollIntoView({block:'center'});"
-                + "trigger.click();"
-                + "trigger.focus();"
+                + "trigger.scrollIntoView({block:'center'});trigger.click();trigger.focus();"
                 + "return 'CAL_OPENED';"
                 + "})();";
 
         eval(openCal, res -> {
-            if (!has(res, "CAL_OPENED")) {
-                fail("Date field click nahi hua: " + res);
-                return;
-            }
+            if (!has(res, "CAL_OPENED")) { fail("Date field click nahi hua: " + res); return; }
             handler.postDelayed(() -> navigateAndPickDate(0, fDate), 600L);
         });
     }
 
     private void navigateAndPickDate(int step, String formattedDate) {
         if (!running) return;
-        if (step > 12) {
-            fail("Calendar mein target month nahi mila.");
-            return;
-        }
+        if (step > 12) { fail("Calendar mein target month nahi mila."); return; }
 
         int targetDay = 1, targetMonth = 1, targetYear = 2026;
         try {
@@ -289,17 +269,13 @@ public class IrctcJourneyAutomation {
                 targetMonth = Integer.parseInt(parts[1]);
                 targetYear = Integer.parseInt(parts[2]);
             }
-        } catch (Exception e) {
-            fail("Date parse nahi hui: " + date);
-            return;
-        }
+        } catch (Exception e) { fail("Date parse nahi hui: " + date); return; }
 
         final int fDay = targetDay;
         final int fMonth = targetMonth;
         final int fYear = targetYear;
 
-        String js =
-                "(function(){"
+        String js = "(function(){"
                 + "function vis(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
                 + "var cal=[...document.querySelectorAll('div,section,table')].find(x=>vis(x)&&/january|february|march|april|may|june|july|august|september|october|november|december/i.test(x.innerText||'')&&(x.innerText||'').includes('Su'));"
                 + "if(!cal)return 'NO_CALENDAR';"
@@ -317,17 +293,12 @@ public class IrctcJourneyAutomation {
                 + "return /^\\d{1,2}$/.test(t)&&parseInt(t)===" + fDay + ";"
                 + "});"
                 + "if(!cells.length)return 'DAY_NOT_FOUND';"
-                + "var cell=cells.find(x=>{"
-                + "var cl=(x.className||'').toString().toLowerCase();"
-                + "var pe=getComputedStyle(x).pointerEvents;"
-                + "return !cl.match(/disabled|muted|other-month/)&&pe!=='none';"
-                + "});"
+                + "var cell=cells.find(x=>{var cl=(x.className||'').toString().toLowerCase();var pe=getComputedStyle(x).pointerEvents;return !cl.match(/disabled|muted|other-month/)&&pe!=='none';});"
                 + "if(!cell)cell=cells[cells.length-1];"
                 + "cell.scrollIntoView({block:'center'});"
                 + "var target=cell.querySelector('button,span,a')||cell;"
                 + "var rect=target.getBoundingClientRect();"
-                + "var cx=rect.left+rect.width/2;"
-                + "var cy=rect.top+rect.height/2;"
+                + "var cx=rect.left+rect.width/2;var cy=rect.top+rect.height/2;"
                 + "var opts={bubbles:true,cancelable:true,view:window,clientX:cx,clientY:cy};"
                 + "target.dispatchEvent(new PointerEvent('pointerdown',opts));"
                 + "target.dispatchEvent(new MouseEvent('mousedown',opts));"
@@ -350,21 +321,16 @@ public class IrctcJourneyAutomation {
                 + "})();";
 
         eval(js, res -> {
-            if (has(res, "DATE_PICKED")) {
-                handler.postDelayed(() -> verifyAndFallbackDate(formattedDate), 600L);
-            } else if (has(res, "MONTH_CLICKED")) {
-                handler.postDelayed(() -> navigateAndPickDate(step + 1, formattedDate), MONTH_WAIT);
-            } else {
-                fail("Calendar date pick failed: " + res);
-            }
+            if (has(res, "DATE_PICKED")) handler.postDelayed(() -> verifyAndFallbackDate(formattedDate), 600L);
+            else if (has(res, "MONTH_CLICKED")) handler.postDelayed(() -> navigateAndPickDate(step + 1, formattedDate), MONTH_WAIT);
+            else fail("Calendar date pick failed: " + res);
         });
     }
 
     private void verifyAndFallbackDate(String formattedDate) {
         if (!running) return;
 
-        String checkJs =
-                "(function(){"
+        String checkJs = "(function(){"
                 + "function vis(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
                 + "var e=document.querySelector('#jDate')||[...document.querySelectorAll('input')].find(x=>vis(x)&&/date|journey|dd.mm.yyyy/i.test((x.placeholder||'')+' '+x.id+' '+x.name));"
                 + "if(!e)return 'NO_DATE';"
@@ -377,16 +343,14 @@ public class IrctcJourneyAutomation {
                 return;
             }
 
-            String setJs =
-                    "(function(){"
+            String setJs = "(function(){"
                     + "function vis(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
                     + "var e=document.querySelector('#jDate')||[...document.querySelectorAll('input')].find(x=>vis(x)&&/date|journey|dd.mm.yyyy/i.test((x.placeholder||'')+' '+x.id+' '+x.name));"
                     + "if(!e)return 'NO_DATE';"
                     + "e.focus();"
                     + "var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');"
                     + "if(!d||!d.set)return 'NO_SET';"
-                    + "e.removeAttribute('readonly');"
-                    + "e.removeAttribute('disabled');"
+                    + "e.removeAttribute('readonly');e.removeAttribute('disabled');"
                     + "d.set.call(e," + JSONObject.quote(formattedDate) + ");"
                     + "e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:" + JSONObject.quote(formattedDate) + "}));"
                     + "e.dispatchEvent(new Event('change',{bubbles:true}));"
@@ -395,11 +359,8 @@ public class IrctcJourneyAutomation {
                     + "})();";
 
             eval(setJs, r2 -> {
-                if (has(r2, "FALLBACK_SET:")) {
-                    handler.postDelayed(this::fillClassAndQuota, 500L);
-                } else {
-                    fail("Date set nahi hui: " + r2);
-                }
+                if (has(r2, "FALLBACK_SET:")) handler.postDelayed(this::fillClassAndQuota, 500L);
+                else fail("Date set nahi hui: " + r2);
             });
         });
     }
