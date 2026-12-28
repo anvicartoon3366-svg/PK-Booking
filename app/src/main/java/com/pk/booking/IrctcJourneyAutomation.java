@@ -27,9 +27,9 @@ public class IrctcJourneyAutomation {
         void onJourneyError(String message);
     }
 
-    private final WebView webView;
+    private WebView webView;
     private JSONObject journey;
-    private final Listener listener;
+    private Listener listener;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private String from = "";
@@ -71,7 +71,6 @@ public class IrctcJourneyAutomation {
     }
 
     public void start() {
-        // Green debug banner: pata chale automation start hua ya nahi
         if (webView != null) {
             handler.post(() -> webView.evaluateJavascript(
                     "javascript:(function(){"
@@ -114,9 +113,12 @@ public class IrctcJourneyAutomation {
         start();
     }
 
+    // --- Ye methods WebViewActivity.java:977 ke liye zaroori hain ---
     public void stop() {
         running = false;
-        handler.removeCallbacksAndMessages(null);
+        if (handler != null) {
+            handler.removeCallbacksAndMessages(null);
+        }
     }
 
     public void cancel() {
@@ -136,6 +138,7 @@ public class IrctcJourneyAutomation {
     public boolean isCompleted() {
         return completed;
     }
+    // ---------------------------------------------------------------
 
     private void evaluate(String js, ValueCallback<String> callback) {
         if (webView == null) {
@@ -158,7 +161,6 @@ public class IrctcJourneyAutomation {
         Log.e(TAG, message);
         if (listener != null) listener.onJourneyError(message);
 
-        // Red debug banner (bina PC ke error dekhne ke liye)
         if (webView != null) {
             final String msg = message.replace("\\", "\\\\").replace("'", "\\'");
             handler.post(() -> webView.evaluateJavascript(
@@ -484,7 +486,7 @@ public class IrctcJourneyAutomation {
 
         String js =
                 "(function(){"
-                + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);retur
+                + "function visible(e){if(!e)return false;var r=e.getBoundingC
                 + "var buttons=[...document.querySelectorAll('button,[role=button],input[type=submit]')].filter(visible);"
                 + "var b=buttons.find(e=>{"
                 + "var t=(e.innerText||e.textContent||e.value||'').replace(/\\s+/g,' ').trim().toUpperCase();"
