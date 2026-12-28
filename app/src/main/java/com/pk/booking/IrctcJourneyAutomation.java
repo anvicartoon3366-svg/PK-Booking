@@ -16,6 +16,7 @@ public class IrctcJourneyAutomation {
     private static final long LOGIN_WAIT = 5000L;
     private static final long RETRY_DELAY = 800L;
     private static final long TYPE_DELAY = 100L;
+    private static final long MONTH_WAIT = 2000L;
     private static final int MAX_RETRIES = 15;
 
     public interface Listener {
@@ -323,16 +324,18 @@ public class IrctcJourneyAutomation {
                 + "});"
                 + "if(!cell)cell=cells[cells.length-1];"
                 + "cell.scrollIntoView({block:'center'});"
-                + "var rect=cell.getBoundingClientRect();"
+                + "var target=cell.querySelector('button,span,a')||cell;"
+                + "var rect=target.getBoundingClientRect();"
                 + "var cx=rect.left+rect.width/2;"
                 + "var cy=rect.top+rect.height/2;"
                 + "var opts={bubbles:true,cancelable:true,view:window,clientX:cx,clientY:cy};"
-                + "cell.dispatchEvent(new PointerEvent('pointerdown',opts));"
-                + "cell.dispatchEvent(new MouseEvent('mousedown',opts));"
-                + "cell.dispatchEvent(new PointerEvent('pointerup',opts));"
-                + "cell.dispatchEvent(new MouseEvent('mouseup',opts));"
-                + "cell.dispatchEvent(new MouseEvent('click',opts));"
-                + "if(cell.click)cell.click();"
+                + "target.dispatchEvent(new PointerEvent('pointerdown',opts));"
+                + "target.dispatchEvent(new MouseEvent('mousedown',opts));"
+                + "target.dispatchEvent(new PointerEvent('pointerup',opts));"
+                + "target.dispatchEvent(new MouseEvent('mouseup',opts));"
+                + "target.dispatchEvent(new MouseEvent('click',opts));"
+                + "if(target.click)target.click();"
+                + "if(cell!==target&&cell.click)cell.click();"
                 + "return 'DATE_PICKED';"
                 + "}"
                 + "var nextArrow=curYear<targetYear||(curYear===targetYear&&curMonth<targetMonth);"
@@ -350,7 +353,7 @@ public class IrctcJourneyAutomation {
             if (has(res, "DATE_PICKED")) {
                 handler.postDelayed(() -> verifyAndFallbackDate(formattedDate), 600L);
             } else if (has(res, "MONTH_CLICKED")) {
-                handler.postDelayed(() -> navigateAndPickDate(step + 1, formattedDate), 500L);
+                handler.postDelayed(() -> navigateAndPickDate(step + 1, formattedDate), MONTH_WAIT);
             } else {
                 fail("Calendar date pick failed: " + res);
             }
