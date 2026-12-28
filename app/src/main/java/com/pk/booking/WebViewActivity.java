@@ -99,8 +99,11 @@ public class WebViewActivity extends AppCompatActivity {
     }
 
     private void loadSecureAccount() {
-        // Aapke original code ke hisaab se userId, password, savedJourney yahan set hote hain
-        // (Intent / SharedPreferences / SQLite — jo aapke app mein pehle se hai)
+        // ============================================================
+        // YAHAN AAPKA DB/PREFS LOAD CODE
+        // (Aapke purane WebViewActivity se userId, password, savedJourney
+        //  load karne wala code yahan paste karein — waise hi jaisa tha)
+        // ============================================================
     }
 
     private boolean validateCredentials() {
