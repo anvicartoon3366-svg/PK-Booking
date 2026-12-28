@@ -66,8 +66,6 @@ public class WebViewActivity extends AppCompatActivity {
         webView.getSettings().setDisplayZoomControls(false);
         webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
 
-        // NOTE: Aapki original WebViewActivity ka setWebViewClient / setWebChromeClient wala code yahan waise hi rahega.
-        // Bas shouldOverrideUrlLoading mein sab URLs ke liye return false hona chahiye.
         webView.setWebViewClient(new android.webkit.WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
