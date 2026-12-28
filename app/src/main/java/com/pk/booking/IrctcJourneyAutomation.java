@@ -27,8 +27,8 @@ public class IrctcJourneyAutomation {
         void onJourneyError(String message);
     }
 
-    private final WebView webView;
-    private final JSONObject journey;
+    private WebView webView;
+    private JSONObject journey;
     private final Listener listener;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -48,16 +48,23 @@ public class IrctcJourneyAutomation {
         this.webView = webView;
         this.journey = journey;
         this.listener = listener;
+        loadJourneyData(journey);
+    }
 
-        if (journey != null) {
-            from = journey.optString("from", "").trim();
-            to = journey.optString("to", "").trim();
-            date = journey.optString("date", "").trim();
-            quota = journey.optString("quota", "").trim();
-            travelClass = journey.optString("travelClass", "").trim();
-            trainNumber = journey.optString("trainNumber", "").trim();
-            trainName = journey.optString("trainName", "").trim();
-        }
+    // Extra constructor agar dusri file sirf WebView aur Listener de
+    public IrctcJourneyAutomation(WebView webView, Listener listener) {
+        this(webView, null, listener);
+    }
+
+    private void loadJourneyData(JSONObject j) {
+        if (j == null) return;
+        from = j.optString("from", "").trim();
+        to = j.optString("to", "").trim();
+        date = j.optString("date", "").trim();
+        quota = j.optString("quota", "").trim();
+        travelClass = j.optString("travelClass", "").trim();
+        trainNumber = j.optString("trainNumber", "").trim();
+        trainName = j.optString("trainName", "").trim();
     }
 
     public void start() {
@@ -81,6 +88,35 @@ public class IrctcJourneyAutomation {
         Log.d(TAG, "Journey automation starting...");
 
         handler.postDelayed(this::waitForStationFields, LOGIN_WAIT);
+    }
+
+    // Agar dusri file start(JSONObject) call karti hai
+    public void start(JSONObject newJourney) {
+        loadJourneyData(newJourney);
+        start();
+    }
+
+    public void stop() {
+        running = false;
+        handler.removeCallbacksAndMessages(null);
+    }
+
+    public void cancel() {
+        stop();
+    }
+
+    public void reset() {
+        stop();
+        completed = false;
+        retryCount = 0;
+    }
+
+    public boolean isRunning() {
+        return running;
+    }
+
+    public boolean isCompleted() {
+        return completed;
     }
 
     private void evaluate(String js, ValueCallback<String> callback) {
@@ -169,25 +205,24 @@ public class IrctcJourneyAutomation {
         evaluate(js, result -> {
             Log.d(TAG, "Station focus: " + result);
             if (has(result, "FOCUSED")) {
-                handler.postDelayed(() -> clearAndTypeStation(isFrom, station, 0), 300L);
+                handler.postDelayed(() -> clearAndTypeStation(isFrom, station), 300L);
             } else {
                 fail((isFrom ? "From" : "To") + " field focus nahi hua: " + result);
             }
         });
     }
 
-    private void clearAndTypeStation(boolean isFrom, String station, int position) {
+    private void clearAndTypeStation(boolean isFrom, String station) {
         if (!running) return;
 
-        if (position == 0) {
-            String clearJs = "(function(){" + getInputScript(isFrom)
-                    + "var e=findStationInput(); if(!e)return 'NO';"
-                    + "e.value=''; e.dispatchEvent(new Event('input',{bubbles:true}));"
-                    + "return 'CLEARED';})();";
-            evaluate(clearJs, r -> typeStation(isFrom, station, 0));
-            return;
-        }
-        typeStation(isFrom, station, position);
+        String clearJs = "(function(){" + getInputScript(isFrom)
+                + "var e=findStationInput(); if(!e)return 'NO';"
+                + "var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');"
+                + "if(d&&d.set){d.set.call(e,'');}else{e.value='';}"
+                + "e.dispatchEvent(new Event('input',{bubbles:true}));"
+                + "return 'CLEARED';})();";
+
+        evaluate(clearJs, r -> typeStation(isFrom, station, 0));
     }
 
     private void typeStation(boolean isFrom, String station, int position) {
@@ -333,24 +368,33 @@ public class IrctcJourneyAutomation {
         String js =
                 "(function(){"
                 + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
+                + "var wanted=" + JSONObject.quote(quota.toLowerCase()) + ";"
                 + "var e=document.querySelector('select[id*=quota],select[formcontrolname*=quota]');"
                 + "if(!e){e=[...document.querySelectorAll('select')].find(x=>visible(x)&&/quota/i.test(x.id+' '+x.name+' '+(x.getAttribute('formcontrolname')||'')));}"
-                + "if(!e)return 'QUOTA_SELECT_NOT_FOUND';"
-                + "var wanted=" + JSONObject.quote(quota.toLowerCase()) + ";"
+                + "if(e){"
                 + "var options=[...e.options];"
                 + "var o=options.find(x=>(x.text||'').trim().toLowerCase()===wanted||(x.value||'').trim().toLowerCase()===wanted);"
                 + "if(!o){o=options.find(x=>(x.text||'').trim().toLowerCase().includes(wanted));}"
-                + "if(!o)return 'QUOTA_OPTION_NOT_FOUND';"
-                + "e.value=o.value;"
-                + "e.dispatchEvent(new Event('input',{bubbles:true}));"
-                + "e.dispatchEvent(new Event('change',{bubbles:true}));"
-                + "return 'QUOTA_SELECTED:'+o.text;"
+                + "if(o){e.value=o.value;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return 'QUOTA_SELECTED:'+o.text;}"
+                + "}"
+                // Custom UI fallback: Quota dropdown click karo
+                + "var labels=[...document.querySelectorAll('*')].filter(x=>x.children.length===0&&visible(x)&&(x.innerText||'').trim().toLowerCase()==='quota');"
+                + "if(labels.length){"
+                + "var box=labels[0].parentElement;"
+                + "var clickable=box.querySelector('select,mat-select,[role=combobox],button,.dropdown')||box;"
+                + "clickable.click();"
+                + "return 'QUOTA_CUSTOM_CLICKED';"
+                + "}"
+                + "return 'QUOTA_SELECT_NOT_FOUND';"
                 + "})();";
 
         evaluate(js, result -> {
             Log.d(TAG, "Quota: " + result);
-            if (has(result, "QUOTA_SELECTED:")) fillTravelClass();
-            else fail("Quota select nahi hua: " + result);
+            if (has(result, "QUOTA_SELECTED:") || has(result, "QUOTA_CUSTOM_CLICKED")) {
+                handler.postDelayed(this::fillTravelClass, 500L);
+            } else {
+                fail("Quota select nahi hua: " + result);
+            }
         });
     }
 
@@ -361,25 +405,34 @@ public class IrctcJourneyAutomation {
         String js =
                 "(function(){"
                 + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
-                + "var e=document.querySelector('select[id*=class],select[formcontrolname*=class]');"
-                + "if(!e){e=[...document.querySelectorAll('select')].find(x=>visible(x)&&/class/i.test(x.id+' '+x.name+' '+(x.getAttribute('formcontrolname')||'')));}"
-                + "if(!e)return 'CLASS_SELECT_NOT_FOUND';"
                 + "var wanted=" + JSONObject.quote(travelClass.toLowerCase()) + ";"
                 + "var shortCode=wanted.match(/\\(([a-z0-9]+)\\)/i);"
                 + "var code=shortCode?shortCode[1]:wanted;"
+                + "var e=document.querySelector('select[id*=class],select[formcontrolname*=class]');"
+                + "if(!e){e=[...document.querySelectorAll('select')].find(x=>visible(x)&&/class/i.test(x.id+' '+x.name+' '+(x.getAttribute('formcontrolname')||'')));}"
+                + "if(e){"
                 + "var options=[...e.options];"
                 + "var o=options.find(x=>{var t=(x.text||'').trim().toLowerCase();var v=(x.value||'').trim().toLowerCase();return t===wanted||v===wanted||t.includes('('+code+')')||v===code;});"
-                + "if(!o)return 'CLASS_OPTION_NOT_FOUND';"
-                + "e.value=o.value;"
-                + "e.dispatchEvent(new Event('input',{bubbles:true}));"
-                + "e.dispatchEvent(new Event('change',{bubbles:true}));"
-                + "return 'CLASS_SELECTED:'+o.text;"
+                + "if(o){e.value=o.value;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return 'CLASS_SELECTED:'+o.text;}"
+                + "}"
+                // Custom UI fallback: Class dropdown click
+                + "var labels=[...document.querySelectorAll('*')].filter(x=>x.children.length===0&&visible(x)&&(x.innerText||'').trim().toLowerCase()==='class');"
+                + "if(labels.length){"
+                + "var box=labels[0].parentElement;"
+                + "var clickable=box.querySelector('select,mat-select,[role=combobox],button,.dropdown')||box;"
+                + "clickable.click();"
+                + "return 'CLASS_CUSTOM_CLICKED';"
+                + "}"
+                + "return 'CLASS_SELECT_NOT_FOUND';"
                 + "})();";
 
         evaluate(js, result -> {
             Log.d(TAG, "Class: " + result);
-            if (has(result, "CLASS_SELECTED:")) clickSearchTrains();
-            else fail("Travel class select nahi hua: " + result);
+            if (has(result, "CLASS_SELECTED:") || has(result, "CLASS_CUSTOM_CLICKED")) {
+                handler.postDelayed(this::clickSearchTrains, 500L);
+            } else {
+                fail("Travel class select nahi hua: " + result);
+            }
         });
     }
 
