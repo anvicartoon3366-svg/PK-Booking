@@ -45,14 +45,8 @@ public class IrctcTrainSelectionAutomation {
 
     public void start() {
         if (running || completed) return;
-        if (webView == null) {
-            fail("WebView nahi mila.");
-            return;
-        }
-        if (trainNumber.isEmpty()) {
-            fail("Train Number nahi mila.");
-            return;
-        }
+        if (webView == null) { fail("WebView nahi mila."); return; }
+        if (trainNumber.isEmpty()) { fail("Train Number nahi mila."); return; }
         running = true;
         checks = 0;
         Log.d(TAG, "Train selection starting for: " + trainNumber);
@@ -70,13 +64,8 @@ public class IrctcTrainSelectionAutomation {
         checks = 0;
     }
 
-    public boolean isRunning() {
-        return running;
-    }
-
-    public boolean isCompleted() {
-        return completed;
-    }
+    public boolean isRunning() { return running; }
+    public boolean isCompleted() { return completed; }
 
     private void eval(String js, ValueCallback<String> cb) {
         if (webView == null) {
@@ -106,7 +95,6 @@ public class IrctcTrainSelectionAutomation {
 
     private void checkTrainList() {
         if (!running) return;
-
         if (checks >= MAX_CHECKS) {
             running = false;
             if (listener != null) listener.onTrainNotFound(trainNumber);
