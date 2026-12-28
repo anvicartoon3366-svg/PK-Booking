@@ -1,4 +1,3 @@
-
 package com.pk.booking;
 
 import android.annotation.SuppressLint;
@@ -297,6 +296,7 @@ public class WebViewActivity extends Activity {
             scheduleNextAttempt();
         });
     }
+
     private void clickProfileIcon() {
 
         actionRunning = true;
@@ -352,8 +352,7 @@ public class WebViewActivity extends Activity {
             scheduleNextAttempt();
         });
     }
-
-    private void checkLoginPopup() {
+        private void checkLoginPopup() {
 
         actionRunning = true;
 
@@ -578,7 +577,6 @@ public class WebViewActivity extends Activity {
                 signInClicked = true;
                 actionRunning = false;
 
-                // Login monitor start; no extra verification Toast.
                 startLoginMonitor();
 
             } else {
@@ -594,6 +592,7 @@ public class WebViewActivity extends Activity {
             }
         });
     }
+
     private void startLoginMonitor() {
 
         if (webView == null || isFinishing()) {
@@ -623,8 +622,8 @@ public class WebViewActivity extends Activity {
                     @Override
                     public void onManualVerificationRequired() {
 
-                        // PK BOOKING ka apna verification Toast band.
-                        // IRCTC ki original security screen unchanged.
+                        // IRCTC ki CAPTCHA/OTP security
+                        // user khud manually complete karega.
                     }
 
                     @Override
@@ -647,23 +646,50 @@ public class WebViewActivity extends Activity {
 
         loginMonitor.start();
     }
+        private void startJourneyAutomation() {
 
-    private void startJourneyAutomation() {
+        Log.d(TAG, "Journey automation requested.");
 
         if (journeyStarted) {
+            Log.d(TAG, "Journey already started. Ignoring duplicate call.");
             return;
         }
 
-        if (webView == null || savedJourney == null) {
+        if (webView == null) {
+            showMessage("WebView nahi mila.");
+            Log.e(TAG, "WebView is null.");
+            return;
+        }
 
+        if (savedJourney == null) {
+            showMessage("Saved Journey details nahi mili.");
+            Log.e(TAG, "Saved journey JSON is null.");
+            return;
+        }
+
+        String from = savedJourney.optString(
+                "from",
+                ""
+        ).trim();
+
+        String to = savedJourney.optString(
+                "to",
+                ""
+        ).trim();
+
+        Log.d(TAG, "Saved From: " + from);
+        Log.d(TAG, "Saved To: " + to);
+
+        if (from.isEmpty() || to.isEmpty()) {
             showMessage(
-                    "Saved Journey details nahi mili."
+                    "From ya To station details khali hain."
             );
-
             return;
         }
 
         journeyStarted = true;
+
+        Log.d(TAG, "Starting IrctcJourneyAutomation.");
 
         journeyAutomation = new IrctcJourneyAutomation(
                 webView,
@@ -673,18 +699,23 @@ public class WebViewActivity extends Activity {
                     @Override
                     public void onJourneyCompleted() {
 
-                        Log.d(TAG, "Journey fields completed");
+                        Log.d(
+                                TAG,
+                                "Journey automation completed."
+                        );
 
                         showMessage(
-                                "From, To aur Date fill ho gaye. " +
-                                "Class aur Quota manually check karein."
+                                "From aur To station process complete."
                         );
                     }
 
                     @Override
                     public void onJourneyError(String message) {
 
-                        Log.e(TAG, "Journey error: " + message);
+                        Log.e(
+                                TAG,
+                                "Journey automation error: " + message
+                        );
 
                         showMessage(
                                 "Journey error: " + message
