@@ -7,13 +7,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import android.util.Log;
-import android.view.ViewGroup;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -70,7 +68,6 @@ public class WebViewActivity extends AppCompatActivity {
             return;
         }
 
-        // WebView Settings
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setDatabaseEnabled(true);
@@ -80,10 +77,8 @@ public class WebViewActivity extends AppCompatActivity {
         webView.getSettings().setBuiltInZoomControls(true);
         webView.getSettings().setDisplayZoomControls(false);
         webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
-        webView.getSettings().setAllowFileAccess(true);
-        webView.getSettings().setAllowContentAccess(true);
 
-        // WebViewClient: koi bhi URL block na ho, sab usi WebView mein khule
+        // Book Now par back/redirect rokne ke liye
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -96,11 +91,10 @@ public class WebViewActivity extends AppCompatActivity {
             }
         });
 
-        // WebChromeClient: popup / new window ko bhi usi WebView mein load karo
+        // Popup / new window ko bhi usi WebView mein kholo
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
-                // Naya popup window khule to usko isi WebView mein kholo
                 WebView tempWebView = new WebView(WebViewActivity.this);
                 WebView.HitTestResult result = view.getHitTestResult();
                 String data = result.getExtra();
@@ -110,7 +104,6 @@ public class WebViewActivity extends AppCompatActivity {
                     return true;
                 }
 
-                // Agar data direct nahi mila, to tempWebView ke transport se URL pakdo
                 tempWebView.setWebViewClient(new WebViewClient() {
                     @Override
                     public boolean shouldOverrideUrlLoading(WebView v, String url) {
@@ -484,3 +477,4 @@ public class WebViewActivity extends AppCompatActivity {
         super.onDestroy();
     }
 }
+   
