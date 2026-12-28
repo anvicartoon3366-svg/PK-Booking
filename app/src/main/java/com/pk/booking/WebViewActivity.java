@@ -1,5 +1,7 @@
 package com.pk.booking;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,6 +18,7 @@ public class WebViewActivity extends AppCompatActivity {
 
     private static final String TAG = "PK_WEBVIEW";
     private static final long RETRY_DELAY = 1500L;
+    private static final String PREFS_NAME = "PK_BOOKING_PREFS";
 
     private WebView webView;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -52,15 +55,63 @@ public class WebViewActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_webview);
 
-        // NOTE: Aapke purane WebViewActivity ka WebView setup / layout load / intent extras (userId, password, savedJourney) yahan waise hi rahenge.
-        // ...
+        webView = findViewById(R.id.webView);
+        if (webView == null) {
+            showMessage("WebView layout mein nahi mila.");
+            finish();
+            return;
+        }
+
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setDatabaseEnabled(true);
+        webView.getSettings().setLoadWithOverviewMode(true);
+        webView.getSettings().setUseWideViewPort(true);
+        webView.getSettings().setSupportZoom(true);
+        webView.getSettings().setBuiltInZoomControls(true);
+        webView.getSettings().setDisplayZoomControls(false);
+
+        loadFromIntentOrPrefs();
 
         if (!validateCredentials()) {
             return;
         }
 
+        webView.loadUrl("https://www.irctc.co.in/nget/train-search");
         handler.post(loginWatcher);
+    }
+
+    private void loadFromIntentOrPrefs() {
+        Intent intent = getIntent();
+
+        // 1. Pehle Intent se try karo
+        if (intent != null) {
+            String u = intent.getStringExtra("userId");
+            String p = intent.getStringExtra("password");
+            String j = intent.getStringExtra("journey");
+            if (u != null && !u.trim().isEmpty()) userId = u.trim();
+            if (p != null && !p.isEmpty()) password = p;
+            if (j != null && !j.trim().isEmpty()) {
+                try { savedJourney = new JSONObject(j); } catch (Exception ignored) {}
+            }
+        }
+
+        // 2. Agar khali hai to SharedPreferences se try karo
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        if (userId.isEmpty()) {
+            userId = prefs.getString("irctc_id", "");
+        }
+        if (password.isEmpty()) {
+            password = prefs.getString("irctc_password", "");
+        }
+        if (savedJourney == null) {
+            String j = prefs.getString("saved_journey", "");
+            if (!j.isEmpty()) {
+                try { savedJourney = new JSONObject(j); } catch (Exception ignored) {}
+            }
+        }
     }
 
     private boolean validateCredentials() {
