@@ -1,4 +1,3 @@
-
 package com.pk.booking;
 
 import android.os.Handler;
@@ -106,7 +105,9 @@ public class IrctcLoginMonitor {
 
                     + "if(body.includes('logout') || "
                     + "body.includes('log out') || "
-                    + "body.includes('sign out'))"
+                    + "body.includes('sign out') || "
+                    + "body.includes('book ticket') || "
+                    + "body.includes('upcoming journey'))"
                     + "return 'LOGIN_SUCCESS';"
 
                     + "return 'WAIT';"
