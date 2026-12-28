@@ -5,8 +5,13 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
+import android.view.KeyCharacterMap;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -51,7 +56,98 @@ public class WebViewActivity extends Activity {
 
     private int attempts = 0;
 
+    /*
+     * AndroidBridge:
+     * JavaScript se native WebView tap aur keyboard events.
+     *
+     * Is bridge ko sirf trusted IRCTC WebView ke liye use karein.
+     */
+
+    private final class AndroidBridge {
+
+        @JavascriptInterface
+        public void nativeTap(
+                final float cssX,
+                final float cssY
+        ) {
+            runOnUiThread(() -> {
+
+                if (webView == null || isFinishing()) {
+                    return;
+                }
+
+                float scale = webView.getScale();
+
+                final float x = cssX * scale;
+                final float y = cssY * scale;
+
+                long downTime = SystemClock.uptimeMillis();
+
+                MotionEvent down = MotionEvent.obtain(
+                        downTime,
+                        downTime,
+                        MotionEvent.ACTION_DOWN,
+                        x,
+                        y,
+                        0
+                );
+
+                MotionEvent up = MotionEvent.obtain(
+                        downTime,
+                        downTime + 70,
+                        MotionEvent.ACTION_UP,
+                        x,
+                        y,
+                        0
+                );
+
+                webView.dispatchTouchEvent(down);
+                webView.dispatchTouchEvent(up);
+
+                down.recycle();
+                up.recycle();
+
+                Log.d(
+                        TAG,
+                        "Native tap dispatched: " + x + "," + y
+                );
+            });
+        }
+
+        @JavascriptInterface
+        public void typeText(final String value) {
+
+            runOnUiThread(() -> {
+
+                if (webView == null ||
+                        isFinishing() ||
+                        value == null) {
+                    return;
+                }
+
+                webView.requestFocus();
+
+                KeyEvent[] events =
+                        KeyCharacterMap
+                                .load(KeyCharacterMap.VIRTUAL_KEYBOARD)
+                                .getEvents(value.toCharArray());
+
+                if (events == null) {
+                    Log.e(TAG, "Keyboard events unavailable.");
+                    return;
+                }
+
+                for (KeyEvent event : events) {
+                    webView.dispatchKeyEvent(event);
+                }
+
+                Log.d(TAG, "Native typing events dispatched.");
+            });
+        }
+    }
+
     private final Runnable loginWatcher = new Runnable() {
+
         @Override
         public void run() {
 
@@ -63,28 +159,35 @@ public class WebViewActivity extends Activity {
             }
 
             if (attempts >= MAX_ATTEMPTS) {
+
                 showMessage(
                         "Login process ruk gaya. " +
                         "IRCTC screen manually check karein."
                 );
+
                 return;
             }
 
             attempts++;
 
             if (!englishDone) {
+
                 clickEnglishOrContinue();
 
             } else if (!profileDone) {
+
                 clickProfileIcon();
 
             } else if (!loginPopupReady) {
+
                 checkLoginPopup();
 
             } else if (!credentialsFilled) {
+
                 fillLoginDetails();
 
             } else {
+
                 clickSignIn();
             }
         }
@@ -93,6 +196,7 @@ public class WebViewActivity extends Activity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
 
         if (!loadSelectedAccount()) {
@@ -100,24 +204,36 @@ public class WebViewActivity extends Activity {
         }
 
         try {
+
             String journeyJson =
                     getIntent().getStringExtra("journey");
 
             if (journeyJson != null &&
                     !journeyJson.trim().isEmpty()) {
 
-                savedJourney = new JSONObject(journeyJson);
+                savedJourney =
+                        new JSONObject(journeyJson);
             }
 
         } catch (Exception e) {
-            Log.e(TAG, "Journey data read failed", e);
-            showMessage("Saved Journey data read nahi hua.");
+
+            Log.e(
+                    TAG,
+                    "Journey data read failed",
+                    e
+            );
+
+            showMessage(
+                    "Saved Journey data read nahi hua."
+            );
         }
 
         webView = new WebView(this);
+
         setContentView(webView);
 
-        WebSettings settings = webView.getSettings();
+        WebSettings settings =
+                webView.getSettings();
 
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -126,12 +242,20 @@ public class WebViewActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
 
-        CookieManager cookies = CookieManager.getInstance();
+        CookieManager cookies =
+                CookieManager.getInstance();
 
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(webView, true);
 
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(
+                new WebChromeClient()
+        );
+
+        webView.addJavascriptInterface(
+                new AndroidBridge(),
+                "AndroidBridge"
+        );
 
         webView.setWebViewClient(new WebViewClient() {
 
@@ -140,6 +264,7 @@ public class WebViewActivity extends Activity {
                     WebView view,
                     String url
             ) {
+
                 super.onPageFinished(view, url);
 
                 Log.d(TAG, "Page loaded: " + url);
@@ -152,7 +277,9 @@ public class WebViewActivity extends Activity {
                     pageLoaded = true;
 
                     if (!signInClicked) {
+
                         handler.removeCallbacks(loginWatcher);
+
                         handler.postDelayed(
                                 loginWatcher,
                                 2000
@@ -168,6 +295,7 @@ public class WebViewActivity extends Activity {
     private boolean loadSelectedAccount() {
 
         try {
+
             IrctcAccountStore store =
                     new IrctcAccountStore(this);
 
@@ -179,15 +307,20 @@ public class WebViewActivity extends Activity {
             List<JSONObject> accounts =
                     store.getAccounts();
 
-            if (index < 0 || index >= accounts.size()) {
+            if (index < 0 ||
+                    index >= accounts.size()) {
 
-                showMessage("Saved IRCTC account nahi mila.");
+                showMessage(
+                        "Saved IRCTC account nahi mila."
+                );
+
                 finish();
 
                 return false;
             }
 
-            JSONObject account = accounts.get(index);
+            JSONObject account =
+                    accounts.get(index);
 
             userId = account.optString(
                     "userId",
@@ -205,6 +338,7 @@ public class WebViewActivity extends Activity {
                 );
 
                 finish();
+
                 return false;
             }
 
@@ -223,6 +357,7 @@ public class WebViewActivity extends Activity {
             );
 
             finish();
+
             return false;
         }
     }
@@ -250,14 +385,15 @@ public class WebViewActivity extends Activity {
     ) {
 
         if (webView == null || isFinishing()) {
+
             actionRunning = false;
+
             return;
         }
 
         webView.evaluateJavascript(js, callback);
     }
-
-    private void clickEnglishOrContinue() {
+        private void clickEnglishOrContinue() {
 
         actionRunning = true;
 
@@ -275,7 +411,10 @@ public class WebViewActivity extends Activity {
                 + "var english=items.find(e=>visible(e)&&"
                 + "(e.innerText||e.textContent||'')"
                 + ".trim().toLowerCase()==='english');"
-                + "if(english){english.click();return 'ENGLISH_CLICKED';}"
+                + "if(english){"
+                + "english.click();"
+                + "return 'ENGLISH_CLICKED';"
+                + "}"
                 + "var body=(document.body.innerText||'').toLowerCase();"
                 + "if(body.includes('irctc')||"
                 + "document.getElementById('origin'))"
@@ -290,6 +429,7 @@ public class WebViewActivity extends Activity {
             if (result != null &&
                     (result.contains("ENGLISH_CLICKED") ||
                      result.contains("ALREADY_ENGLISH"))) {
+
                 englishDone = true;
             }
 
@@ -322,7 +462,10 @@ public class WebViewActivity extends Activity {
                 + ".toLowerCase();"
                 + "return /profile|account|user|person|pi-user|fa-user/.test(t);"
                 + "});"
-                + "if(named){named.click();return 'PROFILE_CLICKED';}"
+                + "if(named){"
+                + "named.click();"
+                + "return 'PROFILE_CLICKED';"
+                + "}"
                 + "var headers=[...document.querySelectorAll("
                 + "'header,nav,.header,.ui-header,.navbar')];"
                 + "for(var h of headers){"
@@ -346,13 +489,15 @@ public class WebViewActivity extends Activity {
             if (result != null &&
                     (result.contains("PROFILE_CLICKED") ||
                      result.contains("LOGIN_ALREADY_VISIBLE"))) {
+
                 profileDone = true;
             }
 
             scheduleNextAttempt();
         });
     }
-        private void checkLoginPopup() {
+
+    private void checkLoginPopup() {
 
         actionRunning = true;
 
@@ -377,7 +522,10 @@ public class WebViewActivity extends Activity {
                 + "return t==='login'||t==='log in'||"
                 + "t==='login/register'||t==='login / register';"
                 + "});"
-                + "if(login){login.click();return 'LOGIN_MENU_CLICKED';}"
+                + "if(login){"
+                + "login.click();"
+                + "return 'LOGIN_MENU_CLICKED';"
+                + "}"
                 + "return 'LOGIN_POPUP_WAIT';"
                 + "})();";
 
@@ -388,6 +536,7 @@ public class WebViewActivity extends Activity {
             if (result != null &&
                     (result.contains("LOGIN_POPUP_OPEN") ||
                      result.contains("LOGIN_MENU_CLICKED"))) {
+
                 loginPopupReady = true;
             }
 
@@ -402,7 +551,10 @@ public class WebViewActivity extends Activity {
                 password == null ||
                 password.isEmpty()) {
 
-            showMessage("IRCTC ID ya Password available nahi hai.");
+            showMessage(
+                    "IRCTC ID ya Password available nahi hai."
+            );
+
             return;
         }
 
@@ -474,12 +626,16 @@ public class WebViewActivity extends Activity {
 
         runJavaScript(js, result -> {
 
-            Log.d(TAG, "Login autofill verification: " + result);
+            Log.d(
+                    TAG,
+                    "Login autofill verification: " + result
+            );
 
             if (result != null &&
                     result.contains("BOTH_FIELDS_VERIFIED")) {
 
                 credentialsFilled = true;
+
                 password = "";
 
                 showMessage(
@@ -503,10 +659,13 @@ public class WebViewActivity extends Activity {
     private void clickSignIn() {
 
         if (!credentialsFilled) {
+
             showMessage(
                     "ID aur Password verify nahi hue. Sign In roka gaya."
             );
+
             actionRunning = false;
+
             return;
         }
 
@@ -575,6 +734,7 @@ public class WebViewActivity extends Activity {
                     result.contains("SIGN_IN_CLICKED")) {
 
                 signInClicked = true;
+
                 actionRunning = false;
 
                 startLoginMonitor();
@@ -585,15 +745,16 @@ public class WebViewActivity extends Activity {
 
                 showMessage(
                         "Sign In click nahi hua: " +
-                        (result == null ? "No response" : result)
+                        (result == null
+                                ? "No response"
+                                : result)
                 );
 
                 scheduleNextAttempt();
             }
         });
     }
-
-    private void startLoginMonitor() {
+        private void startLoginMonitor() {
 
         if (webView == null || isFinishing()) {
             return;
@@ -610,7 +771,10 @@ public class WebViewActivity extends Activity {
                     @Override
                     public void onLoginSuccess() {
 
-                        Log.d(TAG, "IRCTC LOGIN SUCCESS");
+                        Log.d(
+                                TAG,
+                                "IRCTC LOGIN SUCCESS"
+                        );
 
                         showMessage(
                                 "IRCTC Login successful."
@@ -622,14 +786,14 @@ public class WebViewActivity extends Activity {
                     @Override
                     public void onManualVerificationRequired() {
 
-                        // IRCTC ki CAPTCHA/OTP security
-                        // user khud manually complete karega.
+                        // CAPTCHA aur OTP user manually complete karega.
                     }
 
                     @Override
                     public void onLoginFailed(String message) {
 
                         Log.e(TAG, message);
+
                         showMessage(message);
                     }
 
@@ -646,24 +810,41 @@ public class WebViewActivity extends Activity {
 
         loginMonitor.start();
     }
-        private void startJourneyAutomation() {
 
-        Log.d(TAG, "Journey automation requested.");
+    private void startJourneyAutomation() {
+
+        Log.d(
+                TAG,
+                "Journey automation requested."
+        );
 
         if (journeyStarted) {
-            Log.d(TAG, "Journey already started. Ignoring duplicate call.");
+
+            Log.d(
+                    TAG,
+                    "Journey already started. Ignoring duplicate call."
+            );
+
             return;
         }
 
         if (webView == null) {
+
             showMessage("WebView nahi mila.");
+
             Log.e(TAG, "WebView is null.");
+
             return;
         }
 
         if (savedJourney == null) {
-            showMessage("Saved Journey details nahi mili.");
+
+            showMessage(
+                    "Saved Journey details nahi mili."
+            );
+
             Log.e(TAG, "Saved journey JSON is null.");
+
             return;
         }
 
@@ -677,52 +858,77 @@ public class WebViewActivity extends Activity {
                 ""
         ).trim();
 
+        String trainNumber = savedJourney.optString(
+                "trainNumber",
+                ""
+        ).trim();
+
         Log.d(TAG, "Saved From: " + from);
         Log.d(TAG, "Saved To: " + to);
+        Log.d(TAG, "Saved Train Number: " + trainNumber);
 
         if (from.isEmpty() || to.isEmpty()) {
+
             showMessage(
                     "From ya To station details khali hain."
             );
+
+            return;
+        }
+
+        if (trainNumber.isEmpty()) {
+
+            showMessage(
+                    "Saved Train Number nahi mila."
+            );
+
             return;
         }
 
         journeyStarted = true;
 
-        Log.d(TAG, "Starting IrctcJourneyAutomation.");
-
-        journeyAutomation = new IrctcJourneyAutomation(
-                webView,
-                savedJourney,
-                new IrctcJourneyAutomation.Listener() {
-
-                    @Override
-                    public void onJourneyCompleted() {
-
-                        Log.d(
-                                TAG,
-                                "Journey automation completed."
-                        );
-
-                        showMessage(
-                                "From aur To station process complete."
-                        );
-                    }
-
-                    @Override
-                    public void onJourneyError(String message) {
-
-                        Log.e(
-                                TAG,
-                                "Journey automation error: " + message
-                        );
-
-                        showMessage(
-                                "Journey error: " + message
-                        );
-                    }
-                }
+        Log.d(
+                TAG,
+                "Starting IrctcJourneyAutomation."
         );
+
+        journeyAutomation =
+                new IrctcJourneyAutomation(
+                        webView,
+                        savedJourney,
+                        new IrctcJourneyAutomation.Listener() {
+
+                            @Override
+                            public void onJourneyCompleted() {
+
+                                Log.d(
+                                        TAG,
+                                        "Journey automation completed."
+                                );
+
+                                showMessage(
+                                        "Book Now tak process complete. " +
+                                        "Passenger aur payment manually karein."
+                                );
+                            }
+
+                            @Override
+                            public void onJourneyError(
+                                    String message
+                            ) {
+
+                                Log.e(
+                                        TAG,
+                                        "Journey automation error: "
+                                                + message
+                                );
+
+                                showMessage(
+                                        "Journey error: " + message
+                                );
+                            }
+                        }
+                );
 
         journeyAutomation.start();
     }
@@ -743,10 +949,13 @@ public class WebViewActivity extends Activity {
     @Override
     public void onBackPressed() {
 
-        if (webView != null && webView.canGoBack()) {
+        if (webView != null &&
+                webView.canGoBack()) {
+
             webView.goBack();
 
         } else {
+
             super.onBackPressed();
         }
     }
@@ -757,12 +966,16 @@ public class WebViewActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
 
         if (loginMonitor != null) {
+
             loginMonitor.stop();
+
             loginMonitor = null;
         }
 
         if (journeyAutomation != null) {
+
             journeyAutomation.stop();
+
             journeyAutomation = null;
         }
 
@@ -772,7 +985,13 @@ public class WebViewActivity extends Activity {
         if (webView != null) {
 
             webView.stopLoading();
+
+            webView.removeJavascriptInterface(
+                    "AndroidBridge"
+            );
+
             webView.removeAllViews();
+
             webView.destroy();
 
             webView = null;
