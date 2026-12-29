@@ -34,7 +34,6 @@ public class WebViewActivity extends AppCompatActivity {
 
     private IrctcLoginMonitor loginMonitor;
     private IrctcJourneyAutomation journeyAutomation;
-    private IrctcTrainSelectionAutomation trainSelectionAutomation;
 
     private final Runnable loginWatcher = new Runnable() {
         @Override
@@ -64,51 +63,26 @@ public class WebViewActivity extends AppCompatActivity {
         webView.getSettings().setSupportZoom(true);
         webView.getSettings().setBuiltInZoomControls(true);
         webView.getSettings().setDisplayZoomControls(false);
-        webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
-
-        webView.setWebViewClient(new android.webkit.WebViewClient() {
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
-                return false;
-            }
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return false;
-            }
-        });
-
-        webView.setWebChromeClient(new android.webkit.WebChromeClient() {
-            @Override
-            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
-                WebView.HitTestResult result = view.getHitTestResult();
-                String data = result.getExtra();
-                if (data != null && !data.isEmpty()) {
-                    webView.loadUrl(data);
-                    return true;
-                }
-                return false;
-            }
-        });
 
         loadSecureAccount();
 
         if (!validateCredentials()) return;
 
-        webView.loadUrl("https://www.irctc.co.in/nget/train-search");
         handler.post(loginWatcher);
     }
 
     private void loadSecureAccount() {
         // ============================================================
-        // YAHAN AAPKA DB/PREFS LOAD CODE
-        // (Aapke purane WebViewActivity se userId, password, savedJourney
-        //  load karne wala code yahan paste karein — waise hi jaisa tha)
+        // AAPKA ORIGINAL DB/PREFS LOAD CODE YAHAN
+        // (userId, password, savedJourney load karne wala code jo
+        //  pehle aapki file mein tha wahi rakhna)
         // ============================================================
     }
 
     private boolean validateCredentials() {
         try {
-            if (userId == null || userId.trim().isEmpty() || password == null || password.isEmpty()) {
+            if (userId == null || userId.trim().isEmpty() ||
+                    password == null || password.isEmpty()) {
                 showMessage("IRCTC ID ya Password khali hai.");
                 finish();
                 return false;
@@ -294,8 +268,7 @@ public class WebViewActivity extends AppCompatActivity {
             @Override
             public void onJourneyCompleted() {
                 Log.d(TAG, "Journey automation completed.");
-                showMessage("Train list aa gayi. Ab train select ho rahi hai...");
-                startTrainSelectionAutomation();
+                showMessage("Book Now tak process complete. Passenger aur payment manually karein.");
             }
             @Override
             public void onJourneyError(String message) {
@@ -304,28 +277,6 @@ public class WebViewActivity extends AppCompatActivity {
             }
         });
         journeyAutomation.start();
-    }
-
-    private void startTrainSelectionAutomation() {
-        if (webView == null || savedJourney == null) return;
-        if (trainSelectionAutomation != null) trainSelectionAutomation.stop();
-        trainSelectionAutomation = new IrctcTrainSelectionAutomation(webView, savedJourney, new IrctcTrainSelectionAutomation.Listener() {
-            @Override
-            public void onTrainBooked() {
-                Log.d(TAG, "Book Now click ho gaya.");
-                showMessage("Book Now click ho gaya. Passenger details aur payment manually karein.");
-            }
-            @Override
-            public void onTrainNotFound(String tn) {
-                showMessage("Train " + tn + " list mein nahi mili.");
-            }
-            @Override
-            public void onTrainError(String message) {
-                Log.e(TAG, "Train selection error: " + message);
-                showMessage("Train error: " + message);
-            }
-        });
-        trainSelectionAutomation.start();
     }
 
     private void showMessage(String message) {
@@ -344,7 +295,6 @@ public class WebViewActivity extends AppCompatActivity {
         handler.removeCallbacksAndMessages(null);
         if (loginMonitor != null) { loginMonitor.stop(); loginMonitor = null; }
         if (journeyAutomation != null) { journeyAutomation.stop(); journeyAutomation = null; }
-        if (trainSelectionAutomation != null) { trainSelectionAutomation.stop(); trainSelectionAutomation = null; }
         userId = "";
         password = "";
         if (webView != null) {
