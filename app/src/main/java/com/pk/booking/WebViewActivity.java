@@ -1,7 +1,6 @@
 package com.pk.booking;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,11 +13,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONObject;
 
+import java.util.List;
+
 public class WebViewActivity extends AppCompatActivity {
 
     private static final String TAG = "PK_WEBVIEW";
     private static final long RETRY_DELAY = 1500L;
-    private static final String PREFS_NAME = "PK_BOOKING_PREFS";
 
     private WebView webView;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -88,28 +88,42 @@ public class WebViewActivity extends AppCompatActivity {
     }
 
     private void loadSecureAccount() {
-        // 1. Intent se (agar dashboard se bheja gaya ho)
         Intent intent = getIntent();
-        if (intent != null) {
-            String u = intent.getStringExtra("userId");
-            String p = intent.getStringExtra("password");
-            String j = intent.getStringExtra("journey");
-            if (u != null && !u.trim().isEmpty()) userId = u.trim();
-            if (p != null && !p.isEmpty()) password = p;
-            if (j != null && !j.trim().isEmpty()) {
-                try { savedJourney = new JSONObject(j); } catch (Exception ignored) {}
+        if (intent == null) return;
+
+        // 1. Journey JSON
+        String journeyJson = intent.getStringExtra("journey");
+        if (journeyJson != null && !journeyJson.trim().isEmpty()) {
+            try {
+                savedJourney = new JSONObject(journeyJson);
+            } catch (Exception e) {
+                savedJourney = null;
             }
         }
 
-        // 2. SharedPreferences se (agar aapke app mein isi naam se save hota hai)
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        if (userId.isEmpty()) userId = prefs.getString("irctc_id", "");
-        if (password.isEmpty()) password = prefs.getString("irctc_password", "");
-        if (savedJourney == null) {
-            String j = prefs.getString("saved_journey", "");
-            if (!j.isEmpty()) {
-                try { savedJourney = new JSONObject(j); } catch (Exception ignored) {}
+        // 2. Saved IRCTC account index
+        int index = intent.getIntExtra("selected_account_index", -1);
+        if (index < 0) return;
+
+        try {
+            IrctcAccountStore store = new IrctcAccountStore(this);
+            List<JSONObject> accounts = store.getAccounts();
+
+            if (index >= accounts.size()) return;
+
+            JSONObject account = accounts.get(index);
+
+            userId = account.optString("userId", "").trim();
+            if (userId.isEmpty()) {
+                userId = account.optString("accountName", "").trim();
             }
+
+            password = store.getPassword(index);
+
+        } catch (Exception e) {
+            Log.e(TAG, "Account load failed", e);
+            userId = "";
+            password = "";
         }
     }
 
