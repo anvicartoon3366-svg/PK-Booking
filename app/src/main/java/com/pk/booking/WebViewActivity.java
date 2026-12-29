@@ -1,5 +1,7 @@
 package com.pk.booking;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,6 +18,7 @@ public class WebViewActivity extends AppCompatActivity {
 
     private static final String TAG = "PK_WEBVIEW";
     private static final long RETRY_DELAY = 1500L;
+    private static final String PREFS_NAME = "PK_BOOKING_PREFS";
 
     private WebView webView;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -63,20 +66,51 @@ public class WebViewActivity extends AppCompatActivity {
         webView.getSettings().setSupportZoom(true);
         webView.getSettings().setBuiltInZoomControls(true);
         webView.getSettings().setDisplayZoomControls(false);
+        webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
+
+        webView.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                return false;
+            }
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return false;
+            }
+        });
 
         loadSecureAccount();
 
         if (!validateCredentials()) return;
 
+        webView.loadUrl("https://www.irctc.co.in/nget/train-search");
         handler.post(loginWatcher);
     }
 
     private void loadSecureAccount() {
-        // ============================================================
-        // AAPKA ORIGINAL DB/PREFS LOAD CODE YAHAN
-        // (userId, password, savedJourney load karne wala code jo
-        //  pehle aapki file mein tha wahi rakhna)
-        // ============================================================
+        // 1. Intent se (agar dashboard se bheja gaya ho)
+        Intent intent = getIntent();
+        if (intent != null) {
+            String u = intent.getStringExtra("userId");
+            String p = intent.getStringExtra("password");
+            String j = intent.getStringExtra("journey");
+            if (u != null && !u.trim().isEmpty()) userId = u.trim();
+            if (p != null && !p.isEmpty()) password = p;
+            if (j != null && !j.trim().isEmpty()) {
+                try { savedJourney = new JSONObject(j); } catch (Exception ignored) {}
+            }
+        }
+
+        // 2. SharedPreferences se (agar aapke app mein isi naam se save hota hai)
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        if (userId.isEmpty()) userId = prefs.getString("irctc_id", "");
+        if (password.isEmpty()) password = prefs.getString("irctc_password", "");
+        if (savedJourney == null) {
+            String j = prefs.getString("saved_journey", "");
+            if (!j.isEmpty()) {
+                try { savedJourney = new JSONObject(j); } catch (Exception ignored) {}
+            }
+        }
     }
 
     private boolean validateCredentials() {
