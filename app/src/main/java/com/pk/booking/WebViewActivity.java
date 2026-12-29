@@ -1,5 +1,6 @@
 package com.pk.booking;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -9,13 +10,11 @@ import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import org.json.JSONObject;
 
 import java.util.List;
 
-public class WebViewActivity extends AppCompatActivity {
+public class WebViewActivity extends Activity {
 
     private static final String TAG = "PK_WEBVIEW";
     private static final long RETRY_DELAY = 1500L;
@@ -57,7 +56,6 @@ public class WebViewActivity extends AppCompatActivity {
 
         try {
             setContentView(R.layout.activity_webview);
-            showMessage("WebViewActivity khuli");
 
             webView = findViewById(R.id.webView);
             if (webView == null) {
@@ -103,10 +101,7 @@ public class WebViewActivity extends AppCompatActivity {
 
     private void loadSecureAccount() {
         Intent intent = getIntent();
-        if (intent == null) {
-            showMessage("Intent null hai");
-            return;
-        }
+        if (intent == null) return;
 
         String journeyJson = intent.getStringExtra("journey");
         if (journeyJson != null && !journeyJson.trim().isEmpty()) {
@@ -114,10 +109,7 @@ public class WebViewActivity extends AppCompatActivity {
                 savedJourney = new JSONObject(journeyJson);
             } catch (Exception e) {
                 savedJourney = null;
-                showMessage("Journey JSON galat hai");
             }
-        } else {
-            showMessage("Journey intent mein nahi mila");
         }
 
         int index = intent.getIntExtra("selected_account_index", -1);
@@ -143,8 +135,6 @@ public class WebViewActivity extends AppCompatActivity {
             }
 
             password = store.getPassword(index);
-
-            showMessage("Account load: ID=" + userId + ", PassLen=" + (password == null ? 0 : password.length()));
 
         } catch (Exception e) {
             Log.e(TAG, "Account load failed", e);
