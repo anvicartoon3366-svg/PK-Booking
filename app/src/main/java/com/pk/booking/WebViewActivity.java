@@ -54,62 +54,86 @@ public class WebViewActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_webview);
 
-        webView = findViewById(R.id.webView);
+        try {
+            setContentView(R.layout.activity_webview);
+            showMessage("WebViewActivity khuli");
 
-        webView.getSettings().setJavaScriptEnabled(true);
-        webView.getSettings().setDomStorageEnabled(true);
-        webView.getSettings().setDatabaseEnabled(true);
-        webView.getSettings().setLoadWithOverviewMode(true);
-        webView.getSettings().setUseWideViewPort(true);
-        webView.getSettings().setSupportZoom(true);
-        webView.getSettings().setBuiltInZoomControls(true);
-        webView.getSettings().setDisplayZoomControls(false);
-        webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
-
-        webView.setWebViewClient(new android.webkit.WebViewClient() {
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
-                return false;
+            webView = findViewById(R.id.webView);
+            if (webView == null) {
+                showMessage("WebView layout mein nahi mila");
+                finish();
+                return;
             }
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return false;
-            }
-        });
 
-        loadSecureAccount();
+            webView.getSettings().setJavaScriptEnabled(true);
+            webView.getSettings().setDomStorageEnabled(true);
+            webView.getSettings().setDatabaseEnabled(true);
+            webView.getSettings().setLoadWithOverviewMode(true);
+            webView.getSettings().setUseWideViewPort(true);
+            webView.getSettings().setSupportZoom(true);
+            webView.getSettings().setBuiltInZoomControls(true);
+            webView.getSettings().setDisplayZoomControls(false);
+            webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
 
-        if (!validateCredentials()) return;
+            webView.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                    return false;
+                }
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                    return false;
+                }
+            });
 
-        webView.loadUrl("https://www.irctc.co.in/nget/train-search");
-        handler.post(loginWatcher);
+            loadSecureAccount();
+
+            if (!validateCredentials()) return;
+
+            webView.loadUrl("https://www.irctc.co.in/nget/train-search");
+            handler.post(loginWatcher);
+
+        } catch (Exception e) {
+            Log.e(TAG, "onCreate crash", e);
+            showMessage("Error: " + e.getMessage());
+            finish();
+        }
     }
 
     private void loadSecureAccount() {
         Intent intent = getIntent();
-        if (intent == null) return;
+        if (intent == null) {
+            showMessage("Intent null hai");
+            return;
+        }
 
-        // 1. Journey JSON
         String journeyJson = intent.getStringExtra("journey");
         if (journeyJson != null && !journeyJson.trim().isEmpty()) {
             try {
                 savedJourney = new JSONObject(journeyJson);
             } catch (Exception e) {
                 savedJourney = null;
+                showMessage("Journey JSON galat hai");
             }
+        } else {
+            showMessage("Journey intent mein nahi mila");
         }
 
-        // 2. Saved IRCTC account index
         int index = intent.getIntExtra("selected_account_index", -1);
-        if (index < 0) return;
+        if (index < 0) {
+            showMessage("Account index nahi mila: " + index);
+            return;
+        }
 
         try {
             IrctcAccountStore store = new IrctcAccountStore(this);
             List<JSONObject> accounts = store.getAccounts();
 
-            if (index >= accounts.size()) return;
+            if (index >= accounts.size()) {
+                showMessage("Account index out of range: " + index + " / " + accounts.size());
+                return;
+            }
 
             JSONObject account = accounts.get(index);
 
@@ -120,8 +144,11 @@ public class WebViewActivity extends AppCompatActivity {
 
             password = store.getPassword(index);
 
+            showMessage("Account load: ID=" + userId + ", PassLen=" + (password == null ? 0 : password.length()));
+
         } catch (Exception e) {
             Log.e(TAG, "Account load failed", e);
+            showMessage("Account decrypt fail: " + e.getMessage());
             userId = "";
             password = "";
         }
