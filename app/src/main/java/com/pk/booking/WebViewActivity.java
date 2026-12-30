@@ -36,6 +36,7 @@ public class WebViewActivity extends Activity {
 
     private IrctcLoginMonitor loginMonitor;
     private IrctcJourneyAutomation journeyAutomation;
+    private IrctcTrainSelectionAutomation trainSelectionAutomation;
 
     private final Runnable loginWatcher = new Runnable() {
         @Override
@@ -178,27 +179,16 @@ public class WebViewActivity extends Activity {
         actionRunning = true;
         String js = "(function(){"
                 + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
-                // 1. Exact 'English' button/link/span dhoondho
-                + "var items=[...document.querySelectorAll('button,a,[role=button],span,li,div')].filter(visible);"
-                + "var eng=items.find(e=>{"
-                + "var t=(e.innerText||e.textContent||'').trim();"
-                + "return t==='English'||t==='ENGLISH'||t.toLowerCase()==='english';"
-                + "});"
-                + "if(eng){eng.scrollIntoView({block:'center'});eng.click();return 'ENGLISH_CLICKED';}"
-                // 2. Agar language dropdown hai to select karo
-                + "var sel=[...document.querySelectorAll('select')].filter(visible).find(s=>/lang/i.test(s.id+' '+s.name));"
-                + "if(sel){"
-                + "var opt=[...sel.options].find(o=>/english/i.test(o.text||''));"
-                + "if(opt){sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));return 'ENGLISH_SELECTED';}"
-                + "}"
-                // 3. Agar pehle se English page hai to aage badho
+                + "var items=[...document.querySelectorAll('button,a,[role=button],span')];"
+                + "var english=items.find(e=>visible(e)&&(e.innerText||e.textContent||'').trim().toLowerCase()==='english');"
+                + "if(english){english.click();return 'ENGLISH_CLICKED';}"
                 + "var body=(document.body.innerText||'').toLowerCase();"
-                + "if(body.includes('book ticket')||body.includes('from')||document.getElementById('origin'))return 'ALREADY_ENGLISH';"
+                + "if(body.includes('irctc')||document.getElementById('origin'))return 'ALREADY_ENGLISH';"
                 + "return 'WAIT';"
                 + "})();";
         runJavaScript(js, result -> {
             Log.d(TAG, "English: " + result);
-            if (result != null && (result.contains("ENGLISH_CLICKED") || result.contains("ENGLISH_SELECTED") || result.contains("ALREADY_ENGLISH"))) englishDone = true;
+            if (result != null && (result.contains("ENGLISH_CLICKED") || result.contains("ALREADY_ENGLISH"))) englishDone = true;
             scheduleNextAttempt();
         });
     }
@@ -344,7 +334,8 @@ public class WebViewActivity extends Activity {
             @Override
             public void onJourneyCompleted() {
                 Log.d(TAG, "Journey automation completed.");
-                showMessage("Book Now tak process complete. Passenger aur payment manually karein.");
+                showMessage("Train list aa gayi. Ab train select ho rahi hai...");
+                startTrainSelectionAutomation();
             }
             @Override
             public void onJourneyError(String message) {
@@ -353,6 +344,33 @@ public class WebViewActivity extends Activity {
             }
         });
         journeyAutomation.start();
+    }
+
+    private void startTrainSelectionAutomation() {
+        if (webView == null || savedJourney == null) return;
+        if (trainSelectionAutomation != null) trainSelectionAutomation.stop();
+
+        trainSelectionAutomation = new IrctcTrainSelectionAutomation(
+                webView,
+                savedJourney,
+                new IrctcTrainSelectionAutomation.Listener() {
+                    @Override
+                    public void onTrainBooked() {
+                        Log.d(TAG, "Book Now click ho gaya.");
+                        showMessage("Book Now click ho gaya. Passenger details aur payment manually karein.");
+                    }
+                    @Override
+                    public void onTrainNotFound(String tn) {
+                        showMessage("Train " + tn + " list mein nahi mili.");
+                    }
+                    @Override
+                    public void onTrainError(String message) {
+                        Log.e(TAG, "Train selection error: " + message);
+                        showMessage("Train error: " + message);
+                    }
+                }
+        );
+        trainSelectionAutomation.start();
     }
 
     private void showMessage(String message) {
@@ -371,6 +389,7 @@ public class WebViewActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
         if (loginMonitor != null) { loginMonitor.stop(); loginMonitor = null; }
         if (journeyAutomation != null) { journeyAutomation.stop(); journeyAutomation = null; }
+        if (trainSelectionAutomation != null) { trainSelectionAutomation.stop(); trainSelectionAutomation = null; }
         userId = "";
         password = "";
         if (webView != null) {
