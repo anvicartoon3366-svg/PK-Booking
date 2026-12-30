@@ -90,7 +90,12 @@ public class WebViewActivity extends Activity {
 
             if (!validateCredentials()) return;
 
-            webView.loadUrl("https://www.irctc.co.in/nget/train-search");
+            // English force karne ke liye lang param + purane cookies clear
+            webView.clearCache(true);
+            webView.clearHistory();
+            android.webkit.CookieManager.getInstance().removeAllCookies(null);
+
+            webView.loadUrl("https://www.irctc.co.in/nget/train-search?lang=english");
             handler.post(loginWatcher);
 
         } catch (Exception e) {
@@ -177,18 +182,46 @@ public class WebViewActivity extends Activity {
 
     private void clickEnglishOrContinue() {
         actionRunning = true;
-        String js = "(function(){"
-                + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
-                + "var items=[...document.querySelectorAll('button,a,[role=button],span')];"
-                + "var english=items.find(e=>visible(e)&&(e.innerText||e.textContent||'').trim().toLowerCase()==='english');"
-                + "if(english){english.click();return 'ENGLISH_CLICKED';}"
+
+        String js =
+                "(function(){"
+                + "function vis(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
+
+                // 1. Agar page pehle se English hai
                 + "var body=(document.body.innerText||'').toLowerCase();"
-                + "if(body.includes('irctc')||document.getElementById('origin'))return 'ALREADY_ENGLISH';"
+                + "if(body.includes('book ticket')||body.includes('search trains'))return 'ALREADY_ENGLISH';"
+
+                // 2. Direct 'English' button/text click karo
+                + "var items=[...document.querySelectorAll('button,a,[role=button],span,li,div')].filter(vis);"
+                + "var eng=items.find(e=>{"
+                + "var t=(e.innerText||e.textContent||'').trim().toLowerCase();"
+                + "return t==='english';"
+                + "});"
+                + "if(eng){eng.click();return 'ENGLISH_CLICKED';}"
+
+                // 3. Hindi page ho to menu (hamburger) kholo
+                + "var pageText=document.body.innerText||'';"
+                + "var isHindi=pageText.includes('ट्रेन खोजें')||pageText.includes('श्रेणी')||pageText.includes('सामान्य');"
+                + "if(isHindi){"
+                + "var menu=[...document.querySelectorAll('button,a,[role=button],span,i')].filter(vis)"
+                + ".find(e=>{"
+                + "var t=((e.innerText||e.textContent||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.className||'')).toLowerCase();"
+                + "return /menu|hamburger|nav|bars|pi-bars|fa-bars/.test(t);"
+                + "});"
+                + "if(menu){menu.click();return 'HINDI_MENU_OPENED';}"
+                + "return 'HINDI_PAGE';"
+                + "}"
+
                 + "return 'WAIT';"
                 + "})();";
+
         runJavaScript(js, result -> {
             Log.d(TAG, "English: " + result);
-            if (result != null && (result.contains("ENGLISH_CLICKED") || result.contains("ALREADY_ENGLISH"))) englishDone = true;
+            if (result != null &&
+                    (result.contains("ALREADY_ENGLISH") ||
+                     result.contains("ENGLISH_CLICKED"))) {
+                englishDone = true;
+            }
             scheduleNextAttempt();
         });
     }
@@ -199,7 +232,7 @@ public class WebViewActivity extends Activity {
                 + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
                 + "if([...document.querySelectorAll('input[type=password]')].some(visible))return 'LOGIN_ALREADY_VISIBLE';"
                 + "var all=[...document.querySelectorAll('button,a,[role=button]')].filter(visible);"
-                + "var named=all.find(e=>{var t=((e.getAttribute('aria-label')||'')+' '+(e.getAttribute('title')||'')+' '+(e.className||'')+' '+(e.innerHTML||'')).toLowerCase();return /profile|account|user|person|pi-user|fa-user/.test(t);});"
+                + "var named=all.find(e=>{var t=((e.getAttribute('aria-label')||'')+' '+(e.getAttribute('title')||'')+' '+(e.className||'')+' '+(e.innerHTML||'')).toLowerCase();return /profile|account|user|person|pi-user|fa-user|प्रोफ़ाइल|खाता/.test(t);});"
                 + "if(named){named.click();return 'PROFILE_CLICKED';}"
                 + "var headers=[...document.querySelectorAll('header,nav,.header,.ui-header,.navbar')];"
                 + "for(var h of headers){var buttons=[...h.querySelectorAll('button,a,[role=button]')].filter(visible);var icons=buttons.filter(e=>!(e.innerText||e.textContent||'').trim()&&e.querySelector('svg,i,img'));if(icons.length>=2){icons[icons.length-1].click();return 'PROFILE_CLICKED';}}"
@@ -219,7 +252,7 @@ public class WebViewActivity extends Activity {
                 + "var pass=[...document.querySelectorAll('input[type=password]')].find(visible);"
                 + "if(pass)return 'LOGIN_POPUP_OPEN';"
                 + "var items=[...document.querySelectorAll('button,a,[role=button],li,span')].filter(visible);"
-                + "var login=items.find(e=>{var t=(e.innerText||e.textContent||'').trim().toLowerCase();return t==='login'||t==='log in'||t==='login/register'||t==='login / register';});"
+                + "var login=items.find(e=>{var t=(e.innerText||e.textContent||'').trim().toLowerCase();return t==='login'||t==='log in'||t==='login/register'||t==='login / register'||t==='लॉगिन'||t==='लॉग इन'||t==='साइन इन';});"
                 + "if(login){login.click();return 'LOGIN_MENU_CLICKED';}"
                 + "return 'LOGIN_POPUP_WAIT';"
                 + "})();";
@@ -246,7 +279,7 @@ public class WebViewActivity extends Activity {
                 + "var scope=getLoginScope(pass);"
                 + "if(!scope)return 'LOGIN_CONTAINER_NOT_FOUND';"
                 + "var inputs=[...scope.querySelectorAll('input:not([type=password]):not([type=hidden])')].filter(visible);"
-                + "var user=inputs.find(e=>{var info=((e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.name||'')+' '+(e.id||'')+' '+(e.getAttribute('autocomplete')||'')).toLowerCase();return /user.?name|username|irctc.?id|login.?id/.test(info);});"
+                + "var user=inputs.find(e=>{var info=((e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.name||'')+' '+(e.id||'')+' '+(e.getAttribute('autocomplete')||'')).toLowerCase();return /user.?name|username|irctc.?id|login.?id|उपयोगकर्ता/.test(info);});"
                 + "if(!user){user=inputs.find(e=>['text','email'].includes((e.type||'').toLowerCase()));}"
                 + "if(!user)return 'USERNAME_FIELD_NOT_FOUND';"
                 + "var descriptor=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');"
@@ -287,7 +320,7 @@ public class WebViewActivity extends Activity {
                 + "if(!user){user=inputs.find(e=>['text','email'].includes((e.type||'').toLowerCase()));}"
                 + "if(!user||!user.value)return 'USERNAME_NOT_VERIFIED';"
                 + "var buttons=[...scope.querySelectorAll('button,input[type=submit],[role=button],a')].filter(visible);"
-                + "var sign=buttons.find(e=>{var t=(e.innerText||e.textContent||e.value||'').replace(/\\s+/g,' ').trim().toLowerCase();return t==='sign in';});"
+                + "var sign=buttons.find(e=>{var t=(e.innerText||e.textContent||e.value||'').replace(/\\s+/g,' ').trim().toLowerCase();return t==='sign in'||t==='लॉग इन'||t==='साइन इन'||t==='login';});"
                 + "if(!sign)return 'SIGN_IN_BUTTON_NOT_FOUND';"
                 + "if(sign.disabled)return 'SIGN_IN_DISABLED';"
                 + "sign.click();"
