@@ -90,12 +90,7 @@ public class WebViewActivity extends Activity {
 
             if (!validateCredentials()) return;
 
-            // English force karne ke liye lang param + purane cookies clear
-            webView.clearCache(true);
-            webView.clearHistory();
-            android.webkit.CookieManager.getInstance().removeAllCookies(null);
-
-            webView.loadUrl("https://www.irctc.co.in/nget/train-search?lang=english");
+            webView.loadUrl("https://www.irctc.co.in/nget/train-search");
             handler.post(loginWatcher);
 
         } catch (Exception e) {
@@ -187,29 +182,34 @@ public class WebViewActivity extends Activity {
                 "(function(){"
                 + "function vis(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
 
-                // 1. Agar page pehle se English hai
-                + "var body=(document.body.innerText||'').toLowerCase();"
-                + "if(body.includes('book ticket')||body.includes('search trains'))return 'ALREADY_ENGLISH';"
-
-                // 2. Direct 'English' button/text click karo
-                + "var items=[...document.querySelectorAll('button,a,[role=button],span,li,div')].filter(vis);"
-                + "var eng=items.find(e=>{"
+                // 1. Sabse pehle exact 'English' button dhoondho aur click karo (language popup ke liye)
+                + "var all=[...document.querySelectorAll('button,a,[role=button],span,div,label,li')].filter(vis);"
+                + "var engs=all.filter(e=>{"
                 + "var t=(e.innerText||e.textContent||'').trim().toLowerCase();"
                 + "return t==='english';"
                 + "});"
-                + "if(eng){eng.click();return 'ENGLISH_CLICKED';}"
+                + "if(engs.length>0){"
+                + "engs.sort((a,b)=>(a.innerText||'').length-(b.innerText||'').length);"
+                + "var eng=engs[0];"
+                + "var clickable=eng.closest('button,a,[role=button]')||eng;"
+                + "clickable.scrollIntoView({block:'center'});"
+                + "clickable.click();"
+                + "var r=clickable.getBoundingClientRect();"
+                + "var opts={bubbles:true,cancelable:true,view:window,clientX:r.left+r.width/2,clientY:r.top+r.height/2};"
+                + "clickable.dispatchEvent(new MouseEvent('click',opts));"
+                + "return 'ENGLISH_BTN_CLICKED';"
+                + "}"
 
-                // 3. Hindi page ho to menu (hamburger) kholo
-                + "var pageText=document.body.innerText||'';"
-                + "var isHindi=pageText.includes('ट्रेन खोजें')||pageText.includes('श्रेणी')||pageText.includes('सामान्य');"
-                + "if(isHindi){"
-                + "var menu=[...document.querySelectorAll('button,a,[role=button],span,i')].filter(vis)"
-                + ".find(e=>{"
-                + "var t=((e.innerText||e.textContent||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.className||'')).toLowerCase();"
-                + "return /menu|hamburger|nav|bars|pi-bars|fa-bars/.test(t);"
-                + "});"
-                + "if(menu){menu.click();return 'HINDI_MENU_OPENED';}"
-                + "return 'HINDI_PAGE';"
+                // 2. Language popup abhi bhi khula hai to wait karo
+                + "var body=document.body.innerText||'';"
+                + "if(body.includes('preferred language')||body.includes('पसंदीदा भाषा')){"
+                + "return 'LANG_MODAL_WAIT';"
+                + "}"
+
+                // 3. Popup band hone ke baad agar page English hai to aage badho
+                + "var lower=body.toLowerCase();"
+                + "if(lower.includes('search trains')||lower.includes('book ticket')||document.getElementById('origin')){"
+                + "return 'ALREADY_ENGLISH';"
                 + "}"
 
                 + "return 'WAIT';"
@@ -217,9 +217,8 @@ public class WebViewActivity extends Activity {
 
         runJavaScript(js, result -> {
             Log.d(TAG, "English: " + result);
-            if (result != null &&
-                    (result.contains("ALREADY_ENGLISH") ||
-                     result.contains("ENGLISH_CLICKED"))) {
+
+            if (result != null && (result.contains("ALREADY_ENGLISH") || result.contains("ENGLISH_BTN_CLICKED"))) {
                 englishDone = true;
             }
             scheduleNextAttempt();
@@ -236,6 +235,9 @@ public class WebViewActivity extends Activity {
                 + "if(named){named.click();return 'PROFILE_CLICKED';}"
                 + "var headers=[...document.querySelectorAll('header,nav,.header,.ui-header,.navbar')];"
                 + "for(var h of headers){var buttons=[...h.querySelectorAll('button,a,[role=button]')].filter(visible);var icons=buttons.filter(e=>!(e.innerText||e.textContent||'').trim()&&e.querySelector('svg,i,img'));if(icons.length>=2){icons[icons.length-1].click();return 'PROFILE_CLICKED';}}"
+                // Fallback: top bar ke rightmost icon par click
+                + "var topIcons=all.filter(e=>e.getBoundingClientRect().top<200&&!(e.innerText||e.textContent||'').trim()&&e.querySelector('svg,i,img'));"
+                + "if(topIcons.length>0){topIcons.sort((a,b)=>b.getBoundingClientRect().left-a.getBoundingClientRect().left);topIcons[0].click();return 'PROFILE_CLICKED';}"
                 + "return 'PROFILE_NOT_FOUND';"
                 + "})();";
         runJavaScript(js, result -> {
@@ -252,7 +254,7 @@ public class WebViewActivity extends Activity {
                 + "var pass=[...document.querySelectorAll('input[type=password]')].find(visible);"
                 + "if(pass)return 'LOGIN_POPUP_OPEN';"
                 + "var items=[...document.querySelectorAll('button,a,[role=button],li,span')].filter(visible);"
-                + "var login=items.find(e=>{var t=(e.innerText||e.textContent||'').trim().toLowerCase();return t==='login'||t==='log in'||t==='login/register'||t==='login / register'||t==='लॉगिन'||t==='लॉग इन'||t==='साइन इन';});"
+                + "var login=items.find(e=>{var t=(e.innerText||e.textContent||'').trim().toLowerCase();return t.length<40&&(t==='login'||t==='log in'||t==='login/register'||t==='login / register'||t==='sign in'||t.includes('login')||t.includes('लॉगिन')||t.includes('साइन इन'));});"
                 + "if(login){login.click();return 'LOGIN_MENU_CLICKED';}"
                 + "return 'LOGIN_POPUP_WAIT';"
                 + "})();";
@@ -299,7 +301,9 @@ public class WebViewActivity extends Activity {
                 showMessage("IRCTC ID aur Password dono fill hue.");
             } else {
                 credentialsFilled = false;
-                showMessage("IRCTC ID/Password verify nahi hue. Sign In nahi dabaya gaya.");
+                if (result == null || !result.contains("PASSWORD_FIELD_NOT_FOUND")) {
+                    showMessage("IRCTC ID/Password verify nahi hue. Sign In nahi dabaya gaya.");
+                }
             }
             scheduleNextAttempt();
         });
@@ -386,7 +390,7 @@ public class WebViewActivity extends Activity {
         trainSelectionAutomation = new IrctcTrainSelectionAutomation(
                 webView,
                 savedJourney,
-                new IrctcTrainSelectionAutomation.Listener() {
+                 new IrctcTrainSelectionAutomation.Listener() {
                     @Override
                     public void onTrainBooked() {
                         Log.d(TAG, "Book Now click ho gaya.");
