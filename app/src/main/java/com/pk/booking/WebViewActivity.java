@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-import android.view.MotionEvent;
 import android.webkit.CookieManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebStorage;
@@ -94,16 +93,7 @@ public class WebViewActivity extends Activity {
 
             if (!validateCredentials()) return;
 
-            // Language preference (Hindi) hatane ke liye cookies/storage/cache clear
-            try {
-                CookieManager.getInstance().removeAllCookies(null);
-                CookieManager.getInstance().flush();
-                WebStorage.getInstance().deleteAllData();
-                webView.clearCache(true);
-                webView.clearHistory();
-                webView.clearFormData();
-            } catch (Exception ignored) {}
-
+            // NOTE: Cookies/cache yahan clear NAHI kar rahe taaki popup baar-baar na aaye
             webView.loadUrl("https://www.irctc.co.in/nget/train-search");
             handler.post(loginWatcher);
 
@@ -194,59 +184,46 @@ public class WebViewActivity extends Activity {
 
         String js =
                 "(function(){"
-                + "function vis(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
+                + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
 
-                // 1. Exact 'English' button/span dhoondho (sirf chhota exact element)
-                + "var els=[...document.querySelectorAll('button,a,[role=button],span,div,label,li,p')].filter(vis);"
-                + "var engs=els.filter(e=>{"
+                // 1. Sabse pehle exact 'English' button dhoondho aur click karo (Popup ke liye)
+                + "var items=[...document.querySelectorAll('button,a,[role=button],span,div,label,li')].filter(visible);"
+                + "var english=items.find(e=>{"
                 + "var t=(e.innerText||e.textContent||'').trim().toLowerCase();"
-                + "return t==='english' && !/[हिंदी|hindi]/i.test(e.innerText||'');"
+                + "return t==='english';"
                 + "});"
-                + "if(engs.length>0){"
-                + "engs.sort((a,b)=>(a.innerText||'').length-(b.innerText||'').length);"
-                + "var eng=engs[0];"
-                + "eng.scrollIntoView({block:'center'});"
-                + "var r=eng.getBoundingClientRect();"
-                + "return 'ENG_COORDS:'+Math.round(r.left+r.width/2)+','+Math.round(r.top+r.height/2);"
+                + "if(english){"
+                + "english.scrollIntoView({block:'center'});"
+                + "english.click();"
+                + "var r=english.getBoundingClientRect();"
+                + "var opts={bubbles:true,cancelable:true,view:window,clientX:r.left+r.width/2,clientY:r.top+r.height/2};"
+                + "english.dispatchEvent(new MouseEvent('mousedown',opts));"
+                + "english.dispatchEvent(new MouseEvent('mouseup',opts));"
+                + "english.dispatchEvent(new MouseEvent('click',opts));"
+                + "return 'ENGLISH_CLICKED';"
                 + "}"
 
-                // 2. Language modal abhi khula hai
-                + "var body=document.body.innerText||'';"
-                + "if(/preferred language|पसंदीदा भाषा/i.test(body)) return 'LANG_MODAL_WAIT';"
+                // 2. Agar language popup abhi bhi khula hai to wait karo
+                + "var bodyText=document.body.innerText||'';"
+                + "if(/preferred language|पसंदीदा भाषा/i.test(bodyText))return 'LANG_MODAL_WAIT';"
 
-                // 3. Hindi page detect (गलत language)
-                + "if(body.includes('ट्रेन खोजें')||body.includes('श्रेणी')||body.includes('सामान्य')) return 'HINDI_PAGE';"
+                // 3. Hindi page detect karo
+                + "if(bodyText.includes('ट्रेन खोजें')||bodyText.includes('श्रेणी')||bodyText.includes('सामान्य'))return 'HINDI_PAGE';"
 
-                // 4. Confirm English page
-                + "var lower=body.toLowerCase();"
-                + "if(lower.includes('from')&&lower.includes('to')&&(lower.includes('search trains')||lower.includes('book ticket')||document.getElementById('origin'))){"
-                + "return 'ENGLISH_OK';"
-                + "}"
+                // 4. Confirm English page (sirf 'irctc' mat dekho, actual English labels dekho)
+                + "var lower=bodyText.toLowerCase();"
+                + "if(lower.includes('search trains')||lower.includes('book ticket')||lower.includes('pnr status')||document.getElementById('origin'))return 'ALREADY_ENGLISH';"
 
                 + "return 'WAIT';"
                 + "})();";
 
         runJavaScript(js, result -> {
-            Log.d(TAG, "English check: " + result);
+            Log.d(TAG, "English: " + result);
 
-            if (result != null && result.contains("ENG_COORDS:")) {
-                try {
-                    String raw = result.replace("\"", "").trim();
-                    int idx = raw.indexOf("ENG_COORDS:");
-                    String coords = raw.substring(idx + 11).trim();
-                    String[] parts = coords.split(",");
-                    float cx = Float.parseFloat(parts[0].trim());
-                    float cy = Float.parseFloat(parts[1].trim());
-                    handler.postDelayed(() -> nativeTap(cx, cy), 300L);
-                } catch (Exception e) {
-                    scheduleNextAttempt();
-                }
-                return;
-            }
-
-            if (result != null && result.contains("ENGLISH_OK")) {
+            if (result != null && (result.contains("ENGLISH_CLICKED") || result.contains("ALREADY_ENGLISH"))) {
                 englishDone = true;
             } else if (result != null && result.contains("HINDI_PAGE")) {
+                // Agar page Hindi mein atak gaya hai aur English button nahi hai, ek baar storage clear karke reload
                 if (!langResetDone) {
                     langResetDone = true;
                     try {
@@ -254,7 +231,6 @@ public class WebViewActivity extends Activity {
                         CookieManager.getInstance().flush();
                         WebStorage.getInstance().deleteAllData();
                         webView.clearCache(true);
-                        webView.clearHistory();
                     } catch (Exception ignored) {}
                     webView.loadUrl("https://www.irctc.co.in/nget/train-search");
                 }
@@ -264,36 +240,13 @@ public class WebViewActivity extends Activity {
         });
     }
 
-    private void nativeTap(float viewX, float viewY) {
-        if (webView == null || isFinishing()) return;
-
-        float density = webView.getResources().getDisplayMetrics().density;
-        float x = viewX * density;
-        float y = viewY * density;
-
-        long downTime = android.os.SystemClock.uptimeMillis();
-        MotionEvent down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, x, y, 0);
-        webView.dispatchTouchEvent(down);
-        down.recycle();
-
-        handler.postDelayed(() -> {
-            if (webView == null || isFinishing()) return;
-            long upTime = android.os.SystemClock.uptimeMillis();
-            MotionEvent up = MotionEvent.obtain(downTime, upTime, MotionEvent.ACTION_UP, x, y, 0);
-            webView.dispatchTouchEvent(up);
-            up.recycle();
-            // Tap ke baad verification ke liye next tick
-            scheduleNextAttempt();
-        }, 80L);
-    }
-
     private void clickProfileIcon() {
         actionRunning = true;
         String js = "(function(){"
                 + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
                 + "if([...document.querySelectorAll('input[type=password]')].some(visible))return 'LOGIN_ALREADY_VISIBLE';"
                 + "var all=[...document.querySelectorAll('button,a,[role=button]')].filter(visible);"
-                + "var named=all.find(e=>{var t=((e.getAttribute('aria-label')||'')+' '+(e.getAttribute('title')||'')+' '+(e.className||'')+' '+(e.innerHTML||'')).toLowerCase();return /profile|account|user|person|pi-user|fa-user/.test(t);});"
+                + "var named=all.find(e=>{var t=((e.getAttribute('aria-label')||'')+' '+(e.getAttribute('title')||'')+' '+(e.className||'')+' '+(e.innerHTML||'')).toLowerCase();return /profile|account|user|person|pi-user|fa-user|प्रोफ़ाइल|खाता/.test(t);});"
                 + "if(named){named.click();return 'PROFILE_CLICKED';}"
                 + "var headers=[...document.querySelectorAll('header,nav,.header,.ui-header,.navbar')];"
                 + "for(var h of headers){var buttons=[...h.querySelectorAll('button,a,[role=button]')].filter(visible);var icons=buttons.filter(e=>!(e.innerText||e.textContent||'').trim()&&e.querySelector('svg,i,img'));if(icons.length>=2){icons[icons.length-1].click();return 'PROFILE_CLICKED';}}"
