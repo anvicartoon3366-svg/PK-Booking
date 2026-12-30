@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.webkit.CookieManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebStorage;
@@ -93,7 +94,6 @@ public class WebViewActivity extends Activity {
 
             if (!validateCredentials()) return;
 
-            // NOTE: Cookies/cache yahan clear NAHI kar rahe taaki popup baar-baar na aaye
             webView.loadUrl("https://www.irctc.co.in/nget/train-search");
             handler.post(loginWatcher);
 
@@ -184,35 +184,37 @@ public class WebViewActivity extends Activity {
 
         String js =
                 "(function(){"
-                + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
+                + "function vis(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
 
-                // 1. Sabse pehle exact 'English' button dhoondho aur click karo (Popup ke liye)
-                + "var items=[...document.querySelectorAll('button,a,[role=button],span,div,label,li')].filter(visible);"
-                + "var english=items.find(e=>{"
-                + "var t=(e.innerText||e.textContent||'').trim().toLowerCase();"
+                // Sabse chhota exact 'English' element dhoondho (modal button)
+                + "var els=[...document.querySelectorAll('button,a,[role=button],span,div,label,li,p,input[type=button],input[type=submit]')].filter(vis);"
+                + "var engs=els.filter(e=>{"
+                + "var t=(e.innerText||e.textContent||e.value||'').trim().toLowerCase();"
                 + "return t==='english';"
                 + "});"
-                + "if(english){"
-                + "english.scrollIntoView({block:'center'});"
-                + "english.click();"
-                + "var r=english.getBoundingClientRect();"
-                + "var opts={bubbles:true,cancelable:true,view:window,clientX:r.left+r.width/2,clientY:r.top+r.height/2};"
-                + "english.dispatchEvent(new MouseEvent('mousedown',opts));"
-                + "english.dispatchEvent(new MouseEvent('mouseup',opts));"
-                + "english.dispatchEvent(new MouseEvent('click',opts));"
-                + "return 'ENGLISH_CLICKED';"
+
+                + "if(engs.length>0){"
+                + "engs.sort((a,b)=>{"
+                + "var ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();"
+                + "return (ra.width*ra.height)-(rb.width*rb.height);"
+                + "});"
+                + "var eng=engs[0];"
+                + "var r=eng.getBoundingClientRect();"
+                + "return 'ENG_COORDS:'+Math.round(r.left+r.width/2)+','+Math.round(r.top+r.height/2);"
                 + "}"
 
-                // 2. Agar language popup abhi bhi khula hai to wait karo
-                + "var bodyText=document.body.innerText||'';"
-                + "if(/preferred language|पसंदीदा भाषा/i.test(bodyText))return 'LANG_MODAL_WAIT';"
+                // Modal abhi khula hai to wait
+                + "var body=document.body.innerText||'';"
+                + "if(/preferred language|पसंदीदा भाषा/i.test(body))return 'LANG_MODAL_WAIT';"
 
-                // 3. Hindi page detect karo
-                + "if(bodyText.includes('ट्रेन खोजें')||bodyText.includes('श्रेणी')||bodyText.includes('सामान्य'))return 'HINDI_PAGE';"
+                // Hindi page detect
+                + "if(body.includes('ट्रेन खोजें')||body.includes('श्रेणी')||body.includes('सामान्य'))return 'HINDI_PAGE';"
 
-                // 4. Confirm English page (sirf 'irctc' mat dekho, actual English labels dekho)
-                + "var lower=bodyText.toLowerCase();"
-                + "if(lower.includes('search trains')||lower.includes('book ticket')||lower.includes('pnr status')||document.getElementById('origin'))return 'ALREADY_ENGLISH';"
+                // Confirm English page
+                + "var lower=body.toLowerCase();"
+                + "if((lower.includes('search trains')||lower.includes('book ticket')||lower.includes('pnr status'))&&!body.includes('ट्रेन')){"
+                + "return 'ALREADY_ENGLISH';"
+                + "}"
 
                 + "return 'WAIT';"
                 + "})();";
@@ -220,10 +222,44 @@ public class WebViewActivity extends Activity {
         runJavaScript(js, result -> {
             Log.d(TAG, "English: " + result);
 
-            if (result != null && (result.contains("ENGLISH_CLICKED") || result.contains("ALREADY_ENGLISH"))) {
+            if (result != null && result.contains("ENG_COORDS:")) {
+                try {
+                    String raw = result.replace("\"", "").trim();
+                    int idx = raw.indexOf("ENG_COORDS:");
+                    String coords = raw.substring(idx + 11).trim();
+                    String[] parts = coords.split(",");
+                    float cx = Float.parseFloat(parts[0].trim());
+                    float cy = Float.parseFloat(parts[1].trim());
+
+                    // Native touch se English button dabao (trusted event)
+                    nativeTap(cx, cy);
+
+                    // Backup ke liye JS click bhi bhejo
+                    String backupJs = "(function(){"
+                            + "var els=[...document.querySelectorAll('button,a,[role=button],span,div,label,li,p')].filter(e=>{var r=e.getBoundingClientRect();return r.width>0&&r.height>0;});"
+                            + "var eng=els.find(e=>(e.innerText||e.textContent||'').trim().toLowerCase()==='english');"
+                            + "if(eng){var opts={bubbles:true,cancelable:true,view:window};"
+                            + "eng.dispatchEvent(new PointerEvent('pointerdown',opts));"
+                            + "eng.dispatchEvent(new MouseEvent('mousedown',opts));"
+                            + "eng.dispatchEvent(new PointerEvent('pointerup',opts));"
+                            + "eng.dispatchEvent(new MouseEvent('mouseup',opts));"
+                            + "eng.click();"
+                            + "}"
+                            + "})();";
+                    runJavaScript(backupJs, null);
+
+                    // 1.5s baad check karenge ki modal band hua ya nahi
+                    handler.postDelayed(() -> scheduleNextAttempt(), 1500L);
+                    return;
+
+                } catch (Exception e) {
+                    Log.e(TAG, "ENG_COORDS parse failed", e);
+                }
+            }
+
+            if (result != null && result.contains("ALREADY_ENGLISH")) {
                 englishDone = true;
             } else if (result != null && result.contains("HINDI_PAGE")) {
-                // Agar page Hindi mein atak gaya hai aur English button nahi hai, ek baar storage clear karke reload
                 if (!langResetDone) {
                     langResetDone = true;
                     try {
@@ -240,21 +276,52 @@ public class WebViewActivity extends Activity {
         });
     }
 
+    private void nativeTap(float cssX, float cssY) {
+        if (webView == null || isFinishing()) return;
+
+        float density = webView.getResources().getDisplayMetrics().density;
+        float scale = webView.getScale();
+        if (scale <= 0) scale = 1f;
+
+        float x = cssX * density * scale;
+        float y = cssY * density * scale;
+
+        long downTime = android.os.SystemClock.uptimeMillis();
+        MotionEvent down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, x, y, 0);
+        webView.dispatchTouchEvent(down);
+        down.recycle();
+
+        handler.postDelayed(() -> {
+            if (webView == null || isFinishing()) return;
+            long upTime = android.os.SystemClock.uptimeMillis();
+            MotionEvent up = MotionEvent.obtain(downTime, upTime, MotionEvent.ACTION_UP, x, y, 0);
+            webView.dispatchTouchEvent(up);
+            up.recycle();
+        }, 80L);
+    }
+
     private void clickProfileIcon() {
         actionRunning = true;
         String js = "(function(){"
                 + "function visible(e){if(!e)return false;var r=e.getBoundingClientRect();var s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';}"
                 + "if([...document.querySelectorAll('input[type=password]')].some(visible))return 'LOGIN_ALREADY_VISIBLE';"
                 + "var all=[...document.querySelectorAll('button,a,[role=button]')].filter(visible);"
-                + "var named=all.find(e=>{var t=((e.getAttribute('aria-label')||'')+' '+(e.getAttribute('title')||'')+' '+(e.className||'')+' '+(e.innerHTML||'')).toLowerCase();return /profile|account|user|person|pi-user|fa-user|प्रोफ़ाइल|खाता/.test(t);});"
+                + "var named=all.find(e=>{var t=((e.getAttribute('aria-label')||'')+' '+(e.getAttribute('title')||'')+' '+(e.className||'')+' '+(e.innerHTML||'')).toLowerCase();return /profile|account|user|person|pi-user|fa-user/.test(t);});"
                 + "if(named){named.click();return 'PROFILE_CLICKED';}"
                 + "var headers=[...document.querySelectorAll('header,nav,.header,.ui-header,.navbar')];"
                 + "for(var h of headers){var buttons=[...h.querySelectorAll('button,a,[role=button]')].filter(visible);var icons=buttons.filter(e=>!(e.innerText||e.textContent||'').trim()&&e.querySelector('svg,i,img'));if(icons.length>=2){icons[icons.length-1].click();return 'PROFILE_CLICKED';}}"
+                // Fallback: top-rightmost clickable icon (person icon)
+                + "var top=[...document.querySelectorAll('button,a,[role=button],span,div,svg,img,i')].filter(visible).filter(e=>{var r=e.getBoundingClientRect();return r.top>=0&&r.top<260&&r.left>window.innerWidth*0.70&&r.width>10&&r.width<120&&r.height>10&&r.height<120;});"
+                + "var clickable=top.filter(e=>e.tagName==='BUTTON'||e.tagName==='A'||e.getAttribute('role')==='button'||e.querySelector('svg,i,img')||['SVG','IMG','I'].includes(e.tagName));"
+                + "clickable.sort((a,b)=>b.getBoundingClientRect().right-a.getBoundingClientRect().right);"
+                + "if(clickable.length>0){var tgt=clickable[0];var btn=tgt.closest('button,a,[role=button]')||tgt;btn.click();return 'PROFILE_CLICKED_POS';}"
                 + "return 'PROFILE_NOT_FOUND';"
                 + "})();";
         runJavaScript(js, result -> {
             Log.d(TAG, "Profile: " + result);
-            if (result != null && (result.contains("PROFILE_CLICKED") || result.contains("LOGIN_ALREADY_VISIBLE"))) profileDone = true;
+            if (result != null && (result.contains("PROFILE_CLICKED") || result.contains("LOGIN_ALREADY_VISIBLE"))) {
+                profileDone = true;
+            }
             scheduleNextAttempt();
         });
     }
@@ -272,7 +339,9 @@ public class WebViewActivity extends Activity {
                 + "})();";
         runJavaScript(js, result -> {
             Log.d(TAG, "Login popup: " + result);
-            if (result != null && (result.contains("LOGIN_POPUP_OPEN") || result.contains("LOGIN_MENU_CLICKED"))) loginPopupReady = true;
+            if (result != null && (result.contains("LOGIN_POPUP_OPEN") || result.contains("LOGIN_MENU_CLICKED"))) {
+                loginPopupReady = true;
+            }
             scheduleNextAttempt();
         });
     }
